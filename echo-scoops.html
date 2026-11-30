@@ -140,7 +140,7 @@ P = P.filter(function(p){ return p.rec !== false; });
 /* ---- story locks: Pancake Saturday is always open; Coach unlocks the rest one at a time.
    Coach sends a private unlock link (…#unlock-<token>). This page holds only SHA-256 hashes of the tokens,
    so no code or password is visible here. Unlocks are saved in this browser. */
-var OPEN_KEY = "echo-scoops-unlocked.v1", ALWAYS_OPEN = ["pancakes"];
+var OPEN_KEY = "echo-scoops-unlocked.v1", ALWAYS_OPEN = ["pancakes", "biggame"];
 var UNLOCK_HASHES = {"e2b60a64d1ea07dfea2cb189c67626bdf77c6f3aa88586f640ee631e93cedbe7":"biggame","1018e79611ed887c0fd3cf145e62a37b3e5445722b7d05cef8b529d27e29e63c":"hill","0be88a577679f6ed82c4647a47b7344bc3e1d5d0ca45f4a5ad9d8c1fe7abf5ca":"showtime","fa606a239517890cd4f2a2b0f86987f4ca00ce8f931a7eafd90aafe7883ea5ce":"tacos","9b544ab6e0756375b56cf05388cb823666c669f84162ad9d00bd55e686ecede0":"creek","92722703e9a83f04d086d06cd8bdfc29d6fa8ddda9180d2576121c7f86b48e3b":"daisy","3d5832f02d9a1eaaf3bf06469de35f9e1960ad5468a0bfe5562a342716696123":"beachride","f60c5473cf95c0e0f76dd44ab49d2063ef67c8ef9ba9cfa242594b826983e115":"puppyclass","9c807d8cb4b9570709a4e8c96ca31721cbd22f9c6a8c54ff7f3edac857500816":"dogpark","990cb8f378d52df4674cb79052dfeeaeda0fcb5f1b652e64eee2877d06bc34fb":"hiphop"};
 var opened = [];
 try{ var ov = JSON.parse(localStorage.getItem(OPEN_KEY) || "null"); if(Array.isArray(ov)) opened = ov; }catch(e){}
