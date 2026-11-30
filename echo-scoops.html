@@ -175,10 +175,7 @@ function home(){
     '<h1>Echo\'s Scoop Walk</h1>' +
     '<section class="card"><p>Echo wants to go for a walk! Read in <b>scoops</b>: the words in a scoop go together, with no stops in between. Every scoop you read, Echo takes a step. Finish a story and Echo earns treats for <b>Trick School</b>.</p>' +
     '<div class="row"><span class="chip">🦴 Echo has ' + t + ' treat' + (t === 1 ? '' : 's') + '</span></div>' +
-    '<div class="modes" role="group" aria-label="How to practice">' +
-      '<button class="mode" data-mode="say" aria-pressed="' + (mine.mode === "say") + '">👂 Hear and say</button>' +
-      '<button class="mode" data-mode="make" aria-pressed="' + (mine.mode === "make") + '">✏️ Make the scoops</button></div>' +
-    '<p class="small" style="text-align:center">' + (mine.mode === "say" ? "Listen to Coach read each sentence in scoops, then read it the same way." : "Listen, tap where each scoop ends, then read it in scoops.") + '</p></section>' +
+    '<p class="small" style="text-align:center">For each sentence: tap where each scoop ends, check it against Coach\'s scoops, then read it in scoops.</p></section>' +
     '<section class="card"><h2>Pick a story</h2><div class="picks">' + P.map(function(p){
       var did = mine.did.indexOf(p.id) >= 0;
       return '<button class="pick' + (did ? ' did' : '') + '" data-pick="' + p.id + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><b>' + esc(p.title) + '</b><span class="small">' + p.u.length + ' sentences' + (did ? ' · walked ✓' : '') + '</span></span></button>';
@@ -218,7 +215,7 @@ function start(id){
 function sentence(){
   stopSound(); stopMe(); me.blob = null; G.marks = {};
   if(G.i >= G.p.u.length){ whole(); return; }
-  G.phase = mine.mode === "make" ? "mark" : "say";
+  G.phase = "mark"; /* every sentence starts with no scoops shown: she makes them first */
   draw();
 }
 function draw(){
@@ -251,7 +248,7 @@ function whole(){
   var all = G.p.s.map(function(_, j){ return j; });
   $("app").innerHTML = top() + '<section class="card"><span class="small">The whole story</span>' +
     '<p class="prompt">📖 Now read the whole story to Echo, in scoops.</p>' +
-    '<div class="whole">' + all.map(function(j){ return '<span class="scoop">' + esc(G.p.s[j]) + '</span>'; }).join("") + '</div>' +
+    '<div class="whole">' + esc(all.map(function(j){ return G.p.s[j]; }).join(" ")) + '</div>' +
     '<div class="row">' + (G.p.rec !== false ? '<button class="btn blue" data-act="listenall">🔊 Hear Coach read it all</button>' : '') +
     '<button class="btn ghost" data-act="rec" id="recb">🎙 Record me</button>' +
     '<button class="btn ghost" data-act="hearme" id="hearb" hidden>▶ Hear me</button>' +
