@@ -73,6 +73,20 @@ button{font:inherit;cursor:pointer;color:inherit}
 .fly{position:fixed;font-size:30px;pointer-events:none;z-index:8;animation:fly 1.3s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.brk{align-items:center;text-align:center}
+.brk .word{font-size:44px;font-weight:800;color:var(--accent2);letter-spacing:.04em;margin:0}
+.bigdog{font-size:90px;line-height:1;transform:scaleX(-1);display:inline-block}
+.trick{font-size:24px;padding:12px 26px}
+.fx-sit{animation:fsit .6s ease forwards}.fx-spin{animation:fspin .9s ease}.fx-jump{animation:fjump .8s ease 2}
+.fx-fetch{animation:ffetch 1.6s ease}.fx-roll{animation:froll 1s ease}.fx-shake{animation:fshake .5s ease 3}.fx-tilt{animation:ftilt .6s ease}
+@keyframes fsit{to{transform:scaleX(-1) scaleY(.75) translateY(14px)}}
+@keyframes fspin{to{transform:scaleX(-1) rotate(360deg)}}
+@keyframes fjump{50%{transform:scaleX(-1) translateY(-50px)}}
+@keyframes ffetch{40%{transform:scaleX(-1) translateX(-160px)}60%{transform:scaleX(1) translateX(160px)}100%{transform:scaleX(-1)}}
+@keyframes froll{to{transform:scaleX(-1) rotate(-360deg)}}
+@keyframes fshake{50%{transform:scaleX(-1) rotate(-12deg)}}
+@keyframes ftilt{50%{transform:scaleX(-1) rotate(18deg)}}
+@media (prefers-reduced-motion:reduce){[class*="fx-"]{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.walk .dog{transition:none}.walk .dog.hop,.fly{animation:none}}
 </style>
 </head>
@@ -103,7 +117,9 @@ var P = [
  {id:"puppyclass", title:"Puppy Class", ic:"🐶", rec:false,
   t:"Today my puppy | goes to her first class. | The teacher shows us | how to say sit | in a calm voice. | I hold a treat | over my puppy's nose, | and she sits right down! | Next we practice | walking on a leash | without pulling. | At the end of class, | everyone claps, | and my puppy wags | her whole tail."},
  {id:"dogpark", title:"Dog Park Day", ic:"🎾", rec:false,
-  t:"My dog Max | loves the dog park. | When I open the gate, | he runs | straight to the big field. | I throw his red ball | as far as I can. | Max races after it | and brings it back | to my feet. | He drinks cold water | from the bowl | by the bench. | On the way home, | he falls asleep | in the back seat."}
+  t:"My dog Max | loves the dog park. | When I open the gate, | he runs | straight to the big field. | I throw his red ball | as far as I can. | Max races after it | and brings it back | to my feet. | He drinks cold water | from the bowl | by the bench. | On the way home, | he falls asleep | in the back seat."},
+ {id:"hiphop", title:"Hip-Hop Class", ic:"💃", rec:false,
+  t:"After lunch, | I put on | my dance shoes. | My teacher turns on | a fast song | with a big beat. | We bounce | to the music | and swing our arms. | Then I learn | a new spin, | and I almost fall! | I try it again | and land it | on the beat. | At the end, | my whole class | claps and cheers."}
 ];
 P.forEach(function(p){
   p.s = p.t.split("|").map(function(x){ return x.trim(); });
@@ -175,7 +191,10 @@ function home(){
     '<h1>Echo\'s Scoop Walk</h1>' +
     '<section class="card"><p>Echo wants to go for a walk! Read in <b>scoops</b>: the words in a scoop go together, with no stops in between. Every scoop you read, Echo takes a step. Finish a story and Echo earns treats for <b>Trick School</b>.</p>' +
     '<div class="row"><span class="chip">🦴 Echo has ' + t + ' treat' + (t === 1 ? '' : 's') + '</span></div>' +
-    '<p class="small" style="text-align:center">For each sentence: tap where each scoop ends, check it against Coach\'s scoops, then read it in scoops.</p></section>' +
+    '<div class="modes" role="group" aria-label="Level">' +
+      '<button class="mode" data-mode="say" aria-pressed="' + (mine.mode !== "make") + '">📖 Level 1 · Read with scoops</button>' +
+      '<button class="mode" data-mode="make" aria-pressed="' + (mine.mode === "make") + '">✏️ Level 2 · Practice scooping</button></div>' +
+    '<p class="small" style="text-align:center">' + (mine.mode === "make" ? "Tap where each scoop ends, check it against Coach\'s scoops, then read it out loud." : "The scoops are marked for you. Read each sentence out loud, one scoop at a time.") + '</p></section>' +
     '<section class="card"><h2>Pick a story</h2><div class="picks">' + P.map(function(p){
       var did = mine.did.indexOf(p.id) >= 0;
       return '<button class="pick' + (did ? ' did' : '') + '" data-pick="' + p.id + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><b>' + esc(p.title) + '</b><span class="small">' + p.u.length + ' sentences' + (did ? ' · walked ✓' : '') + '</span></span></button>';
@@ -215,7 +234,7 @@ function start(id){
 function sentence(){
   stopSound(); stopMe(); me.blob = null; G.marks = {};
   if(G.i >= G.p.u.length){ whole(); return; }
-  G.phase = "mark"; /* every sentence starts with no scoops shown: she makes them first */
+  G.phase = mine.mode === "make" ? "mark" : "say"; /* Level 1: scoops marked. Level 2: she marks them first. */
   draw();
 }
 function draw(){
@@ -236,9 +255,7 @@ function draw(){
     body = '<div class="big">' + arcs(sw.w, sw.br) + '</div>';
     prompt = aud ? "🗣 Read it out loud in scoops, just like Coach." : "🗣 Read it out loud in scoops. Each scoop goes together, with no stops inside it.";
     btns = (aud ? '<button class="btn blue" data-act="listen">🔊 Listen to Coach</button>' : '') +
-      '<button class="btn ghost" data-act="rec" id="recb">🎙 Record me</button>' +
-      '<button class="btn ghost" data-act="hearme" id="hearb" hidden>▶ Hear me</button>' +
-      '<button class="btn mint" data-act="said">I said it ✓</button>';
+      '<button class="btn mint" data-act="said">🗣 I read it out loud ✓</button>';
   }
   $("app").innerHTML = top() + '<section class="card">' + head + extra + body +
     '<p class="prompt">' + prompt + '</p><div class="row">' + btns + '</div><p class="status" id="status"></p></section>';
@@ -248,11 +265,39 @@ function whole(){
   var all = G.p.s.map(function(_, j){ return j; });
   $("app").innerHTML = top() + '<section class="card"><span class="small">The whole story</span>' +
     '<p class="prompt">📖 Now read the whole story to Echo, in scoops.</p>' +
-    '<div class="whole">' + esc(all.map(function(j){ return G.p.s[j]; }).join(" ")) + '</div>' +
+    '<div class="whole">' + (mine.mode === "make" ? esc(all.map(function(j){ return G.p.s[j]; }).join(" ")) : all.map(function(j){ return '<span class="scoop">' + esc(G.p.s[j]) + '</span>'; }).join("")) + '</div>' +
     '<div class="row">' + (G.p.rec !== false ? '<button class="btn blue" data-act="listenall">🔊 Hear Coach read it all</button>' : '') +
-    '<button class="btn ghost" data-act="rec" id="recb">🎙 Record me</button>' +
-    '<button class="btn ghost" data-act="hearme" id="hearb" hidden>▶ Hear me</button>' +
-    '<button class="btn mint" data-act="done">I read it all ✓</button></div><p class="status" id="status"></p></section>';
+    '<button class="btn mint" data-act="done">🗣 I read it all out loud ✓</button></div><p class="status" id="status"></p></section>';
+}
+/* ---- game break: Echo stops on the walk and wants a trick (every 2 sentences) ---- */
+var TRICKS = [{w:"sit",fx:"sit",line:"Echo sat down!"},{w:"spin",fx:"spin",line:"Echo did a spin!"},{w:"jump",fx:"jump",line:"Echo jumped up high!"},{w:"fetch",fx:"fetch",line:"Echo ran and got the ball!"},{w:"roll over",fx:"roll",line:"Echo rolled over!"},{w:"shake",fx:"shake",line:"Echo shook your hand!"},{w:"dance",fx:"jump",line:"Echo danced on his back legs!"},{w:"down",fx:"sit",line:"Echo lay down!"}];
+var FINDS = ["Echo found a ball on the path!","Echo sees a squirrel!","Echo wants to play!","Echo stopped by a big tree!","Echo found a stick!"];
+function gameBreak(){
+  stopSound();
+  var pool = TRICKS.slice().sort(function(){ return Math.random() - .5; }).slice(0, 3);
+  G.brk = {want: pool[Math.floor(Math.random() * 3)], opts: pool, tries: 0};
+  $("app").innerHTML = top() + '<section class="card brk"><p class="small">🎾 Game break</p>' +
+    '<p class="prompt">' + FINDS[Math.floor(Math.random() * FINDS.length)] + ' Tell Echo:</p>' +
+    '<p class="word">' + esc(G.brk.want.w) + '</p>' +
+    '<div class="bigdog" id="bigdog" aria-hidden="true">🐕</div>' +
+    '<div class="row">' + G.brk.opts.map(function(t){ return '<button class="btn ghost trick" data-trick="' + esc(t.w) + '">' + esc(t.w) + '</button>'; }).join("") + '</div>' +
+    '<p class="status" id="status"></p></section>';
+}
+function breakPick(b){
+  var w = b.dataset.trick, d = $("bigdog");
+  if(w === G.brk.want.w){
+    document.querySelectorAll("[data-trick]").forEach(function(x){ x.disabled = true; });
+    d.className = "bigdog fx-" + G.brk.want.fx;
+    var t = addTreats(1);
+    setStatus(G.brk.want.line + " +1 treat 🦴 (" + t + " now)");
+    var row = document.createElement("div"); row.className = "row";
+    row.innerHTML = '<button class="btn mint" data-act="goon">Keep walking →</button>';
+    setTimeout(function(){ b.closest(".card").appendChild(row); }, 700);
+  } else {
+    G.brk.tries++;
+    d.className = "bigdog fx-tilt";
+    setStatus("Echo tilts his head. That says “" + w + ".” Find “" + G.brk.want.w + ".”");
+  }
 }
 function reward(){
   stopSound(); stopMe();
@@ -285,7 +330,9 @@ $("app").addEventListener("click", function(ev){
   else if(a === "check"){ stopSound(); G.phase = "after"; draw(); }
   else if(a === "rec"){ if(recording()) stopMe(); else startMe(b); }
   else if(a === "hearme") hearMe();
-  else if(a === "said"){ stopSound(); stopMe(); G.steps += G.p.u[G.i].length; moveDog(); b.disabled = true; setTimeout(function(){ G.i++; sentence(); }, 1000); }
+  else if(a === "said"){ stopSound(); stopMe(); G.steps += G.p.u[G.i].length; moveDog(); b.disabled = true; setTimeout(function(){ G.i++; if(G.i % 2 === 0 && G.i < G.p.u.length) gameBreak(); else sentence(); }, 1000); }
+  else if(b.dataset.trick){ breakPick(b); }
+  else if(a === "goon"){ sentence(); }
   else if(a === "done"){ reward(); }
 });
 home();
