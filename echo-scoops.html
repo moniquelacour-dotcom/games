@@ -127,6 +127,8 @@ P.forEach(function(p){
   p.s.forEach(function(s, j){ cur.push(j); if(/[.!?]$/.test(s)){ p.u.push(cur); cur = []; } });
   if(cur.length) p.u.push(cur);
 });
+/* Nothing goes on this game until Coach has recorded it: stories marked rec:false stay hidden until their clips are added. */
+P = P.filter(function(p){ return p.rec !== false; });
 /* ?story=pancakes (or pancakes,tacos) shows only those stories, so a coach can send one at a time. ONLY_STORIES */
 (function(){ try{ var q = new URLSearchParams(location.search).get("story"); if(!q) return;
   var want = q.toLowerCase().split(","); var keep = P.filter(function(p){ return want.indexOf(p.id) >= 0; });
