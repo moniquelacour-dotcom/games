@@ -11,7 +11,7 @@
 <style>
 /* Field Notes for the Bureau: nonfiction reading practice for a Clover Hollow detective.
    Before reading: find the text features, predict, connect. During: questions in the test's own wording.
-   After: main idea and summary. Every 3 right answers (first try) earns a clue key for Clover Hollow.
+   After: main idea and summary. Every 2 right answers (first try) earns a clue key for Clover Hollow.
    Played with the coach. No timer, no sound, no names. Progress stays in this browser. */
 :root{--soil:#2b2119;--soil2:#3a2c21;--paper:#fbf4e6;--paper2:#f2e6cf;--ink:#2b2119;--muted:#6e5d4c;--moss:#4f7a3a;--moss-soft:#e3eed9;--clover:#2f8f4e;--berry:#b8445a;--berry-soft:#f7e0e4;--gold:#c99a2e;--gold-soft:#f8ecc9;--line:#dccbae;color-scheme:light}
 *{box-sizing:border-box}
@@ -74,6 +74,11 @@ button{font:inherit;cursor:pointer;color:inherit}
 .order button.used{opacity:.35}
 .slots{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}
 .slots span{background:var(--moss-soft);color:var(--moss);border-radius:10px;padding:6px 12px;font-weight:700}
+.ask textarea{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;width:100%;background:#fff;color:var(--ink);resize:vertical}
+.casebreak{background:var(--gold-soft);border:3px solid var(--gold);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.casebreak .big{font-size:52px;line-height:1}
+.casebreak .stem{font:600 26px "Fredoka",system-ui,sans-serif;color:var(--moss)}
+button:disabled{opacity:.45;cursor:default}
 .typein{display:flex;gap:8px;flex-wrap:wrap}
 .typein input{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;flex:1 1 200px;min-width:0;background:#fff;color:var(--ink)}
 .tip{border-left:5px solid var(--berry);background:#fff;border-radius:0 12px 12px 0;padding:10px 14px}
@@ -194,7 +199,7 @@ function topBar(){
 function home(){
   G = null;
   $("app").innerHTML = '<h1>Field Notes for the Bureau</h1>' + topBar().replace('<button class="ghost" data-act="home">← Case files</button>', '<span></span>') +
-    '<section class="paper"><p><b>Every detective reads the case file first.</b> These files are nonfiction. Read each one like a detective: before, during, and after. Every <b>3 answers right on the first try</b> earns a <b>clue key</b> for the next clue in Clover Hollow.</p>' +
+    '<section class="paper"><p><b>Every detective reads the case file first.</b> These files are nonfiction. Read each one like a detective: before, during, and after. Every <b>2 answers right on the first try</b> earns a <b>case break</b>: a clue key to solve the next clue in Clover Hollow.</p>' +
     '<div class="read4"><div><b>R</b>Reread the question</div><div><b>E</b>Examine the words</div><div><b>A</b>Ask each answer</div><div><b>D</b>Dig for evidence</div></div></section>' +
     '<section class="paper"><h2>Pick a case file</h2><div class="picks">' + FILES.map(function(f){
       var d = S.done[f.id];
@@ -204,8 +209,20 @@ function home(){
 }
 function start(id){
   var f = FILES.filter(function(x){ return x.id === id; })[0];
-  G = {f:f, phase:"preview", fi:0, found:{}, qi:0, tries:0, streak:0};
+  G = {f:f, phase:"preview", fi:0, found:{}, qi:0, tries:0, streak:0, feats:mixFeatures()};
   draw();
+}
+/* every case file hunts the text features in a new order, never the same as the last one */
+var lastOrder = "";
+function mixFeatures(){
+  var a, sig, n = 0;
+  do {
+    a = FEATURES.slice();
+    for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    sig = a.map(function(x){ return x[0]; }).join(",");
+  } while((sig === lastOrder || a[0][0] === "title") && ++n < 50);
+  lastOrder = sig;
+  return a;
 }
 function stepsHtml(){
   var order = ["preview","predict","connect","during","after"];
@@ -216,12 +233,15 @@ function stepsHtml(){
 function draw(){
   var f = G.f, body = "";
   if(G.phase === "preview"){
-    var want = FEATURES[G.fi];
+    var want = G.feats[G.fi];
     body = '<div class="ask"><span class="stage">Before reading</span><p class="stem">Preview the text features. Tap ' + want[1] + '.</p><p class="small">Found ' + Object.keys(G.found).length + ' of 5.</p><div id="fb"></div></div>';
   } else if(G.phase === "predict" || G.phase === "q"){
     body = qHtml();
   } else if(G.phase === "connect"){
-    body = '<div class="ask"><span class="stage">Before reading</span><p class="stem">Connect: tell your coach one thing you already know about this topic.</p><div class="row"><button class="btn" data-act="connected">I told my coach ✓</button></div></div>';
+    body = '<div class="ask"><span class="stage">Before reading</span><p class="stem">Connect: type one thing you already know about this topic.</p>' +
+      '<textarea id="know" rows="3" aria-label="One thing I already know" placeholder="I already know that…"></textarea>' +
+      '<p class="small">Then tap <b>Copy</b> and paste it in the chat to your coach.</p>' +
+      '<div class="row"><button class="ghost" data-act="copy" id="copyBtn" disabled>📋 Copy</button><button class="btn" data-act="connected" id="sentBtn" disabled>I sent it to my coach ✓</button></div><p class="small" id="copied" aria-live="polite"></p></div>';
   } else if(G.phase === "filed"){
     S.done[f.id] = true; save();
     body = '<div class="ask keyburst"><span class="big">📁</span><p class="stem">Case file read: before, during, and after.</p><p>Tell your coach which strategy helped most today.</p><div class="row" style="justify-content:center"><button class="ghost" data-act="home">More case files</button><a class="btn gold" href="clover-hollow.html" style="text-decoration:none">🐇 Go to Clover Hollow</a></div></div>';
@@ -251,8 +271,8 @@ function feedback(ok, q){
   var fb = $("fb");
   if(ok){
     var firstTry = G.tries === 0, got = "";
-    if(firstTry){ S.rights++; save(); if(S.rights % 3 === 0){ var n = addKey(); got = '<p><b>🗝️ You earned a clue key!</b> That makes ' + n + '. Spend it on the next clue in Clover Hollow.</p>'; } }
-    fb.innerHTML = '<div class="yes"><b>Yes!</b> ' + q.w + '</div>' + got + '<div class="row"><button class="btn" data-act="next">Next →</button>' + (got ? '<a class="btn gold" href="clover-hollow.html" style="text-decoration:none">🐇 Clover Hollow</a>' : '') + '</div>';
+    if(firstTry){ S.rights++; save(); if(S.rights % 2 === 0){ var n = addKey(); got = '<div class="casebreak"><span class="big">🗝️🐇</span><p class="stem">Case break!</p><p>You earned a clue key. Go solve the next piece of evidence in Clover Hollow, then come back here. Your case file waits for you.</p><a class="btn gold" href="clover-hollow.html" target="_blank" rel="noopener" style="text-decoration:none">🐇 Solve a clue in Clover Hollow</a></div>'; } }
+    fb.innerHTML = '<div class="yes"><b>Yes!</b> ' + q.w + '</div>' + got + '<div class="row"><button class="' + (got ? 'ghost' : 'btn') + '" data-act="next">' + (got ? 'I’m back. Next →' : 'Next →') + '</button></div>';
     document.querySelectorAll(".keys").forEach(function(k){ k.textContent = "🗝️ Clue keys: " + keysEarned(); });
   } else {
     G.tries++;
@@ -272,14 +292,14 @@ $("app").addEventListener("click", function(ev){
   if(G && G.phase === "preview"){
     var tf = t.closest("[data-tf]");
     if(tf && tf.closest("#file")){
-      var want = FEATURES[G.fi][0], got = tf.getAttribute("data-tf");
+      var want = G.feats[G.fi][0], got = tf.getAttribute("data-tf");
       if(got === want){
         G.found[want] = true; G.fi++;
-        if(G.fi >= FEATURES.length){ G.phase = "predict"; G.qi = 0; G.tries = 0; }
+        if(G.fi >= G.feats.length){ G.phase = "predict"; G.qi = 0; G.tries = 0; }
         draw();
         if(G.phase === "predict"){ var s = document.querySelector(".ask .small"); }
       } else {
-        $("fb").innerHTML = '<div class="tip"><b>Look again:</b> that is ' + FEATURES.filter(function(x){ return x[0] === got; })[0][1] + '. Find ' + FEATURES[G.fi][1] + '.</div>';
+        $("fb").innerHTML = '<div class="tip"><b>Look again:</b> that is ' + FEATURES.filter(function(x){ return x[0] === got; })[0][1] + '. Find ' + G.feats[G.fi][1] + '.</div>';
       }
       return;
     }
@@ -288,6 +308,13 @@ $("app").addEventListener("click", function(ev){
   if(b.dataset.file){ start(b.dataset.file); return; }
   var a = b.dataset.act;
   if(a === "home"){ home(); return; }
+  if(a === "copy"){
+    var txt = $("know").value.trim(); if(!txt) return;
+    var done = function(){ $("copied").textContent = "Copied! Now paste it in the chat."; $("sentBtn").disabled = false; };
+    var fallback = function(){ var k = $("know"); k.focus(); k.select(); try{ document.execCommand("copy"); }catch(e){} done(); };
+    try{ if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(done, fallback); } else { fallback(); } }catch(e){ fallback(); }
+    return;
+  }
   if(a === "connected"){ G.phase = "q"; G.tries = 0; draw(); return; }
   if(a === "next"){ nextQ(); return; }
   var q = G && G.f.q[G.qi];
@@ -322,6 +349,7 @@ $("app").addEventListener("contextmenu", function(ev){
   var b = ev.target.closest(".choices button"); if(!b) return;
   ev.preventDefault(); if(!b.classList.contains("right")) b.classList.toggle("ruled");
 });
+$("app").addEventListener("input", function(ev){ if(ev.target.id === "know"){ $("copyBtn").disabled = !ev.target.value.trim(); } });
 $("app").addEventListener("keydown", function(ev){ if(ev.key === "Enter" && ev.target.id === "tin"){ var c = document.querySelector('[data-act="check"]'); if(c) c.click(); } });
 home();
 })();
