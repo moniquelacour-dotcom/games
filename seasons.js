@@ -7,7 +7,7 @@ var ANIMALS = {fox:"🦊",frog:"🐸",panda:"🐼",unicorn:"🦄",tiger:"🐯",k
   butterfly:"🦋",turtle:"🐢",lion:"🦁",bunny:"🐰",bear:"🐻",pig:"🐷",cow:"🐮",chicken:"🐔",trex:"🦖",whale:"🐳",dolphin:"🐬",
   shark:"🦈",bee:"🐝",ladybug:"🐞",parrot:"🦜",flamingo:"🦩",giraffe:"🦒",elephant:"🐘",hedgehog:"🦔",otter:"🦦",sloth:"🦥",
   squirrel:"🐿️",raccoon:"🦝",hamster:"🐹",dragon:"🐲",dino:"🦕",fish:"🐠",crab:"🦀",snail:"🐌",zebra:"🦓",kangaroo:"🦘",
-  crocodile:"🐊",peacock:"🦚",wolf:"🐺",sheep:"🐑",camel:"🐫"};   /* same set as the Turn Timer */
+  crocodile:"🐊",peacock:"🦚",wolf:"🐺",sheep:"🐑",camel:"🐫"};   /* kept the same as the Turn Timer set, so they can be linked later */
 
 var KINDS = {
   winter:{name:"Winter", ic:"❄️", items:[

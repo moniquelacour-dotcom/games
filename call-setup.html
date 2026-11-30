@@ -156,7 +156,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"
 function store(k, v){ try{ if(v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-/* Same animals as the Turn Timer (seasons.js). */
+/* Animal set from seasons.js (kept the same as the Turn Timer's, in case they're linked later). */
 var ANIMALS = Seasons.ANIMALS;
 var NAMES = Object.keys(ANIMALS);
 
@@ -165,7 +165,7 @@ var SEASON = Seasons.now();
 var THINGS = SEASON.items;
 var SPOTS = [[8,12],[78,10],[86,52],[74,84],[40,92],[4,80],[-4,46],[22,-6],[56,-8],[94,30],[-2,22],[96,72],[18,96],[62,98],[30,4],[70,2],[0,62],[88,90],[50,-10],[12,40]];
 
-/* ---- the group link: ?tt=ABCD&fox=<game>&owl=<game> (games-site links only, no names) ---- */
+/* ---- the group link: ?fox=<game>&owl=<game> (games-site links only, no names) ---- */
 var qs = new URLSearchParams(location.search);
 function safeGame(raw){
   if(!raw) return "";
@@ -174,7 +174,6 @@ function safeGame(raw){
 }
 var GAMES = {}, GROUP = [];
 NAMES.forEach(function(n){ if(qs.has(n)){ GAMES[n] = safeGame(qs.get(n)); GROUP.push(n); } });
-var TT = (qs.get("tt") || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
 
 var KEY = "group-routine.v1";
 var data = store(KEY) || {};
@@ -275,7 +274,7 @@ function pickMe(){
   mine = mine && mine.season === SEASON.id && list.indexOf(mine.animal) >= 0 ? mine.animal : "";
   if(mine) list = [mine].concat(list.filter(function(n){ return n !== mine; }));
   show('<div class="big">🎒</div><h1>Reading trip!</h1>' +
-    '<p class="say">Tap <b>your animal</b>. It\'s the same one you tap in the Turn Timer.</p>' +
+    '<p class="say">Tap <b>your animal</b>. It\'s the animal you picked for the season.</p>' +
     '<div class="avs' + (list.length > 12 ? ' small' : '') + '">' + list.map(function(n){ return '<button data-a="' + n + '" aria-label="' + n + '"' + (n === mine ? ' class="mine"' : '') + '>' + ANIMALS[n] + '</button>'; }).join("") + '</div>' +
     (mine ? '<p class="hint">Your ' + SEASON.name.toLowerCase() + ' animal has the gold ring.</p>' : ''));
   document.querySelectorAll("[data-a]").forEach(function(b){ b.onclick = function(){ me = b.dataset.a; tone([659, 784]); intro(); }; });
@@ -392,7 +391,7 @@ function real3(){
   $("did").onclick = function(){ walkTo(3, camp); };
 }
 
-/* ---- Reading Camp: new gear, streak, then her game and the Turn Timer ---- */
+/* ---- Reading Camp: new gear, streak, then her own game ---- */
 function missedGroupDays(lastYmd, now){
   var d = new Date(lastYmd + "T12:00:00"), n = 0, end = new Date(ymd(now) + "T12:00:00");
   d.setDate(d.getDate() + 1);
@@ -420,8 +419,7 @@ function camp(){
     idx = Math.min(n, SPOTS.length - 1);
   }
   save();
-  if(TT){ try{ localStorage.setItem("tt-join2", JSON.stringify({code:TT, av:emo(), at:Date.now()})); }catch(e){} }
-  var game = GAMES[me] || "", ttHref = TT ? "turn-timer.html#" + TT : "";
+  var game = GAMES[me] || "";
   tone(FANFARE);
   show('<p class="step">Reading Camp ⛺</p>' + petHtml(idx) +
     '<h1>You made it to camp!</h1>' +
@@ -431,11 +429,9 @@ function camp(){
     '<div class="stats"><span class="fire">🔥 ' + p.streak + ' in a row</span><span>⭐ ' + stars + ' of 3 today</span><span>' + SEASON.ic + ' ' + nThings() + '</span></div>' +
     '<div class="row">' +
       (game ? '<a class="btn go" href="' + esc(game) + '" target="_blank" rel="noopener">🎮 Open my game</a>' : '') +
-      (ttHref ? '<a class="btn sun" href="' + esc(ttHref) + '" target="_blank" rel="noopener">⏳ Open my Turn Timer</a>' : '') +
     '</div>' +
     (!game ? '<p class="hint">Open your game from the link in the Zoom chat.</p>' : '') +
-    (ttHref ? '<p class="hint">Your ' + emo() + ' is already picked in the Turn Timer. Watch it for your turn.</p>'
-            : '<p class="hint">Open the <b>Turn Timer</b> from the chat and tap your ' + emo() + '.</p>') +
+    (game ? '<p class="hint">Mic stays off until Coach unmutes you.</p>' : '') +
     pastShelf());
   if(got && !matchMedia("(prefers-reduced-motion: reduce)").matches) confetti();
 }
@@ -459,7 +455,6 @@ function coach(){
     $("app").innerHTML = '<section class="card"><h1>Make a group link</h1>' +
       '<p class="hint">One link for the whole group. Add each student\'s animal and her game link. Nothing here is saved, and no names go in the link, so keep a copy of the link in your own notes.</p>' +
       '<div class="form">' +
-        '<label>Turn Timer room code (4 letters)<input id="ct" maxlength="4" placeholder="ABCD" value="' + esc(ct) + '"></label>' +
         rows.map(function(r, i){
           return '<div class="kidrow"><button class="av" data-pick="' + i + '" aria-label="Change animal">' + ANIMALS[r.a] + '</button>' +
             '<input data-g="' + i + '" placeholder="Her game link (games site)" value="' + esc(r.g) + '">' +
@@ -469,7 +464,6 @@ function coach(){
         '<div class="row"><button class="btn" id="add">+ Add a student</button></div>' +
       '</div><div class="out" id="co"></div>' +
       '<div class="row"><button class="btn go" id="cc">Copy group link</button></div><p class="status" id="st"></p></section>';
-    $("ct").oninput = function(){ ct = this.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4); this.value = ct; build(); };
     document.querySelectorAll("[data-g]").forEach(function(inp){ inp.oninput = function(){ rows[+inp.dataset.g].g = inp.value.trim(); build(); }; });
     document.querySelectorAll("[data-pick]").forEach(function(b){ b.onclick = function(){ pickingRow = pickingRow === +b.dataset.pick ? -1 : +b.dataset.pick; render(); }; });
     document.querySelectorAll("[data-set]").forEach(function(b){ b.onclick = function(){ rows[pickingRow].a = b.dataset.set; pickingRow = -1; render(); }; });
@@ -485,10 +479,8 @@ function coach(){
     };
     build();
   }
-  var ct = "";
   function build(){
     var p = new URLSearchParams(), bad = [], seen = {};
-    if(ct.length === 4) p.set("tt", ct);
     rows.forEach(function(r){
       if(seen[r.a]){ bad.push(ANIMALS[r.a] + " is used twice"); return; }
       seen[r.a] = 1;
