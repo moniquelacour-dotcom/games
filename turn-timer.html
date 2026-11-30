@@ -62,6 +62,7 @@ textarea{width:100%;min-height:160px;font:inherit;border:1px solid var(--line);b
 
 <main id="coach" hidden>
   <div>
+    <button class="btn" id="backHub" type="button" style="margin-bottom:8px">← Back to the Reading Hub</button>
     <h1>Turn Timer · Coach</h1>
     <p class="lede">Pick a group, then run the clock. Each student's screen shows the same countdown with no sound and tells them when their turn is coming. Students tap their animal; names stay on this computer.</p>
   </div>
@@ -423,6 +424,14 @@ try{
 preview = T.mountStudent($("preview"), {preview:true});
 openRoom(); publish();
 })();
+</script>
+<script>
+/* Back to the hub: close this tab when the hub opened it (the hub tab is still running the room), otherwise go to the hub here. */
+document.getElementById("backHub").onclick = function(){
+  var hub = null; try{ hub = window.opener && !window.opener.closed && /hub(-test)?.html/.test(window.opener.location.pathname) ? window.opener : null; }catch(e){}
+  if(hub){ try{ hub.focus(); }catch(e){} window.close(); setTimeout(function(){ if(!window.closed) location.href = "hub.html#coach"; }, 300); }
+  else location.href = "hub.html#coach";
+};
 </script>
 </body>
 </html>

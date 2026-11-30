@@ -46,6 +46,29 @@ th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05
 .stu-goal{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
 .stu-goal b{font:800 20px/1.25 "Baloo 2",system-ui,sans-serif}
 .stu-goal span{font-size:16px}
+#kList .kid{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.25)}
+#kList .kav{font-size:26px;background:none;border:1px solid rgba(127,127,127,.4);border-radius:10px;padding:2px 8px;cursor:pointer}
+#kList .grid{display:flex;flex-wrap:wrap;gap:4px;padding:6px 0}
+#kList .grid button{font-size:22px;background:none;border:1px solid rgba(127,127,127,.3);border-radius:8px;padding:2px 6px;cursor:pointer}
+#kList .grid button:disabled{opacity:.25;cursor:default}
+.turnbar{border:2px solid var(--pull);background:var(--pullSoft);border-radius:14px;padding:8px 14px;text-align:center;font:800 22px "Baloo 2",system-ui,sans-serif}
+.turnbar .t{font-variant-numeric:tabular-nums}
+.turnbar .nx{display:block;font-size:18px}
+.pullsteps{font:800 28px "Baloo 2",system-ui,sans-serif;line-height:1.35}
+.pclock{font:800 56px "Baloo 2",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#pickOver{position:fixed;inset:0;z-index:9999;background:var(--bg,#fff);overflow:auto;padding:24px}
+#pickOver .pickIn{max-width:1100px;margin:0 auto}
+#pickOver .pickHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#pickOver h2{font:800 40px "Baloo 2",system-ui,sans-serif;margin:0}
+#pickOver .pickSub{font-size:22px;margin:4px 0 16px}
+#pickOver .pickGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+#pickOver .pickGrid button{font-size:56px;line-height:1.2;padding:8px 0;border:2px solid rgba(127,127,127,.35);border-radius:16px;background:none;cursor:pointer}
+#pickOver .pickGrid button:disabled{opacity:.18;cursor:default}
+#pickOver .pickGrid button.now{border-color:var(--pull,#2a7);border-width:4px}
+#pickOver .pickGrid button.got{transform:scale(1.15);border-color:var(--pull,#2a7);border-width:4px}
+.ownbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;font:800 20px "Baloo 2",system-ui,sans-serif}
+.ownbar a{font:700 15px "Atkinson Hyperlegible",system-ui,sans-serif;color:inherit}
+iframe.own{width:100%;height:78vh;border:0;border-radius:18px;background:#fff;display:block}
 .stu-page{align-self:flex-start;margin-top:6px;font:800 16px "Baloo 2",system-ui,sans-serif;background:var(--accent);color:#14213d;border-radius:999px;padding:4px 14px;text-decoration:none}
 .taken{border:2px solid var(--bad);background:var(--badSoft);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .skill{border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--soft)}
@@ -134,19 +157,39 @@ details.card>summary::-webkit-details-marker{display:none}
 </head>
 <body>
 <main>
+  <div id="pickOver" hidden>
+    <div class="pickIn">
+      <div class="pickHead"><h2>Pick your animal! 🐾</h2><button class="btn sm" id="pickClose" type="button">Close</button></div>
+      <p class="pickSub" id="pickSub">Tell your coach which one you want. It stays yours every time.</p>
+      <div class="pickGrid" id="pickGrid"></div>
+    </div>
+  </div>
   <!-- ================= COACH ================= -->
   <div id="coach" hidden>
     <div class="top">
       <h1><b>READING</b> HUB <span class="tag">COACH</span><span class="live"><span class="dot" id="cDot"></span> <span id="cStatus"></span></span></h1>
-      <a class="btn sm" href="turn-timer.html#coach" target="_blank" rel="noopener">Turn Timer coach page ↗</a>
+      <a class="btn sm" href="turn-timer.html#coach" target="_blank">Turn Timer coach page ↗</a>
     </div>
-    <div id="noStudents" class="warnbox" hidden style="margin-bottom:12px">Add your students and groups on the <a href="turn-timer.html#coach">Turn Timer coach page</a> first (same browser). The hub reads them from there.</div>
+    <div id="noStudents" class="warnbox" hidden style="margin-bottom:12px">No students yet. Add them in “My students” just below.</div>
+    <details class="card" id="kidsCard" style="margin-bottom:12px">
+      <summary><span class="step">My students</span> <span class="small muted" id="kidsSum"></span></summary>
+      <div class="small muted">First names stay in this browser only. Students see animals, never names. The same list shows on your Turn Timer page.</div>
+      <div class="row" style="margin-top:8px"><label class="small" for="kGroup"><b>Group</b></label><select id="kGroup"></select>
+        <input type="text" id="kNewGroup" maxlength="40" placeholder="New group name" style="max-width:200px"><button class="btn sm" id="kAddGroup" type="button">+ New group</button></div>
+      <form class="row" id="kAdd" style="margin-top:8px"><input type="text" id="kName" maxlength="30" placeholder="First name" autocomplete="off" style="max-width:200px"><button class="btn go sm" type="submit">Add a student</button><span class="small muted" id="kMsg"></span></form>
+      <div id="kList" style="margin-top:8px"></div>
+    </details>
     <div class="layout">
       <div class="mainc">
         <section class="card" id="liveCard">
           <div class="row" style="justify-content:space-between"><span class="step">Right now</span><span class="small muted" id="cMode"></span></div>
           <div id="takenQ"></div>
           <div id="pairBox" class="pullbox" hidden></div>
+          <div id="turnBox" class="pullbox">
+            <div class="row" style="justify-content:space-between"><b>⏱ Turns</b><span class="small muted" id="tStat">One student reads to you while the others play. Everyone's screen shows whose turn it is.</span></div>
+            <div class="row"><label class="small" for="tSecs">Each turn</label><select id="tSecs"><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="90">1½ minutes</option><option value="120">2 minutes</option></select>
+              <button class="btn go sm" id="tStart" type="button">⏱ Start turns</button><button class="btn sm" id="tNext" type="button" hidden>Next turn ▶</button><button class="btn sm" id="tAgain" type="button" hidden>↺ Same reader again</button><button class="btn sm" id="tStop" type="button" hidden>■ End turns</button></div>
+          </div>
           <div id="helpQ"></div>
           <div style="overflow-x:auto"><table><thead><tr><th></th><th>Student</th><th>Skill</th><th>First try</th><th>Ledge</th><th>Right now</th><th></th></tr></thead><tbody id="liveRows"></tbody></table></div>
         </section>
@@ -166,7 +209,7 @@ details.card>summary::-webkit-details-marker{display:none}
           <label class="small"><input type="checkbox" id="hereOnly" checked> Only students who joined today</label>
           <label class="small"><input type="checkbox" id="allKids"> Show all my students (not just this group)</label>
           <div class="small muted" id="asgNote"></div>
-          <div style="overflow-x:auto"><table><thead><tr><th></th><th>Student</th><th>Grade</th><th>Lane</th><th>Goal</th><th>Skill</th><th>Check</th></tr></thead><tbody id="asgRows"></tbody></table></div>
+          <div style="overflow-x:auto"><table><thead><tr><th></th><th>Student</th><th>Grade</th><th>Lane</th><th>Goal</th><th>Skill</th><th>Their game</th><th>Check</th></tr></thead><tbody id="asgRows"></tbody></table></div>
         </section>
         <details class="card">
           <summary><span class="step">Questions for each skill ▾</span></summary>
@@ -218,6 +261,7 @@ details.card>summary::-webkit-details-marker{display:none}
   <div id="student" class="stu" hidden>
     <div class="stu-head"><span class="stu-me" id="sMe"></span><div class="stu-goal" id="sGoal" hidden></div></div>
     <div class="small muted" id="sStatus" style="text-align:center"></div>
+    <div class="turnbar" id="sTurn" hidden></div>
     <div class="card" id="sJoin"></div>
     <div class="card" id="sWait" hidden><div class="big">Hold on! Your coach is getting ready. 🎈</div></div>
     <div class="card" id="sWarm" hidden></div>
@@ -225,7 +269,7 @@ details.card>summary::-webkit-details-marker{display:none}
   </div>
 </main>
 <button class="helpbtn" id="sHelp" hidden>🙋 I need help</button>
-<div class="pullscreen" id="sPull" hidden><div class="wave">👋</div><b>Come to Zoom!</b><span>Your coach wants to work with you now. Your game waits right here.</span><div class="with" id="sPullWith"></div></div>
+<div class="pullscreen" id="sPull" hidden><div class="wave">👋</div><b>Come to Zoom!</b><span class="pullsteps" id="sPullSteps"></span><span>Your game waits right here.</span><div class="with" id="sPullWith"></div><div class="pclock" id="sPullClock"></div></div>
 <div class="modal" id="qModal" hidden><div class="qbox" id="qBox" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden><span id="toastMsg"></span><button id="toastX">OK</button></div>
 
@@ -241,6 +285,26 @@ details.card>summary::-webkit-details-marker{display:none}
 var T = window.TurnTimer, Q = window.HubQ, W = window.HubWarm, G = window.HubGames || {};
 /* Independent practice pages on this site, by Roster skill id. The student sees a button to it under their skill. */
 var PAGES = {"flu-scoops": {n:"Scoop Practice", u:"scoop-practice.html"}};
+/* "Their own game": each student plays their own games-site page inside the hub. Tabs open with #tab. */
+var OWN = [
+  {u:"read-the-signs.html", n:"Read the Signs"},
+  {u:"rescue-farm.html", n:"Grandma and Grandpa's Land Rescue"},
+  {u:"phrasing.html", n:"Read in Scoops", tabs:[["see","1 · See the scoops"],["make","2 · Make the scoops"],["story","3 · Read a story"]]},
+  {u:"field-notes.html", n:"Field Notes for the Bureau"},
+  {u:"clover-hollow.html", n:"Clover Hollow", tabs:[["files","Case files"],["suspects","Suspects"],["notes","Case notes"],["gallery","The Hollow Irregulars"]]},
+  {u:"echo-tricks.html", n:"Echo's Trick School"},
+  {u:"echo-scoops.html", n:"Echo's Scoop Walk"},
+  {u:"scoop-practice.html", n:"Scoop Practice"},
+  {u:"silly-venn.html", n:"Silly Venn"},
+  {u:"read-closer.html", n:"Read Closer"},
+  {u:"test-kitchen.html", n:"Test Kitchen"},
+  {u:"word-stage.html", n:"Word Stage"},
+  {u:"long-vowels.html", n:"Long Vowel Chart"},
+  {u:"word-parts.html", n:"Word Parts"}
+];
+function ownOptions(){ var o = []; OWN.forEach(function(g){ o.push({v:g.u, n:g.n}); (g.tabs || []).forEach(function(t){ o.push({v:g.u + "#" + t[0], n:g.n + " · " + t[1]}); }); }); return o; }
+function ownName(v){ var x = ownOptions().filter(function(o){ return o.v === v; })[0]; return x ? x.n : ""; }
+var OWN_OK = /^[a-z0-9-]+\.html(#[a-z0-9-]+)?$/;
 var $ = function(id){ return document.getElementById(id); };
 var esc = T.esc, store = T.store;
 var isCoach = /^#coach/i.test(location.hash);
@@ -283,6 +347,71 @@ function coach(){
   var tt = store("tt-coach2") || {};
   var students = tt.students || [], groups = tt.groups || [];
   if(!students.length) $("noStudents").hidden = false;
+  /* My students: add and edit right here. It writes the same list the Turn Timer uses (tt-coach2). */
+  var kPick = "";
+  function kUid(){ return Math.random().toString(36).slice(2, 9); }
+  function kSave(){
+    tt.students = students; tt.groups = groups; store("tt-coach2", tt);
+    if(typeof cfg !== "undefined" && $("cGroup")){
+      if(!cfg.group || !groups.some(function(g){ return g.id === cfg.group; })){ cfg.group = $("kGroup").value || (groups[0] && groups[0].id) || ""; store("hub-coach1", cfg); }
+      $("cGroup").innerHTML = (groups.length ? groups : [{id:"", name:"All my students"}]).map(function(g){ return '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; }).join("");
+      $("cGroup").value = cfg.group;
+    }
+    $("noStudents").hidden = !!students.length;
+    kRender(); if(typeof renderAll === "function") renderAll();
+  }
+  function kGroupObj(){ return groups.filter(function(g){ return g.id === $("kGroup").value; })[0] || null; }
+  function kRender(){
+    var cur = $("kGroup").value || (typeof cfg !== "undefined" && cfg.group) || (groups[0] && groups[0].id) || "";
+    $("kGroup").innerHTML = (groups.length ? "" : '<option value="">No groups yet: make one →</option>') + groups.map(function(g){ return '<option value="' + esc(g.id) + '"' + (g.id === cur ? " selected" : "") + '>' + esc(g.name) + '</option>'; }).join("");
+    var g = kGroupObj(), ids = g ? g.ids : [];
+    var inG = students.filter(function(x){ return ids.indexOf(x.id) >= 0; });
+    $("kidsSum").textContent = students.length ? students.length + (students.length === 1 ? " student" : " students") + (g ? " · " + inG.length + " in " + g.name : "") : "none yet";
+    var used = students.map(function(x){ return x.av; });
+    $("kList").innerHTML = !g ? '<div class="small muted">Make a group first, then add students to it.</div>' : !inG.length ? '<div class="small muted">No students in ' + esc(g.name) + ' yet.</div>' :
+      inG.map(function(x){
+        return '<div class="kid"><button type="button" class="kav" data-kav="' + esc(x.id) + '" aria-label="Change animal for ' + esc(x.name) + '">' + esc(x.av) + '</button><b>' + esc(x.name) + '</b><span class="small muted">tap the animal to change it</span><button type="button" class="btn sm" data-kzoom="' + esc(x.id) + '">🐾 Let them pick on Zoom</button><button type="button" class="btn sm" data-kout="' + esc(x.id) + '" style="margin-left:auto">Take out of ' + esc(g.name) + '</button></div>' +
+          (kPick === x.id ? '<div class="grid">' + T.AVATARS.map(function(a){ return '<button type="button" data-kset="' + esc(a) + '"' + (used.indexOf(a) >= 0 && a !== x.av ? " disabled" : "") + '>' + esc(a) + '</button>'; }).join("") + '</div>' : "");
+      }).join("");
+    $("kList").querySelectorAll("[data-kav]").forEach(function(b){ b.onclick = function(){ kPick = kPick === b.dataset.kav ? "" : b.dataset.kav; kRender(); }; });
+    $("kList").querySelectorAll("[data-kset]").forEach(function(b){ b.onclick = function(){ var x = students.filter(function(y){ return y.id === kPick; })[0]; if(x) x.av = b.dataset.kset; kPick = ""; kSave(); }; });
+    $("kList").querySelectorAll("[data-kout]").forEach(function(b){ b.onclick = function(){ var g2 = kGroupObj(); if(g2){ g2.ids = g2.ids.filter(function(i){ return i !== b.dataset.kout; }); kSave(); } }; });
+  }
+  $("kGroup").onchange = function(){ kPick = ""; kRender(); };
+  $("kAddGroup").onclick = function(){
+    var n = $("kNewGroup").value.trim(); if(!n){ $("kNewGroup").focus(); return; }
+    var g = {id:kUid(), name:n, ids:[]}; groups.push(g); $("kNewGroup").value = "";
+    kRender(); $("kGroup").value = g.id; kSave();
+  };
+  $("kAdd").onsubmit = function(e){
+    e.preventDefault();
+    var n = $("kName").value.trim(); if(!n) return;
+    var g = kGroupObj(); if(!g){ $("kMsg").textContent = "Make a group first."; return; }
+    var x = students.filter(function(y){ return y.name.toLowerCase() === n.toLowerCase(); })[0];   // same child keeps the same animal
+    if(!x){ var used = students.map(function(y){ return y.av; }); x = {id:kUid(), name:n, av:T.AVATARS.filter(function(a){ return used.indexOf(a) < 0; })[0] || "⭐"}; students.push(x); }
+    if(g.ids.indexOf(x.id) < 0) g.ids.push(x.id);
+    $("kName").value = ""; $("kMsg").textContent = x.name + " is " + x.av + " in " + g.name + ".";
+    kSave();
+  };
+  if(!students.length) $("kidsCard").open = true;
+  setTimeout(kRender, 0);
+  /* Let them pick on Zoom: a full-screen page with no names to share. Taken animals are greyed out. Tap the one they say. */
+  var pickFor = "";
+  function pickRender(got){
+    var x = students.filter(function(y){ return y.id === pickFor; })[0]; if(!x) return;
+    var used = students.filter(function(y){ return y.id !== x.id; }).map(function(y){ return y.av; });
+    $("pickSub").textContent = got ? got + " is yours! It stays yours every time." : "Tell your coach which one you want. It stays yours every time.";
+    $("pickGrid").innerHTML = T.AVATARS.map(function(a){
+      var taken = used.indexOf(a) >= 0;
+      return '<button type="button" data-pick="' + esc(a) + '"' + (taken ? ' disabled aria-label="' + esc(a) + ' (taken)"' : "") + (a === got ? ' class="got"' : a === x.av && !got ? ' class="now"' : "") + '>' + esc(a) + '</button>';
+    }).join("");
+    $("pickGrid").querySelectorAll("[data-pick]").forEach(function(b){ b.onclick = function(){ x.av = b.dataset.pick; kSave(); pickRender(x.av); }; });
+  }
+  $("kList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-kzoom]"); if(!b) return;
+    pickFor = b.dataset.kzoom; $("pickOver").hidden = false; pickRender(""); window.scrollTo(0, 0);
+  });
+  $("pickClose").onclick = function(){ $("pickOver").hidden = true; pickFor = ""; };
   var BUILT = Q.LIST.concat(window.HubMark ? HubMark.LIST : []);   // built-in sets: long vowels, punctuation, phrasing, highlighters
   var cfg = store("hub-coach1") || {};
   cfg.lanes = cfg.lanes || {};
@@ -329,6 +458,8 @@ function coach(){
   cfg.rule = cfg.rule || {pct:90, row:2, min:10, max:4};
   cfg.warm = cfg.warm || {pick:"auto", cur:"ws", day:"", st:{}};
   cfg.game = cfg.game || "climb"; cfg.mode = cfg.mode || "idle";
+  cfg.own = cfg.own || {};
+  cfg.turn = null;   /* {who, secs, at} : who is reading, how long, when it started. Not kept between visits. */
   cfg.pull = cfg.pull || []; cfg.pullMode = cfg.pullMode || ""; cfg.grade = cfg.grade || {}; cfg.play = "group";
   cfg.code = tt.code || cfg.code || T.newCode();
   cfg.group = cfg.group || tt.cur || (groups[0] && groups[0].id) || "";
@@ -369,7 +500,7 @@ function coach(){
   });
   function stateMsg(){
     return {g:"hub", t:"st", mode:cfg.mode, kids:kidsInGroup().map(function(s){ return s.av; }), warm:cfg.mode === "warm" ? warmState() : null, game:cfg.game,
-            play:"group", pulled:cfg.pull, pairs:cfg.pullMode === "pairs" ? cfg.pairs : [], pk:cpk};
+            play:"group", pulled:cfg.pull, pairs:cfg.pullMode === "pairs" ? cfg.pairs : [], pk:cpk, turn:turnMsg()};
   }
   function keyFor(av){
     var pk = cfg.claims[av]; if(!pk || !ckp) return Promise.resolve(null);
@@ -378,6 +509,7 @@ function coach(){
   }
   function mineFor(s){
     var sk = skillOf(s.id), g = goalOf(s.id), out = {goal:g ? g.name : "", skill:sk ? sk.name : ""};
+    if(cfg.own[s.id] && OWN_OK.test(cfg.own[s.id])) out.game = {u:cfg.own[s.id], n:ownName(cfg.own[s.id])};
     if(sk && PAGES[sk.id]) out.page = PAGES[sk.id];
     if(sk){ if(sk.set) out.set = sk.set; else out.own = (sk.own || []).map(function(q){ return {p:q.p, s:q.s, c:q.c, r:q.r}; }); }
     return out;
@@ -438,11 +570,13 @@ function coach(){
   $("cGroup").value = cfg.group;
   $("cGroup").onchange = function(){ cfg.group = this.value; save(); broadcast(); renderAll(); };
   var WDESC = {ws:"Find the hidden words together. Tap the first letter, then the last.", ss:"Put the story strips in order, as a team."};
-  var GDESC = {climb:"3D climb up a real mountain. Miss a jump, answer a question to get back on. Every 5th ledge is a ⭐ checkpoint."};
+  var OWNCARD = {icon:"🎮", name:"Their own game"};
+  function gName(id){ return id === "own" ? OWNCARD.name : G[id] ? G[id].name : "the game"; }
+  var GDESC = {own:"Each student plays the game you pick for them in step 3, inside the hub. Pull and help still work.", climb:"3D climb up a real mountain. Miss a jump, answer a question to get back on. Every 5th ledge is a ⭐ checkpoint."};
   function renderCards(){
     var w = [{id:"auto", icon:"🔁", name:"Take turns", d:"A different warm-up each day. Each one picks up where the team stopped."}].concat(W.LIST.map(function(x){ return {id:x.id, icon:x.icon, name:x.name, d:WDESC[x.id] || ""}; }));
     $("warmCards").innerHTML = w.map(function(x){ return '<button type="button" class="gcard' + (cfg.warm.pick === x.id ? " picked" : "") + '" data-w="' + x.id + '"><span class="ic">' + x.icon + '</span><b>' + esc(x.name) + '</b><span>' + esc(x.d) + '</span></button>'; }).join("");
-    $("gameCards").innerHTML = Object.keys(G).map(function(k){ return '<button type="button" class="gcard' + (cfg.game === k ? " picked" : "") + '" data-g="' + k + '"><span class="ic">' + G[k].icon + '</span><b>' + esc(G[k].name) + '</b><span>' + esc(GDESC[k] || "") + '</span></button>'; }).join("") +
+    $("gameCards").innerHTML = [["own", OWNCARD]].concat(Object.keys(G).map(function(k){ return [k, G[k]]; })).map(function(kv){ var k = kv[0], Gk = kv[1]; return '<button type="button" class="gcard' + (cfg.game === k ? " picked" : "") + '" data-g="' + k + '"><span class="ic">' + Gk.icon + '</span><b>' + esc(Gk.name) + '</b><span>' + esc(GDESC[k] || "") + '</span></button>'; }).join("") +
       '<div class="gcard soon"><span class="ic">➕</span><b>More games</b><span>New games show up here as they are built.</span></div>';
     $("warmCards").querySelectorAll("[data-w]").forEach(function(b){ b.onclick = function(){ cfg.warm.pick = b.dataset.w; if(b.dataset.w !== "auto") cfg.warm.cur = b.dataset.w; save(); broadcast(); renderCards(); renderToday(); }; });
     $("gameCards").querySelectorAll("[data-g]").forEach(function(b){ b.onclick = function(){ cfg.game = b.dataset.g; save(); broadcast(); renderCards(); renderToday(); }; });
@@ -466,7 +600,12 @@ function coach(){
     /* the result shows at the top of the page; bring it into view so she sees the pull happened */
     if(list.length || modeName === "pairs"){ try{ $("liveCard").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }
   }
-  $("mPullAll").onclick = function(){ setPull(groupAvs(), "all"); };
+  var pullNote = "";
+  $("mPullAll").onclick = function(){
+    var avs = groupAvs();
+    if(!avs.length){ pullNote = "There's no one to pull: this group has no students with an animal yet. Add them on your Turn Timer coach page first."; setPull([], ""); return; }
+    pullNote = ""; setPull(avs, "all");
+  };
   $("mPullPairs").onclick = function(){ if(!cfg.pairs.length) mixPairs(); setPull([], "pairs"); };
   $("mSendBack").onclick = function(){ setPull([], cfg.pullMode === "pairs" ? "pairs" : ""); };
   var pairSel = "";
@@ -481,9 +620,11 @@ function coach(){
   function isPulled(av){ return cfg.pull.indexOf(av) >= 0; }
   function renderPairs(){
     var box = $("pairBox");
+    if(pullNote && !cfg.pull.length){ box.hidden = false; box.innerHTML = '<b>' + esc(pullNote) + '</b>'; $("liveCard").hidden = false; return; }
     if(cfg.pullMode === "all" && cfg.pull.length){
       box.hidden = false;
-      box.innerHTML = '<b>👋 The whole group is with you on Zoom.</b><div class="small">Their screens say “Come to Zoom”. Their game waits.</div><div class="row"><button class="btn go sm" id="pbBack">↩ Send everyone back</button></div>';
+      var here = cfg.pull.filter(function(a){ var L = live[a]; return L && L.seen && Date.now() - L.seen < 15000; }).length;
+      box.innerHTML = '<b>👋 The whole group is with you on Zoom.</b><div class="small">' + (here ? "Their screens say “Come to Zoom”. Their game waits." : "No one has joined yet. When they do, their screens will say “Come to Zoom”.") + '</div><div class="row"><button class="btn go sm" id="pbBack">↩ Send everyone back</button></div>';
       $("pbBack").onclick = function(){ setPull([], ""); };
       return;
     }
@@ -515,17 +656,41 @@ function coach(){
     $("pbMix").onclick = function(){ mixPairs(); renderPairs(); };
     $("pbDone").onclick = function(){ setPull([], ""); };
   }
-  function liveVis(){ $("liveCard").hidden = cfg.mode === "idle" && !cfg.pull.length && !helps.length && !Object.keys(taken).length && cfg.pullMode !== "pairs"; }
+  /* ---- Turns: one student reads to you on Zoom for a set time; everyone's screen shows whose turn it is ---- */
+  function turnLeft(){ return cfg.turn ? Math.max(0, Math.ceil(cfg.turn.secs - (Date.now() - cfg.turn.at) / 1000)) : 0; }
+  /* turns go only to students who are here now, so one room can hold everyone */
+  function hereAvs(){ var now = Date.now(); return groupAvs().filter(function(a){ var L = live[a]; return L && L.seen && now - L.seen < 15000; }); }
+  function nextAfter(av){ var avs = hereAvs(); if(!avs.length) return ""; var all = groupAvs(), i = all.indexOf(av); for(var k = 1; k <= all.length; k++){ var c = all[(i + k) % all.length]; if(avs.indexOf(c) >= 0) return c; } return avs[0]; }
+  function turnMsg(){ if(!cfg.turn) return null; var nx = nextAfter(cfg.turn.who); return {who:cfg.turn.who, left:turnLeft(), secs:cfg.turn.secs, next:nx !== cfg.turn.who ? nx : ""}; }
+  function startTurn(av){
+    if(!av){ $("tStat").textContent = "There's no one in this group to read yet."; return; }
+    cfg.turn = {who:av, secs:+$("tSecs").value || 60, at:Date.now()};
+    setPull([av], "one"); renderTurn();
+  }
+  $("tStart").onclick = function(){ var first = cfg.pull[0] || hereAvs()[0]; if(!first){ $("tStat").textContent = "No one has joined yet. Turns start once a student is here."; return; } startTurn(first); };
+  $("tNext").onclick = function(){ if(cfg.turn) startTurn(nextAfter(cfg.turn.who)); };
+  $("tAgain").onclick = function(){ if(cfg.turn) startTurn(cfg.turn.who); };
+  $("tStop").onclick = function(){ cfg.turn = null; setPull([], ""); renderTurn(); };
+  function renderTurn(){
+    var on = !!cfg.turn, left = turnLeft();
+    $("tStart").hidden = on; $("tNext").hidden = $("tAgain").hidden = $("tStop").hidden = !on;
+    if(on){
+      var nx = nextAfter(cfg.turn.who);
+      $("tStat").textContent = cfg.turn.who + (left ? " is reading · " + Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0") : " · ⏰ time's up") + (nx && nx !== cfg.turn.who ? " · next: " + nx : "");
+    } else $("tStat").textContent = "One student reads to you while the others play. Everyone's screen shows whose turn it is.";
+  }
+  setInterval(function(){ if(cfg.turn){ renderTurn(); } }, 1000);
+  function liveVis(){ $("liveCard").hidden = cfg.mode === "idle" && !cfg.turn && !cfg.pull.length && !helps.length && !Object.keys(taken).length && cfg.pullMode !== "pairs"; }
   function renderToday(){
     $("mWarm").classList.toggle("on", cfg.mode === "warm"); $("mIdle").classList.toggle("on", cfg.mode === "idle"); $("mGame").classList.toggle("on", cfg.mode === "game");
     $("mPullAll").classList.toggle("on", cfg.pullMode === "all" && cfg.pull.length > 0); $("mPullPairs").classList.toggle("on", cfg.pullMode === "pairs");
     $("mSendBack").hidden = !cfg.pull.length;
     liveVis();
-    var gname = G[cfg.game] ? G[cfg.game].name : "the game";
+    var gname = gName(cfg.game);
     $("mGame").textContent = cfg.mode === "game" ? "🚀 " + gname + " is on" : "🚀 Start " + gname;
-    var noSk = kidsInGroup().filter(function(s){ return !skillOf(s.id); }).length;
+    var noSk = kidsInGroup().filter(function(s){ return cfg.game === "own" ? !cfg.own[s.id] : !skillOf(s.id); }).length;
     $("cMode").textContent = (cfg.mode === "warm" ? "Warm-up is on." : cfg.mode === "game" ? gname + " is on." : "Paused: students see “Hold on, your coach is getting ready.”") + (cfg.pull.length ? " " + cfg.pull.length + " with you on Zoom." : "") +
-      (cfg.mode === "game" && noSk ? " " + noSk + (noSk === 1 ? " student has" : " students have") + " no skill picked yet, so they get no questions (step 3)." : "");
+      (cfg.mode === "game" && noSk ? " " + noSk + (noSk === 1 ? " student has" : " students have") + (cfg.game === "own" ? " no game picked yet (step 3, Their game)." : " no skill picked yet, so they get no questions (step 3).") : "");
     var w = W.LIST.filter(function(x){ return x.id === cfg.warm.cur; })[0];
     $("cWarmProg").textContent = (w ? "Today: " + w.icon + " " + w.name + " · " : "") + W.progress(warmState()) + (cfg.warm.pick === "auto" ? " · switches each new day" : "");
   }
@@ -537,14 +702,14 @@ function coach(){
       var L = live[s.av] || {}, sk = skillOf(s.id), on = L.seen && now - L.seen < 15000;
       var helpOn = helps.some(function(x){ return x.a === s.av; });
       var nowTxt = !on ? '<span class="now muted">not here yet</span>' : cfg.pull.indexOf(s.av) >= 0 ? '<span class="now pulled">👋 with you on Zoom</span>' : helpOn ? '<span class="now help">🙋 needs help</span>' :
-        '<span class="now">' + (cfg.mode === "warm" ? "warm-up" : cfg.mode === "game" ? (G[cfg.game] ? G[cfg.game].name : "game") : "waiting") + '</span>';
+        '<span class="now">' + (cfg.mode === "warm" ? "warm-up" : cfg.mode === "game" ? (cfg.game === "own" ? (ownName(cfg.own[s.id] || "") || "no game picked") : gName(cfg.game)) : "waiting") + '</span>';
       return '<tr><td class="av">' + esc(s.av) + '</td><td>' + '<span class="dot' + (on ? " on" : "") + '"></span> ' + esc(s.name) + '</td><td class="small">' + (sk ? esc(sk.name) : '<span class="muted">none yet</span>') +
         '</td><td>' + (L.n ? L.r + " of " + L.n + " <span class='muted small'>(" + Math.round(100 * L.r / L.n) + "%)</span>" : "–") + '</td><td>' + (L.ledge != null ? L.ledge : "–") + '</td><td>' + nowTxt + '</td><td>' +
         (cfg.pull.indexOf(s.av) >= 0 ? '<button class="btn go sm" data-oneback="' + esc(s.av) + '">↩ Send back</button>' : on ? '<button class="btn pull sm" data-one="' + esc(s.av) + '">👋 Pull</button>' : "") + '</td></tr>';
     }).join("") || '<tr><td colspan="7" class="muted">No students with an animal in this group yet.</td></tr>';
     /* pull ONE student (e.g. a 1:1 check) while the others keep playing */
     $("liveRows").querySelectorAll("[data-one]").forEach(function(b){ b.onclick = function(){ setPull(cfg.pull.concat([b.dataset.one]), cfg.pullMode === "pairs" ? "pairs" : (cfg.pullMode || "one")); }; });
-    $("liveRows").querySelectorAll("[data-oneback]").forEach(function(b){ b.onclick = function(){ var a = b.dataset.oneback; setPull(cfg.pull.filter(function(x){ return x !== a; }), cfg.pullMode); }; });
+    $("liveRows").querySelectorAll("[data-oneback]").forEach(function(b){ b.onclick = function(){ var a = b.dataset.oneback; if(cfg.turn && cfg.turn.who === a){ cfg.turn = null; renderTurn(); } setPull(cfg.pull.filter(function(x){ return x !== a; }), cfg.pullMode); }; });
   }
   setInterval(renderLive, 5000);
   var QUICK = ["I see you! I'm coming to you soon.", "Skip it for now and keep going. We'll look at it together.", "Great job asking! Try your best one, then keep going."];
@@ -608,12 +773,14 @@ function coach(){
       var a = cfg.asg[s.id] || {};
       return '<tr><td class="av">' + esc(s.av || "") + '</td><td><span class="dot' + (isHere(s) ? " on" : "") + '"></span> ' + esc(s.name) + '</td><td><input type="text" data-grade="' + esc(s.id) + '" value="' + esc(cfg.grade[s.id] || "") + '" placeholder="e.g. G2" aria-label="Grade for ' + esc(s.name) + '"></td><td><select data-lane="' + esc(s.id) + '" aria-label="Lane for ' + esc(s.name) + '">' + laneOpts(a.lane) + '</select></td>' +
         '<td><select data-goal="' + esc(s.id) + '" aria-label="Goal for ' + esc(s.name) + '" style="max-width:240px">' + goalOpts(a.lane, a.goal) + '</select></td>' +
-        '<td><select data-skill="' + esc(s.id) + '" aria-label="Skill for ' + esc(s.name) + '" style="max-width:240px">' + skillOpts(a.lane, a.goal, a.skill) + '</select></td><td>' + statusPill(s.id) + '</td></tr>';
-    }).join("") || '<tr><td colspan="7" class="muted">No students yet.</td></tr>';
+        '<td><select data-skill="' + esc(s.id) + '" aria-label="Skill for ' + esc(s.name) + '" style="max-width:240px">' + skillOpts(a.lane, a.goal, a.skill) + '</select></td>' +
+        '<td><select data-own="' + esc(s.id) + '" aria-label="Their game for ' + esc(s.name) + '" style="max-width:260px">' + opt("", "–", cfg.own[s.id] || "") + ownOptions().map(function(o){ return opt(o.v, o.n, cfg.own[s.id] || ""); }).join("") + '</select></td><td>' + statusPill(s.id) + '</td></tr>';
+    }).join("") || '<tr><td colspan="8" class="muted">No students yet.</td></tr>';
     $("asgRows").querySelectorAll("[data-grade]").forEach(function(el){ el.onchange = function(){ cfg.grade[el.dataset.grade] = el.value.trim(); save(); }; });
     renderSetAll();
     $("asgRows").querySelectorAll("[data-lane]").forEach(function(el){ el.onchange = function(){ cfg.asg[el.dataset.lane] = {lane:el.value, goal:"", skill:""}; save(); broadcast(); renderAll(); }; });
     $("asgRows").querySelectorAll("[data-goal]").forEach(function(el){ el.onchange = function(){ var a = cfg.asg[el.dataset.goal] = cfg.asg[el.dataset.goal] || {}; a.goal = el.value; a.skill = ""; save(); broadcast(); renderAll(); }; });
+    $("asgRows").querySelectorAll("[data-own]").forEach(function(el){ el.onchange = function(){ if(el.value) cfg.own[el.dataset.own] = el.value; else delete cfg.own[el.dataset.own]; save(); broadcast(); renderAll(); }; });
     $("asgRows").querySelectorAll("[data-skill]").forEach(function(el){ el.onchange = function(){ var a = cfg.asg[el.dataset.skill] = cfg.asg[el.dataset.skill] || {}; a.skill = el.value; save(); broadcast(); renderAll(); }; });
   }
 
@@ -756,7 +923,7 @@ function coach(){
 
   function renderAll(){ renderSv(); renderCards(); renderToday(); renderPairs(); renderLive(); renderHelp(); renderTaken(); renderAsg(); renderLanes(); renderProg(); }
   renderAll();
-  window.addEventListener("storage", function(e){ if(e.key === "tt-coach2"){ tt = store("tt-coach2") || {}; students = tt.students || []; groups = tt.groups || []; renderAll(); } });
+  window.addEventListener("storage", function(e){ if(e.key === "tt-coach2"){ tt = store("tt-coach2") || {}; students = tt.students || []; groups = tt.groups || []; renderAll(); kRender(); } });
 }
 
 /* ================================================================= STUDENT */
@@ -774,6 +941,7 @@ function student(){
     $("student").insertBefore(wn, $("student").firstChild);
     window.addEventListener("message", function(e){ if(e.origin !== location.origin || !e.data || !e.data.hubWatch) return; mine = e.data.hubWatch.mine; renderGoal(); });
   }
+  var gateAt = 0;
   var room = null, st = null, lastSt = 0, mode = "", game = null, gameId = "", friends = {}, card = null, modalOpen = false;
   var kp = null, myPk = "", cKey = null, cPk = "", mine = null, lastMe = 0, lastHello = 0;
   if(SUB && !WATCH) loadKeys("hub-skey1").then(function(k){ kp = k; return pubOf(k); }).then(function(p){ myPk = p; hello(); });
@@ -815,6 +983,10 @@ function student(){
     if(!m || m.g !== "hub") return;
     if(m.t === "st"){
       st = m; lastSt = Date.now(); $("sStatus").textContent = "";
+      /* the coach is live: let the own games (Clover Hollow, Field Notes) open. coach-gate.js allows them while this is under 5 minutes old.
+         The coach page sends this message every few seconds, so writing stops as soon as the coach page closes. */
+      if(Date.now() - gateAt > 20000){ gateAt = Date.now(); try{ localStorage.setItem("coach-gate.live", String(gateAt)); }catch(e){} }
+      if(m.turn){ turnLeft0 = m.turn.left; turnAt = Date.now(); }
       if(kp && m.pk && m.pk !== cPk){ cPk = m.pk; cKey = derive(kp.privateKey, m.pk); mine = null; hello(); }
       /* Say hello again if our goal/skill is stale, and at least every 7 s anyway: the coach page only
          counts a student as "here" for 15 s after their last message, and an idle student sends nothing else. */
@@ -822,13 +994,24 @@ function student(){
       render();
     }
     else if(m.t === "pos" && m.a && m.a !== saved.av){ friends[m.a] = {n:m.n, at:Date.now()}; }
-    else if(m.t === "me" && m.a === saved.av && cKey){ cKey.then(function(k){ return unseal(k, m); }).then(function(o){ if(o){ mine = o; lastMe = Date.now(); renderGoal(); } }); }
+    else if(m.t === "me" && m.a === saved.av && cKey){ cKey.then(function(k){ return unseal(k, m); }).then(function(o){ if(o){ mine = o; lastMe = Date.now(); renderGoal(); if(st && st.mode === "game" && st.game === "own") showOwn(); } }); }
     else if(m.t === "reply" && m.a === saved.av && cKey){ cKey.then(function(k){ return unseal(k, m); }).then(function(o){ if(o) toast("💬 Your coach: " + o.m); }); }
     else if(m.t === "taken" && m.a === saved.av && m.pk === myPk){
       saved.av = ""; persist(); mine = null; render();
       toast("That animal is already in the room. Tap your own animal. If it's yours, tell your coach.");
     }
   }
+  var turnAt = 0, turnLeft0 = 0;
+  function renderTurnBar(){
+    var t = st && st.turn, bar = $("sTurn");
+    if(!t || !saved.av){ bar.hidden = true; $("sPullClock").textContent = ""; return; }
+    var left = Math.max(0, turnLeft0 - Math.floor((Date.now() - turnAt) / 1000)), clock = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    var mine = t.who === saved.av;
+    $("sPullClock").textContent = mine ? (left ? clock : "⏰") : "";
+    bar.hidden = mine;
+    if(!mine) bar.innerHTML = esc(t.who) + ' is reading · <span class="t">' + (left ? clock : "time's up") + '</span>' + (t.next === saved.av ? '<span class="nx">' + esc(saved.av) + ' You\'re next! Get ready.</span>' : "");
+  }
+  setInterval(renderTurnBar, 500);
   function renderPull(){
     var on = !!(st && saved.av && (st.pulled || []).indexOf(saved.av) >= 0);
     $("sPull").hidden = !on;
@@ -836,6 +1019,9 @@ function student(){
       var mine = (st.pairs || []).filter(function(p){ return p.indexOf(saved.av) >= 0; })[0] || [];
       var others = mine.filter(function(a){ return a !== saved.av; });
       $("sPullWith").textContent = others.length ? "With " + others.join(" ") : "";
+      /* alone or in a pair: unmute and talk. The whole group: just look (the coach keeps everyone muted). */
+      var few = (st.pulled || []).length <= 3 && st.pulled.length < (st.kids || []).length || (st.pulled || []).length === 1;
+      $("sPullSteps").innerHTML = few ? "🎙️ Unmute yourself.<br>👀 Look at your coach on Zoom." : "👀 Look at your coach on Zoom.";
     }
   }
   function renderGoal(){
@@ -856,11 +1042,23 @@ function student(){
     var m = st.mode;
     $("sWait").hidden = m !== "idle"; $("sWarm").hidden = m !== "warm"; $("sGame").hidden = m !== "game";
     if(m === "warm") W.render($("sWarm"), st.warm, function(act){ send("w", {act:act}); }, saved.av);
-    if(m === "game"){ if(!game || gameId !== st.game) startGame(st.game); }
-    else if(game){ game.stop(); game = null; gameId = ""; }
+    if(m === "game" && st.game === "own"){ if(game){ game.stop(); game = null; gameId = ""; } showOwn(); }
+    else if(m === "game"){ hideOwn(); if(!game || gameId !== st.game) startGame(st.game); }
+    else { hideOwn(true); if(game){ game.stop(); game = null; gameId = ""; } }
     mode = m;
   }
   setInterval(function(){ if(st && Date.now() - lastSt > 12000){ $("sStatus").textContent = "Waiting for your coach…"; } }, 4000);
+
+  /* ---- "Their own game": the page the coach picked, inside the hub ---- */
+  var ownSrc = "";
+  function showOwn(){
+    var box = $("sGame"), gm = mine && mine.game;
+    if(!gm || !OWN_OK.test(gm.u)){ ownSrc = ""; box.innerHTML = '<div class="card"><div class="big">Your coach is picking your game… 🎮</div></div>'; return; }
+    if(gm.u === ownSrc && box.querySelector("iframe.own")) return;
+    ownSrc = gm.u;
+    box.innerHTML = '<div class="ownbar"><b>🎮 ' + esc(gm.n) + '</b><a href="' + gm.u + '" target="_blank" rel="noopener">Open in its own tab ↗</a></div><iframe class="own" title="' + esc(gm.n) + '" src="' + gm.u + '"></iframe>';
+  }
+  function hideOwn(keep){ if(!keep && ownSrc){ ownSrc = ""; $("sGame").innerHTML = ""; } }
 
   /* ---- the game, and the question every game shares ---- */
   function startGame(id){
