@@ -74,6 +74,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .brk{align-items:center;text-align:center}
+.pick.locked{opacity:.55;cursor:default;background:#f4f4f4}
+.unlocked{background:#e1f4e8;text-align:center;font-size:22px}
 .tell{background:#eaf6ff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;width:100%}
 .tell .msg{background:#fff;border:2px dashed #3d7be0;border-radius:12px;padding:10px 14px;font-size:18px;user-select:all}
 .brk .word{font-size:44px;font-weight:800;color:var(--accent2);letter-spacing:.04em;margin:0}
@@ -135,6 +137,27 @@ P = P.filter(function(p){ return p.rec !== false; });
 (function(){ try{ var q = new URLSearchParams(location.search).get("story"); if(!q) return;
   var want = q.toLowerCase().split(","); var keep = P.filter(function(p){ return want.indexOf(p.id) >= 0; });
   if(keep.length) P = keep; }catch(e){} })();
+/* ---- story locks: Pancake Saturday is always open; Coach unlocks the rest one at a time.
+   Coach sends a private unlock link (…#unlock-<token>). This page holds only SHA-256 hashes of the tokens,
+   so no code or password is visible here. Unlocks are saved in this browser. */
+var OPEN_KEY = "echo-scoops-unlocked.v1", ALWAYS_OPEN = ["pancakes"];
+var UNLOCK_HASHES = {"e2b60a64d1ea07dfea2cb189c67626bdf77c6f3aa88586f640ee631e93cedbe7":"biggame","1018e79611ed887c0fd3cf145e62a37b3e5445722b7d05cef8b529d27e29e63c":"hill","0be88a577679f6ed82c4647a47b7344bc3e1d5d0ca45f4a5ad9d8c1fe7abf5ca":"showtime","fa606a239517890cd4f2a2b0f86987f4ca00ce8f931a7eafd90aafe7883ea5ce":"tacos","9b544ab6e0756375b56cf05388cb823666c669f84162ad9d00bd55e686ecede0":"creek","92722703e9a83f04d086d06cd8bdfc29d6fa8ddda9180d2576121c7f86b48e3b":"daisy","3d5832f02d9a1eaaf3bf06469de35f9e1960ad5468a0bfe5562a342716696123":"beachride","f60c5473cf95c0e0f76dd44ab49d2063ef67c8ef9ba9cfa242594b826983e115":"puppyclass","9c807d8cb4b9570709a4e8c96ca31721cbd22f9c6a8c54ff7f3edac857500816":"dogpark","990cb8f378d52df4674cb79052dfeeaeda0fcb5f1b652e64eee2877d06bc34fb":"hiphop"};
+var opened = [];
+try{ var ov = JSON.parse(localStorage.getItem(OPEN_KEY) || "null"); if(Array.isArray(ov)) opened = ov; }catch(e){}
+function isOpen(id){ return ALWAYS_OPEN.indexOf(id) >= 0 || opened.indexOf(id) >= 0; }
+var justOpened = null;
+function checkUnlock(done){
+  var m = /^#unlock-([A-Za-z0-9_-]{6,40})$/.exec(location.hash || "");
+  if(!m || !window.crypto || !crypto.subtle){ done(); return; }
+  crypto.subtle.digest("SHA-256", new TextEncoder().encode(m[1])).then(function(buf){
+    var hex = Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0" + b.toString(16)).slice(-2); }).join("");
+    var id = UNLOCK_HASHES[hex];
+    if(id && opened.indexOf(id) < 0){ opened.push(id); try{ localStorage.setItem(OPEN_KEY, JSON.stringify(opened)); }catch(e){} }
+    if(id) justOpened = id;
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    done();
+  }, function(){ done(); });
+}
 var AUDIO = "audio/scoops/";
 var TREATS_PER_STORY = 3;
 var ECHO_KEY = "echo-tricks.v1", MY_KEY = "echo-scoops.v1";
@@ -199,8 +222,10 @@ function home(){
       '<button class="mode" data-mode="say" aria-pressed="' + (mine.mode !== "make") + '">📖 Level 1 · Read with scoops</button>' +
       '<button class="mode" data-mode="make" aria-pressed="' + (mine.mode === "make") + '">✏️ Level 2 · Practice scooping</button></div>' +
     '<p class="small" style="text-align:center">' + (mine.mode === "make" ? "Tap where each scoop ends, check it against Coach\'s scoops, then read it out loud." : "The scoops are marked for you. Read each sentence out loud, one scoop at a time.") + '</p></section>' +
+    (justOpened ? '<section class="card unlocked"><b>🔓 New story unlocked: ' + esc((P.filter(function(p){ return p.id === justOpened; })[0] || {title:"a new story"}).title) + '!</b></section>' : '') +
     '<section class="card"><h2>Pick a story</h2><div class="picks">' + P.map(function(p){
-      var did = mine.did.indexOf(p.id) >= 0;
+      var did = mine.did.indexOf(p.id) >= 0, open = isOpen(p.id);
+      if(!open) return '<button class="pick locked" disabled aria-disabled="true"><span class="ic" aria-hidden="true">🔒</span><span><b>' + esc(p.title) + '</b><span class="small">Coach unlocks this one with you</span></span></button>';
       return '<button class="pick' + (did ? ' did' : '') + '" data-pick="' + p.id + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><b>' + esc(p.title) + '</b><span class="small">' + p.u.length + ' sentences' + (did ? ' · walked ✓' : '') + '</span></span></button>';
     }).join("") + '</div></section>' +
     '<div class="row"><a class="btn ghost" href="echo-tricks.html" style="text-decoration:none">🐶 Go to Echo\'s Trick School</a></div>' +
@@ -232,6 +257,7 @@ function top(){
   return '<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="home">← Stories</button><span class="chip">' + G.p.ic + ' ' + esc(G.p.title) + '</span></div>' + walkHtml();
 }
 function start(id){
+  if(!isOpen(id)) return;
   G = {p:P.filter(function(x){ return x.id === id; })[0], i:0, phase:"", marks:{}, steps:0, paid:false};
   sentence();
 }
@@ -350,7 +376,8 @@ $("app").addEventListener("click", function(ev){
   else if(a === "done"){ reward(); }
   else if(a === "copy"){ copyMsg(); }
 });
-home();
+checkUnlock(home);
+window.addEventListener("hashchange", function(){ if(/^#unlock-/.test(location.hash)) checkUnlock(home); });
 })();
 </script>
 </body>
