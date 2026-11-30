@@ -132,10 +132,10 @@ function meet(){
 }
 
 /* Rescue tools: every 3 first-try right picks earns one tool for Grandma and Grandpa's Land Rescue (rescue-farm.html). */
-var TOOLS_KEY="rescue-tools.v1", TOOL_MAX=6, earnedNow=false;
-function readTools(){ var k=null; try{ k=JSON.parse(localStorage.getItem(TOOLS_KEY)||"null"); }catch(e){} if(!k||typeof k!=="object") k={}; k.earned=+k.earned||0; k.rights=+k.rights||0; return k; }
-function addRight(){ var k=readTools(); if(k.earned>=TOOL_MAX) return false; k.rights++; var got=false; if(k.rights%3===0){ k.earned++; got=true; } try{ localStorage.setItem(TOOLS_KEY,JSON.stringify(k)); }catch(e){} return got; }
-function toolLine(){ var k=readTools(); if(k.earned>=TOOL_MAX) return "🎒 Rescue tools: "+k.earned+" (your pack is full!)"; return "🎒 Rescue tools: "+k.earned+" · next one in "+(3-k.rights%3)+" more right on the first try"; }
+var TOOLS_KEY="rescue-tools.v1", TOOL_MAX=5, earnedNow=false;
+function readTools(){ var k=null; try{ k=JSON.parse(localStorage.getItem(TOOLS_KEY)||"null"); }catch(e){} if(!k||typeof k!=="object") k={}; k.earned=+k.earned||0; k.signs=(k.signs===undefined?+k.rights||0:+k.signs||0); return k; }
+function addRight(){ var k=readTools(); if(k.earned>=TOOL_MAX) return false; k.signs++; var got=false; if(k.signs%3===0){ k.earned++; got=true; } try{ localStorage.setItem(TOOLS_KEY,JSON.stringify(k)); }catch(e){} return got; }
+function toolLine(){ var k=readTools(); if(k.earned>=TOOL_MAX) return "🎒 Rescue tools: "+k.earned+" (your pack is full!)"; return "🎒 Rescue tools: "+k.earned+" · next one in "+(3-k.signs%3)+" more right on the first try"; }
 function newPick(){ pickOrder=shuffle(DATA.PICKS); pi=0; pickStars=0; picked=null; }
 function pick(){
   if(pi>=pickOrder.length){

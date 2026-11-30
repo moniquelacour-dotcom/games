@@ -93,13 +93,14 @@ var S={done:{}};
 try{ var sv=JSON.parse(localStorage.getItem(SAVE)||"null"); if(sv&&sv.done) S.done=sv.done; }catch(e){}
 function save(){ try{ localStorage.setItem(SAVE,JSON.stringify(S)); }catch(e){} }
 function toolInfo(){ var k=null; try{ k=JSON.parse(localStorage.getItem(TOOLS_KEY)||"null"); }catch(e){}
-  if(!k||typeof k!=="object") k={}; return {earned:Math.min(+k.earned||0,TOOLS.length), rights:+k.rights||0}; }
+  if(!k||typeof k!=="object") k={}; /* the old blanket is free from the start, so the first earned tool opens the first rescue */
+  return {earned:Math.min((+k.earned||0)+1,TOOLS.length), rights:+k.rights||0}; }
 
 /* ---------- tools (earned in this order) ---------- */
 var BLANKET_IC='<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="3" y="6" width="26" height="20" rx="3" fill="#b8473a"/><path d="M3 12h26M3 20h26M11 6v20M21 6v20" stroke="#f1d36b" stroke-width="2.4"/></svg>';
 var TOOLS=[
-  {id:"gloves", name:"Thick gloves", ic:"🧤"},
   {id:"blanket",name:"Old blanket", ic:BLANKET_IC},
+  {id:"gloves", name:"Thick gloves", ic:"🧤"},
   {id:"boots",  name:"Mud boots",   ic:"🥾"},
   {id:"light",  name:"Flashlight",  ic:"🔦"},
   {id:"rope",   name:"Long rope",   ic:"🪢"},
@@ -297,8 +298,7 @@ function packHtml(pickable, state){
 function nextToolLine(){
   var ti=toolInfo();
   if(ti.earned>=TOOLS.length) return 'Your pack is full!';
-  var left=PER_TOOL-(ti.rights%PER_TOOL); if(left<=0||left>PER_TOOL) left=PER_TOOL;
-  return 'Next tool: <b>'+left+' more</b> right on the first try in <a href="read-the-signs.html#pick">Read the Signs</a>, game 2.';
+  return 'Earn tools in <a href="read-the-signs.html#pick">Read the Signs</a> (game 2: every 3 right on the first try) or <a href="scoop-practice.html">Scoop Practice</a> (every 3 sentences scooped just like Coach). Each earns 1 tool.';
 }
 
 /* ---------- screens ---------- */

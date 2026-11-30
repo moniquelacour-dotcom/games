@@ -90,10 +90,26 @@ td:last-child{white-space:nowrap;text-align:right}
 .dot.has{background:var(--mint)}
 .wrap{overflow-x:auto}
 :focus-visible{outline:3px solid var(--berry);outline-offset:2px}
-.goal{font-weight:700;font-size:1.1rem;border-radius:16px;padding:10px 14px;background:var(--card);border:3px solid var(--berry);max-width:820px;margin:0 auto 12px}
+.goal{position:relative;display:flex;align-items:center;gap:16px;font-weight:800;font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.2;border-radius:22px;padding:18px 22px;background:var(--card);border:4px solid var(--berry);max-width:820px;margin:0 auto 14px;overflow:hidden}
+.goal input{appearance:none;-webkit-appearance:none;flex:none;width:56px;height:56px;border:4px solid var(--berry);border-radius:14px;background:var(--card);cursor:pointer;display:grid;place-items:center;margin:0}
+.goal input:checked{background:#fff;border-color:#fff}
+.goal input:checked::after{content:"✓";font-size:2.2rem;font-weight:900;color:#c23b6a;line-height:1}
+.goal input:focus-visible{outline:4px solid var(--mint);outline-offset:3px}
+.goal label{cursor:pointer;flex:1}
+.goal.done{color:#fff;border-color:transparent;text-shadow:0 2px 4px rgba(0,0,0,.35);background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffd60a,#38b000,#00b4d8,#7b2cbf,#ff4d6d);background-size:300% 100%;animation:rainbow 4s linear infinite}
+@keyframes rainbow{to{background-position:300% 0}}
+.sparkle{position:absolute;pointer-events:none;font-size:1.6rem;animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){.goal.done{animation:none}.sparkle{animation:none;opacity:.9}}
 .tools{text-align:center;font-size:.95rem;color:var(--muted)}
 .tools a{color:inherit;font-weight:700}
 .earned{text-align:center;font-weight:800;font-size:1.15rem;border-radius:14px;padding:10px 14px;background:var(--card);border:3px solid var(--mint)}
+.rescue{position:fixed;inset:0;z-index:50;background:rgba(20,10,30,.6);display:flex;align-items:center;justify-content:center;padding:12px}
+.rescue .box{background:var(--card);border-radius:24px;width:min(1000px,100%);height:min(94vh,900px);display:flex;flex-direction:column;overflow:hidden;border:5px solid var(--mint)}
+.rescue .won{text-align:center;padding:16px 16px 10px;font-weight:900;font-size:clamp(1.8rem,5vw,3rem);line-height:1.15;background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffd60a,#38b000,#00b4d8,#7b2cbf);color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.rescue .won small{display:block;font-size:.45em;font-weight:700;margin-top:4px}
+.rescue iframe{flex:1;border:0;width:100%;background:#f4f1e8}
+.rescue .bar{display:flex;justify-content:center;padding:10px}
 </style>
 </head>
 <body>
@@ -106,7 +122,7 @@ var P = [
  {id:"pancakes", title:"Pancake Saturday", ic:"🥞", tag:"Cooking",
   t:"On Saturday morning, | Dad and I | make big pancakes. | I crack the eggs | into a bowl | and add the milk. | Then I stir | the flour in | until it is smooth. | Dad pours the batter | into the hot pan. | When the bubbles pop, | it is time | to flip it! | My pancake lands | right in the middle | of the pan."},
  {id:"biggame", title:"The Big Game", ic:"⚽", tag:"Sport",
-  t:"The whistle blows | and the game starts. | I run fast | down the green field | to get open. | My friend kicks | the ball to me, | and I stop it | with my foot. | The goal is close, | so I take aim | and kick hard. | The ball sails past | the keeper's hands | and into the net! | My whole team cheers | and we all jump!"},
+  t:"The whistle blows, | and the game starts. | I run fast | down the green field | to get open. | My friend kicks | the ball to me, | and I stop it | with my foot. | The goal is close, | so I take aim | and kick hard. | The ball sails past | the keeper's hands | and into the net! | My whole team cheers, | and we all jump!"},
  {id:"hill", title:"Up the Hill", ic:"⛰️", tag:"Outside",
   t:"We hike up | the big hill | behind my house. | The path is rocky | and a little steep, | so we go slow. | A bird sings | from a tall tree | as we walk by. | I see a lizard | dart under a log. | At the top, | we sit down | and eat our snack. | The wind feels cool, | and I can see | the whole town!"},
  {id:"showtime", title:"Show Time", ic:"🎤", tag:"Performing",
@@ -132,18 +148,40 @@ var GOAL = 300; /* seconds */
 var KEY = "scoop-practice.v1";
 var isCoach = /[?&]coach=echo(&|$)/.test(location.search);
 
-/* Rescue tools: each sentence scooped just like Coach on the first check is a first-try right answer.
+/* Rescue tools: each sentence she gets to match Coach's scoops counts once (tries are fine).
    Every 3 earns one tool for Grandma and Grandpa's Land Rescue (rescue-farm.html), same key as Read the Signs. */
-var TOOLS_KEY = "rescue-tools.v1", TOOL_MAX = 6, earnedNow = false;
-function readTools(){ var t = null; try{ t = JSON.parse(localStorage.getItem(TOOLS_KEY) || "null"); }catch(e){} if(!t || typeof t !== "object") t = {}; t.earned = +t.earned || 0; t.rights = +t.rights || 0; return t; }
-function addRight(){ var t = readTools(); if(t.earned >= TOOL_MAX) return false; t.rights++; var got = false; if(t.rights % 3 === 0){ t.earned++; got = true; } try{ localStorage.setItem(TOOLS_KEY, JSON.stringify(t)); }catch(e){} return got; }
-function toolsHtml(){ var t = readTools(), link = ' <a href="rescue-farm.html" target="_blank" rel="noopener">Open the rescue game</a>';
+var TOOLS_KEY = "rescue-tools.v1", TOOL_MAX = 5, earnedNow = false;
+function readTools(){ var t = null; try{ t = JSON.parse(localStorage.getItem(TOOLS_KEY) || "null"); }catch(e){} if(!t || typeof t !== "object") t = {}; t.earned = +t.earned || 0; if(t.signs === undefined) t.signs = +t.rights || 0; t.scoops = +t.scoops || 0; return t; }
+function addRight(){ var t = readTools(); if(t.earned >= TOOL_MAX) return false; t.scoops++; var got = false; if(t.scoops % 3 === 0){ t.earned++; got = true; } try{ localStorage.setItem(TOOLS_KEY, JSON.stringify(t)); }catch(e){} return got; }
+/* Earned a tool: a big moment, with the rescue game opened right here. Closing it goes back to practice. */
+function showRescue(){
+  if($("rescue")) return;
+  var d = document.createElement("div"); d.className = "rescue"; d.id = "rescue"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "You earned a rescue tool");
+  d.innerHTML = '<div class="box"><div class="won">🎒 You earned a rescue tool! 🎉<small>Go use it in Grandma and Grandpa&#39;s Land Rescue</small></div>' +
+    '<iframe src="rescue-farm.html" title="Grandma and Grandpa&#39;s Land Rescue"></iframe>' +
+    '<div class="bar"><button class="btn mint" type="button" id="rescueclose">← Back to Scoop Practice</button></div></div>';
+  document.body.appendChild(d);
+  $("rescueclose").addEventListener("click", closeRescue);
+}
+function closeRescue(){ var d = $("rescue"); if(d) d.remove(); }
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeRescue(); });
+function toolsHtml(){ var t = readTools(), link = ' <button class="btn ghost" type="button" data-act="openrescue" style="padding:4px 12px;font-size:.9rem">🐾 Open the rescue game</button>';
   if(t.earned >= TOOL_MAX) return '<p class="tools">🎒 Rescue tools: ' + t.earned + '. Your pack is full!' + link + '</p>';
-  return '<p class="tools">🎒 Rescue tools: ' + t.earned + ' · scoop ' + (3 - t.rights % 3) + ((3 - t.rights % 3) === 1 ? ' more sentence' : ' more sentences') + ' just like Coach for the next one.' + link + '</p>'; }
+  return '<p class="tools">🎒 Rescue tools: ' + t.earned + ' · scoop ' + (3 - t.scoops % 3) + ((3 - t.scoops % 3) === 1 ? ' more sentence' : ' more sentences') + ' just like Coach for the next one.' + link + '</p>'; }
 
 /* Today's goal: set from the link (?goal=...), plain text at the very top. No goal in the link = no line. */
 (function(){ var g = ""; try{ g = (new URLSearchParams(location.search).get("goal") || "").trim().slice(0, 160); }catch(e){}
-  if(!g || isCoach) return; var el = document.createElement("p"); el.className = "goal"; el.textContent = "🎯 Today's goal: " + g;
+  if(!g || isCoach) return;
+  var el = document.createElement("div"); el.className = "goal";
+  var box = document.createElement("input"); box.type = "checkbox"; box.id = "goalbox"; box.setAttribute("aria-label", "I did my goal");
+  var lab = document.createElement("label"); lab.htmlFor = "goalbox"; lab.textContent = "🎯 " + g;
+  el.appendChild(box); el.appendChild(lab);
+  var day = new Date().toDateString(), GK = "scoop-goal-done.v1";
+  function sparkle(on){ Array.prototype.forEach.call(el.querySelectorAll(".sparkle"), function(x){ x.remove(); }); if(!on) return;
+    [["4%","10%"],["18%","62%"],["35%","8%"],["52%","66%"],["68%","12%"],["82%","58%"],["93%","20%"]].forEach(function(p, i){ var s = document.createElement("span"); s.className = "sparkle"; s.textContent = i % 2 ? "✨" : "⭐"; s.style.left = p[0]; s.style.top = p[1]; s.style.animationDelay = (i * 0.22) + "s"; s.setAttribute("aria-hidden", "true"); el.appendChild(s); }); }
+  function show(on){ el.classList.toggle("done", on); box.checked = on; sparkle(on); }
+  try{ var sv = JSON.parse(localStorage.getItem(GK) || "null"); if(sv && sv.day === day && sv.goal === g) show(true); }catch(e){}
+  box.addEventListener("change", function(){ show(box.checked); try{ if(box.checked) localStorage.setItem(GK, JSON.stringify({day: day, goal: g})); else localStorage.removeItem(GK); }catch(e){} });
   var app = document.getElementById("app"); app.parentNode.insertBefore(el, app); })();
 
 function $(id){ return document.getElementById(id); }
@@ -290,7 +328,7 @@ function home(){
       return '<button class="pick' + (S.did.indexOf(p.title) >= 0 ? ' did' : '') + '" type="button" data-pick="' + p.id + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><b>' + esc(p.title) + '</b><span class="small">' + p.tag + ' · ' + p.u.length + ' sentences' + (S.did.indexOf(p.title) >= 0 ? ' · done ✓' : '') + '</span></span></button>';
     }).join("") + '</div></section>';
   h += toolsHtml();
-  h += '<p class="small">Your practice clock runs while this page is open. When it reaches 5 minutes, you get a message to send Coach. Anything you record stays on this device.</p>';
+  h += '<p class="small">Your practice clock runs while this page is open. When it reaches 5 minutes, you get a message to send Coach.</p>';
   $("app").innerHTML = h;
 }
 
@@ -327,9 +365,8 @@ function topHtml(){
 }
 function buttonsHtml(nextAct, nextLabel){
   return '<div class="row" style="justify-content:center"><button class="btn berry" type="button" data-act="listen">🔊 Listen</button>' +
-    '<button class="btn mint" type="button" data-act="rec" id="recb" hidden>🎙 Record me</button>' +
-    '<button class="btn ghost" type="button" data-act="hearme" id="hearb" hidden>▶ Hear me</button>' +
-    '<button class="btn" type="button" data-act="' + nextAct + '" id="nextb">' + nextLabel + '</button></div>' +
+    '<button class="btn mint" type="button" data-act="aloud" id="recb" hidden>🗣 I read it out loud</button>' +
+    '<button class="btn" type="button" data-act="' + nextAct + '" id="nextb" disabled>' + nextLabel + '</button></div>' +
     '<p class="status" id="status"></p>';
 }
 /* light up the scoop being read (computer voice only); null = none */
@@ -342,7 +379,7 @@ function lighter(pre){
 
 /* Each sentence: listen -> mark the scoops -> read it yourself */
 function scoop(auto){
-  stopSound(); stopMe(); me.blob = null; S.heard = false; S.phase = "listen"; S.marks = {};
+  stopSound(); stopMe(); me.blob = null; S.heard = false; S.phase = "listen"; S.marks = {}; S.counted = false;
   if(S.i >= S.p.u.length){ whole(); return; }
   drawSentence();
   if(auto) listen();
@@ -364,14 +401,14 @@ function drawSentence(){
     var extra = Object.keys(S.marks).filter(function(k){ return S.marks[k] && !sw.br[k]; }).length;
     var same = got === coach.length && !extra;
     body = '<div class="big say" id="big">' + arcsFrom(sw.w, S.marks) + '</div>' +
-      '<p class="fb">' + (same ? "🌟 You scooped it just like Coach!" : "Nice listening! You found " + got + " of Coach's " + coach.length + " scoop breaks. Here's how Coach scooped it:") + '</p>' +
-      (same ? '' : '<div class="coachline">' + arcsFrom(sw.w, sw.br) + '</div>') +
-      (earnedNow ? '<p class="earned">🎒 You earned a rescue tool! <a href="rescue-farm.html" target="_blank" rel="noopener">Use it in the rescue game</a></p>' : '') + toolsHtml();
-    prompt = "🗣 Now read it yourself, in scoops.";
-    btns = '<button class="btn ghost" type="button" data-act="listen">🔊 Listen again</button>' +
-      '<button class="btn mint" type="button" data-act="rec" id="recb">🎙 Record me</button>' +
-      '<button class="btn ghost" type="button" data-act="hearme" id="hearb" hidden>▶ Hear me</button>' +
-      '<button class="btn" type="button" data-act="next" id="nextb">Next sentence →</button>';
+      '<p class="fb">' + (same ? "🌟 You scooped it just like Coach!" : "Not quite yet. You found " + got + " of Coach's " + coach.length + " scoop break" + (coach.length === 1 ? "" : "s") + (extra ? ", plus " + extra + " extra" : "") + ". Listen again and fix your scoops.") + '</p>' +
+      toolsHtml();
+    prompt = same ? "🗣 Now read it yourself, in scoops." : "✏️ Try again. Next sentence opens when your scoops match Coach's.";
+    btns = same ? ('<button class="btn ghost" type="button" data-act="listen">🔊 Listen again</button>' +
+      '<button class="btn mint" type="button" data-act="aloud" id="recb">🗣 I read it out loud</button>' +
+      '<button class="btn" type="button" data-act="next" id="nextb" disabled>Next sentence →</button>')
+      : ('<button class="btn ghost" type="button" data-act="listen">🔊 Listen again</button>' +
+      '<button class="btn" type="button" data-act="retry">✏️ Try again</button>');
   }
   var step = {listen:1, mark:2, read:3}[S.phase];
   $("app").innerHTML = topHtml() +
@@ -439,7 +476,10 @@ function studentClick(ev){
     startMe(b, function(){ b.textContent = "🎙 Record again"; b.classList.remove("berry"); $("hearb").hidden = false; setStatus("Tap ▶ Hear me, then 🔊 Listen to compare."); });
   }
   else if(a === "hearme"){ hearMe(); }
-  else if(a === "check"){ stopSound(); var sw = sentWords(S.i), ok = Object.keys(sw.br).every(function(k){ return S.marks[k]; }) && !Object.keys(S.marks).some(function(k){ return S.marks[k] && !sw.br[k]; }); earnedNow = ok ? addRight() : false; S.phase = "read"; drawSentence(); earnedNow = false; }
+  else if(a === "openrescue"){ stopSound(); showRescue(); }
+  else if(a === "retry"){ stopSound(); S.phase = "mark"; drawSentence(); }
+  else if(a === "aloud"){ b.textContent = "✅ I read it out loud!"; b.disabled = true; var nb = $("nextb"); if(nb) nb.disabled = false; setStatus("Great reading! Tap Next when you are ready."); }
+  else if(a === "check"){ stopSound(); var sw = sentWords(S.i), ok = Object.keys(sw.br).every(function(k){ return S.marks[k]; }) && !Object.keys(S.marks).some(function(k){ return S.marks[k] && !sw.br[k]; }); earnedNow = (ok && !S.counted) ? addRight() : false; if(ok) S.counted = true; S.phase = "read"; drawSentence(); if(earnedNow){ stopSound(); showRescue(); } earnedNow = false; }
   else if(a === "storydone"){ stopMe(); if(S.did.indexOf(S.p.title) < 0) S.did.push(S.p.title); if(S.sec >= GOAL) finish(); else home(); }
   else if(a === "finish"){ if(S.p && S.did.indexOf(S.p.title) < 0) S.did.push(S.p.title); finish(); }
   else if(a === "copy"){ copyMsg(); }
