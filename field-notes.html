@@ -86,9 +86,14 @@ button{font:inherit;cursor:pointer;color:inherit}
 .read4 div{background:var(--paper2);border-radius:12px;padding:8px 12px;font-size:16px}
 .read4 b{font:600 24px "Fredoka",system-ui,sans-serif;color:var(--berry);margin-right:6px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* today's goal: set from the link (?goal=...); no goal in the link = no line */
+.goalwrap{max-width:900px;margin:0 auto;padding-top:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.goal{background:var(--gold-soft);color:var(--ink);border-left:6px solid var(--gold);border-radius:14px;padding:10px 16px;font-size:20px;font-weight:700}
+.goal b{font:600 20px "Fredoka",system-ui,sans-serif;color:var(--moss);margin-right:8px}
 </style>
 </head>
 <body>
+<div class="goalwrap" id="goal" hidden><p class="goal"><b>🎯 Today's goal:</b><span id="goalText"></span></p></div>
 <main id="app"></main>
 <script>
 (function(){
@@ -172,6 +177,13 @@ function keysEarned(){ try{ var k = JSON.parse(localStorage.getItem(KEYS_KEY) ||
 function addKey(){ var k; try{ k = JSON.parse(localStorage.getItem(KEYS_KEY) || "null"); }catch(e){} if(!k || typeof k !== "object") k = {}; k.earned = (+k.earned || 0) + 1; try{ localStorage.setItem(KEYS_KEY, JSON.stringify(k)); }catch(e){} return k.earned; }
 
 var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- today's goal, from the link: field-notes.html?goal=... (plain text only) ---------- */
+(function(){
+  var g = "";
+  try{ g = (new URLSearchParams(location.search).get("goal") || "").replace(/\s+/g, " ").trim().slice(0, 200); }catch(e){}
+  if(g){ $("goalText").textContent = g; $("goal").hidden = false; }
+})();
 var G = null;
 var FEATURES = [["title","the title"],["heading","a heading"],["bold","a bold word"],["picture","the picture, drawing, or chart"],["fact","the fact box"]];
 var STEP_NAMES = {preview:"Before: text features", predict:"Before: predict", connect:"Before: what I know", during:"During reading", after:"After reading"};
