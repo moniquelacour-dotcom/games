@@ -11,7 +11,7 @@
 <style>
 /* Field Notes for the Bureau: nonfiction reading practice for a Clover Hollow detective.
    Before reading: find the text features, predict, connect. During: questions in the test's own wording.
-   After: main idea and summary. Every 2 right answers (first try) earns a clue key for Clover Hollow.
+   After: main idea and summary. Each right answer uncovers a clue on the case board; the reader solves the mystery at the end. Every 2 first-try right answers also earns a clue key for Clover Hollow.
    Played with the coach. No timer, no sound, no names. Progress stays in this browser. */
 :root{--soil:#2b2119;--soil2:#3a2c21;--paper:#fbf4e6;--paper2:#f2e6cf;--ink:#2b2119;--muted:#6e5d4c;--moss:#4f7a3a;--moss-soft:#e3eed9;--clover:#2f8f4e;--berry:#b8445a;--berry-soft:#f7e0e4;--gold:#c99a2e;--gold-soft:#f8ecc9;--line:#dccbae;color-scheme:light}
 *{box-sizing:border-box}
@@ -75,6 +75,21 @@ button{font:inherit;cursor:pointer;color:inherit}
 .slots{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}
 .slots span{background:var(--moss-soft);color:var(--moss);border-radius:10px;padding:6px 12px;font-weight:700}
 .ask textarea{font:inherit;font-size:20px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;width:100%;background:#fff;color:var(--ink);resize:vertical}
+/* the case board */
+.board{border:3px dashed var(--gold)}
+.board h2{color:var(--berry)}
+.board .intro{font-size:18px}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.clue{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:17px;line-height:1.45}
+.clue .em{font-size:26px;line-height:1}
+.clue.locked{background:var(--paper2);color:var(--muted);border-style:dashed;font-size:15px}
+.clue.fresh{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);animation:pop .5s ease-out}
+button.clue{cursor:pointer;border-color:var(--moss)}
+button.clue:hover{box-shadow:0 0 0 3px var(--moss-soft)}
+.clue.nope{opacity:.5}
+@keyframes pop{from{transform:scale(.92)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.clue.fresh{animation:none}}
+.stamp{display:inline-block;font:600 34px "Fredoka",system-ui,sans-serif;color:var(--berry);border:4px solid var(--berry);border-radius:10px;padding:4px 16px;transform:rotate(-6deg)}
 .casebreak{background:var(--gold-soft);border:3px solid var(--gold);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .casebreak .big{font-size:52px;line-height:1}
 .casebreak .stem{font:600 26px "Fredoka",system-ui,sans-serif;color:var(--moss)}
@@ -173,6 +188,76 @@ var FILES = [
 ];
 FILES.forEach(function(f){ f.q.forEach(function(q){ if(!q.type) q.type = "pick"; }); });
 
+/* ---------- the mystery inside each case file ----------
+   Each right answer (any try) uncovers one clue: clue i belongs to question i.
+   At the end the reader solves it in two taps: what happened, then the clue that proves it. */
+var CASES = {
+ rabbits:{name:"The Case of the Early Warning",
+  intro:"At sunset, every rabbit in Meadow Warren dove underground. One minute later, a hawk swooped over the empty meadow. Somebody warned the whole warren in time. Who, and how?",
+  clues:[
+   {em:"📜", t:"Warren report: “We didn’t hear a squeak. We <b>felt</b> the warning come through the ground.”"},
+   {em:"🦅", t:"A hawk was circling high above the meadow at sunset, hunting for food."},
+   {em:"🌼", t:"Only one rabbit was outside: Juniper, eating clover at the meadow’s edge. She did not lift her head once."},
+   {em:"🐾", t:"At the meadow’s edge: two deep back-foot prints, side by side, pressed hard into the dirt."},
+   {em:"〰️", t:"From those prints, a zigzag trail of paw prints runs all the way to the burrow door."},
+   {em:"🕳️", t:"Clem was asleep deep in the burrow the whole evening. He woke up when everyone came tumbling in."}],
+  ask:"What happened?",
+  opts:[
+   {t:"Juniper spotted the hawk while she ate, thumped the ground to warn everyone, then zigzagged home", ok:true},
+   {t:"Clem heard the hawk and shouted a warning", no:"Clem was asleep deep in the burrow. And the warren says they did not hear a squeak."},
+   {t:"The wind banged a gate and scared everyone", no:"Wind does not leave back-foot prints, and it does not run in a zigzag."},
+   {t:"A badger digging nearby shook the ground", no:"Those are two back-foot prints side by side. That is a thump, not digging."}],
+  proof:[2,3,4], proofAsk:"Tap the clue that proves it was Juniper."},
+ backbone:{name:"The Case of the Empty Shell",
+  intro:"Down at Clover Pond, the Bureau found a whole lobster shell lying on a rock. The lobster was not inside it. Was the lobster eaten? Or did something else happen?",
+  clues:[
+   {em:"🗂️", t:"Bureau rule: sort every animal at the scene. Backbone, or no backbone?"},
+   {em:"🦞", t:"The empty shell is an <b>exoskeleton</b>: the hard covering from the outside of a lobster’s body."},
+   {em:"🐸", t:"Witness: a frog sat on the bank all night. “No fighting. No splashing. Very quiet night.”"},
+   {em:"🐌", t:"Snail tracks lead past the rock. A snail has no claws and no teeth that could open a shell."},
+   {em:"🔍", t:"The shell is whole: not cracked, not chewed. It split open neatly along the back."},
+   {em:"🪨", t:"Under the next rock, a lobster is hiding. Its shell is soft, and it is a little <b>bigger</b> than the empty one."}],
+  ask:"What happened to the lobster?",
+  opts:[
+   {t:"It shed its exoskeleton to grow, and it is hiding until its new shell gets hard", ok:true},
+   {t:"A heron ate it and left the shell", no:"Then the shell would be cracked or chewed, and the lobster would be gone. It is whole, and a soft lobster is hiding nearby."},
+   {t:"The frog stole it in the night", no:"The frog says it was a quiet night with no splashing. And a lobster is right under the next rock."},
+   {t:"The snail broke the shell open", no:"A snail has no claws or teeth, and nothing about the shell is broken."}],
+  proof:[4,5], proofAsk:"Tap the clue that proves the lobster was not eaten."},
+ chain:{name:"The Case of the Hungry Foxes",
+  intro:"The fox family on Clover Hill is hungry. This month there are far fewer rabbits in the meadow to hunt. Everyone in the Hollow is blaming someone. What really went wrong?",
+  clues:[
+   {em:"🧭", t:"Inspector’s note: everything in this meadow is linked. Follow the energy."},
+   {em:"🌱", t:"Grass and clover are producers. They make their own food from sunlight."},
+   {em:"➡️", t:"The meadow’s food chain: sun → grass → rabbit → fox."},
+   {em:"📷", t:"Photo from the hill: the sun is shining, but the east meadow grass is chewed down to the dirt. Hoofprints everywhere."},
+   {em:"🐐", t:"Neighbor’s report: a herd of goats got loose in the meadow two weeks ago and ate for days."},
+   {em:"🍄", t:"Mushrooms are popping up on an old log. They only break down things that have already died."}],
+  ask:"Why are the foxes hungry?",
+  opts:[
+   {t:"The loose goats ate the grass, so the rabbits had less food and left, so the foxes have fewer rabbits", ok:true},
+   {t:"The mushrooms ate the rabbits", no:"Mushrooms are decomposers. They break down things that have already died."},
+   {t:"The sun stopped shining on the meadow", no:"The photo shows the sun shining. The grass was chewed, not dried up."},
+   {t:"The foxes forgot how to hunt", no:"The foxes are hunting. There are just fewer rabbits, because the rabbits lost their food."}],
+  proof:[3,4], proofAsk:"Tap the clue that shows what happened to the grass."}
+};
+function boardHtml(){
+  var c = CASES[G.f.id], picking = G.phase === "proof";
+  return '<section class="paper board" id="board"><h2>🔍 ' + c.name + '</h2><p class="intro">' + c.intro + '</p>' +
+    '<div class="clues">' + c.clues.map(function(cl, i){
+      if(!G.clues[i]) return '<div class="clue locked"><span class="em">❓</span><span>Clue ' + (i + 1) + ': answer a question to uncover it.</span></div>';
+      return '<' + (picking ? 'button data-proof="' + i + '"' : 'div') + ' class="clue' + (G.justGot === i ? ' fresh' : '') + '"><span class="em">' + cl.em + '</span><span>' + cl.t + '</span></' + (picking ? 'button' : 'div') + '>';
+    }).join("") + '</div></section>';
+}
+function solveHtml(){
+  var c = CASES[G.f.id];
+  if(G.phase === "solve"){
+    return '<div class="ask"><span class="stage">Solve the case</span><p class="stem">' + c.ask + '</p><p class="small">Use the clues on the case board.</p><div class="choices">' +
+      c.opts.map(function(o, i){ return '<button data-solve="' + i + '">' + String.fromCharCode(65 + i) + '. ' + o.t + '</button>'; }).join("") + '</div><div id="fb"></div></div>';
+  }
+  return '<div class="ask"><span class="stage">Solve the case: prove it</span><p class="stem">' + c.proofAsk + '</p><p class="small">Tap a clue on the case board below.</p><div id="fb"></div></div>';
+}
+
 /* ---------- saved progress (this browser only) ---------- */
 var KEY = "field-notes.v1", KEYS_KEY = "clover-keys.v1";
 var S = {done:{}, rights:0};
@@ -191,7 +276,7 @@ var $ = function(id){ return document.getElementById(id); };
 })();
 var G = null;
 var FEATURES = [["title","the title"],["heading","a heading"],["bold","a bold word"],["picture","the picture, drawing, or chart"],["fact","the fact box"]];
-var STEP_NAMES = {preview:"Before: text features", predict:"Before: predict", connect:"Before: what I know", during:"During reading", after:"After reading"};
+var STEP_NAMES = {preview:"Before: text features", predict:"Before: predict", connect:"Before: what I know", during:"During reading", after:"After reading", solve:"Solve the case"};
 
 function topBar(){
   return '<div class="top on-dark"><button class="ghost" data-act="home">← Case files</button><span class="keys">🗝️ Clue keys: ' + keysEarned() + '</span></div>';
@@ -199,17 +284,17 @@ function topBar(){
 function home(){
   G = null;
   $("app").innerHTML = '<h1>Field Notes for the Bureau</h1>' + topBar().replace('<button class="ghost" data-act="home">← Case files</button>', '<span></span>') +
-    '<section class="paper"><p><b>Every detective reads the case file first.</b> These files are nonfiction. Read each one like a detective: before, during, and after. Every <b>2 answers right on the first try</b> earns a <b>case break</b>: a clue key to solve the next clue in Clover Hollow.</p>' +
+    '<section class="paper"><p><b>Every detective reads the case file first.</b> These files are nonfiction. Each one hides a mystery. <b>Every right answer uncovers a clue</b> on the case board. Use the clues to solve the case at the end. Bonus: every <b>2 answers right on the first try</b> earns a <b>case break</b>, a clue key for Clover Hollow.</p>' +
     '<div class="read4"><div><b>R</b>Reread the question</div><div><b>E</b>Examine the words</div><div><b>A</b>Ask each answer</div><div><b>D</b>Dig for evidence</div></div></section>' +
     '<section class="paper"><h2>Pick a case file</h2><div class="picks">' + FILES.map(function(f){
       var d = S.done[f.id];
-      return '<button class="pick' + (d ? ' done' : '') + '" data-file="' + f.id + '"><span class="em">' + f.em + '</span><b>' + f.title + '</b><span class="small">' + f.kind + (d ? ' · filed ✓' : '') + '</span></button>';
+      return '<button class="pick' + (d ? ' done' : '') + '" data-file="' + f.id + '"><span class="em">' + f.em + '</span><b>' + f.title + '</b><span class="small">' + f.kind + (d ? ' · solved ✓' : '') + '</span></button>';
     }).join("") + '</div></section>' +
     '<div class="row" style="justify-content:center"><a class="btn gold" href="clover-hollow.html" style="text-decoration:none">🐇 Go to Clover Hollow</a></div>';
 }
 function start(id){
   var f = FILES.filter(function(x){ return x.id === id; })[0];
-  G = {f:f, phase:"preview", fi:0, found:{}, qi:0, tries:0, streak:0, feats:mixFeatures()};
+  G = {f:f, phase:"preview", fi:0, found:{}, qi:0, tries:0, streak:0, feats:mixFeatures(), clues:{}, justGot:-1};
   draw();
 }
 /* every case file hunts the text features in a new order, never the same as the last one */
@@ -225,8 +310,8 @@ function mixFeatures(){
   return a;
 }
 function stepsHtml(){
-  var order = ["preview","predict","connect","during","after"];
-  var cur = G.phase === "q" ? (G.f.q[G.qi].st === "after" ? "after" : (G.f.q[G.qi].st === "before" ? "predict" : "during")) : G.phase;
+  var order = ["preview","predict","connect","during","after","solve"];
+  var cur = (G.phase === "proof" || G.phase === "filed") ? "solve" : G.phase === "q" ? (G.f.q[G.qi].st === "after" ? "after" : (G.f.q[G.qi].st === "before" ? "predict" : "during")) : G.phase;
   var ci = order.indexOf(cur);
   return '<div class="steps">' + order.map(function(k, i){ return '<span class="' + (i < ci ? 'past' : (i === ci ? 'now' : '')) + '">' + STEP_NAMES[k] + '</span>'; }).join("") + '</div>';
 }
@@ -242,13 +327,18 @@ function draw(){
       '<textarea id="know" rows="3" aria-label="One thing I already know" placeholder="I already know that…"></textarea>' +
       '<p class="small">Then tap <b>Copy</b> and paste it in the chat to your coach.</p>' +
       '<div class="row"><button class="ghost" data-act="copy" id="copyBtn" disabled>📋 Copy</button><button class="btn" data-act="connected" id="sentBtn" disabled>I sent it to my coach ✓</button></div><p class="small" id="copied" aria-live="polite"></p></div>';
+  } else if(G.phase === "solve" || G.phase === "proof"){
+    body = solveHtml();
   } else if(G.phase === "filed"){
     S.done[f.id] = true; save();
-    body = '<div class="ask keyburst"><span class="big">📁</span><p class="stem">Case file read: before, during, and after.</p><p>Tell your coach which strategy helped most today.</p><div class="row" style="justify-content:center"><button class="ghost" data-act="home">More case files</button><a class="btn gold" href="clover-hollow.html" style="text-decoration:none">🐇 Go to Clover Hollow</a></div></div>';
+    body = '<div class="ask keyburst"><span class="stamp">CASE CLOSED</span><p class="stem">You read the file and solved ' + CASES[f.id].name + '.</p><p>Tell your coach which clue cracked the case, and which reading strategy helped most.</p><div class="row" style="justify-content:center"><button class="ghost" data-act="home">More case files</button><a class="btn gold" href="clover-hollow.html" style="text-decoration:none">🐇 Go to Clover Hollow</a></div></div>';
   }
   var hunt = G.phase === "preview";
-  $("app").innerHTML = topBar() + '<section class="paper">' + stepsHtml() + body + '</section>' +
-    '<section class="paper"><div class="file' + (hunt ? ' hunt' : '') + '" id="file">' + f.html + '</div></section>';
+  /* while reading, the case board sits under the passage; when solving, it moves up next to the question */
+  var solving = G.phase === "solve" || G.phase === "proof" || G.phase === "filed";
+  var fileHtml = '<section class="paper"><div class="file' + (hunt ? ' hunt' : '') + '" id="file">' + f.html + '</div></section>';
+  $("app").innerHTML = topBar() + '<section class="paper">' + stepsHtml() + body + '</section>' + (solving ? boardHtml() + fileHtml : fileHtml + boardHtml());
+  G.justGot = -1;
   /* every heading and every bold word counts, not only the first one */
   document.querySelectorAll('#file h3:not([data-tf])').forEach(function(el){ el.setAttribute("data-tf", "heading"); el.classList.add("tf"); });
   document.querySelectorAll('#file b.bw:not([data-tf])').forEach(function(el){ el.setAttribute("data-tf", "bold"); el.classList.add("tf"); });
@@ -271,8 +361,14 @@ function feedback(ok, q){
   var fb = $("fb");
   if(ok){
     var firstTry = G.tries === 0, got = "";
+    var cl = CASES[G.f.id].clues[G.qi], clueMsg = "";
+    if(cl && !G.clues[G.qi]){
+      G.clues[G.qi] = true; G.justGot = G.qi;
+      clueMsg = '<div class="clue fresh"><span class="em">' + cl.em + '</span><span><b>New clue ' + (G.qi + 1) + ' of 6!</b> ' + cl.t + '</span></div>';
+      var bd = $("board"); if(bd){ bd.outerHTML = boardHtml(); } G.justGot = -1;
+    }
     if(firstTry){ S.rights++; save(); if(S.rights % 2 === 0){ var n = addKey(); got = '<div class="casebreak"><span class="big">🗝️🐇</span><p class="stem">Case break!</p><p>You earned a clue key. Go solve the next piece of evidence in Clover Hollow, then come back here. Your case file waits for you.</p><a class="btn gold" href="clover-hollow.html" target="_blank" rel="noopener" style="text-decoration:none">🐇 Solve a clue in Clover Hollow</a></div>'; } }
-    fb.innerHTML = '<div class="yes"><b>Yes!</b> ' + q.w + '</div>' + got + '<div class="row"><button class="' + (got ? 'ghost' : 'btn') + '" data-act="next">' + (got ? 'I’m back. Next →' : 'Next →') + '</button></div>';
+    fb.innerHTML = '<div class="yes"><b>Yes!</b> ' + q.w + '</div>' + clueMsg + got + '<div class="row"><button class="' + (got ? 'ghost' : 'btn') + '" data-act="next">' + (got ? 'I’m back. Next →' : 'Next →') + '</button></div>';
     document.querySelectorAll(".keys").forEach(function(k){ k.textContent = "🗝️ Clue keys: " + keysEarned(); });
   } else {
     G.tries++;
@@ -283,7 +379,7 @@ function norm(s){ return String(s).toLowerCase().replace(/[^a-z]/g, ""); }
 function nextQ(){
   if(G.phase === "predict"){ G.phase = "connect"; G.qi++; draw(); return; }
   G.qi++; G.tries = 0;
-  if(G.qi >= G.f.q.length){ G.phase = "filed"; } else { G.phase = "q"; }
+  if(G.qi >= G.f.q.length){ G.phase = "solve"; } else { G.phase = "q"; }
   draw();
 }
 
@@ -317,6 +413,25 @@ $("app").addEventListener("click", function(ev){
   }
   if(a === "connected"){ G.phase = "q"; G.tries = 0; draw(); return; }
   if(a === "next"){ nextQ(); return; }
+  if(b.dataset.solve !== undefined && G && G.phase === "solve"){
+    if(document.querySelector(".choices .right")) return;
+    var o = CASES[G.f.id].opts[+b.dataset.solve];
+    if(o.ok){ b.classList.add("right"); $("fb").innerHTML = '<div class="yes"><b>That fits every clue!</b> Now prove it.</div><div class="row"><button class="btn" data-act="toproof">Prove it →</button></div>'; }
+    else { b.classList.add("wrong"); $("fb").innerHTML = '<div class="tip"><b>That doesn’t fit the clues:</b> ' + o.no + ' Try again.</div>'; }
+    return;
+  }
+  if(a === "toproof"){ G.phase = "proof"; draw(); return; }
+  if(b.dataset.proof !== undefined && G && G.phase === "proof"){
+    var pi = +b.dataset.proof, cs = CASES[G.f.id];
+    if(cs.proof.indexOf(pi) >= 0){
+      S.solved = S.solved || {}; S.solved[G.f.id] = true; save();
+      G.phase = "filed"; draw();
+    } else {
+      b.classList.add("nope");
+      $("fb").innerHTML = '<div class="tip"><b>Dig for evidence:</b> that clue is true, but it doesn’t prove the answer by itself. Find the clue that shows what really happened.</div>';
+    }
+    return;
+  }
   var q = G && G.f.q[G.qi];
   if(b.dataset.ch !== undefined && q){
     if(b.classList.contains("right") || document.querySelector(".choices .right")) return;
