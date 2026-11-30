@@ -90,6 +90,10 @@ td:last-child{white-space:nowrap;text-align:right}
 .dot.has{background:var(--mint)}
 .wrap{overflow-x:auto}
 :focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.goal{font-weight:700;font-size:1.1rem;border-radius:16px;padding:10px 14px;background:var(--card);border:3px solid var(--berry);max-width:820px;margin:0 auto 12px}
+.tools{text-align:center;font-size:.95rem;color:var(--muted)}
+.tools a{color:inherit;font-weight:700}
+.earned{text-align:center;font-weight:800;font-size:1.15rem;border-radius:14px;padding:10px 14px;background:var(--card);border:3px solid var(--mint)}
 </style>
 </head>
 <body>
@@ -127,6 +131,20 @@ var AUDIO_DIR = "audio/scoops/";
 var GOAL = 300; /* seconds */
 var KEY = "scoop-practice.v1";
 var isCoach = /[?&]coach=echo(&|$)/.test(location.search);
+
+/* Rescue tools: each sentence scooped just like Coach on the first check is a first-try right answer.
+   Every 3 earns one tool for Grandma and Grandpa's Land Rescue (rescue-farm.html), same key as Read the Signs. */
+var TOOLS_KEY = "rescue-tools.v1", TOOL_MAX = 6, earnedNow = false;
+function readTools(){ var t = null; try{ t = JSON.parse(localStorage.getItem(TOOLS_KEY) || "null"); }catch(e){} if(!t || typeof t !== "object") t = {}; t.earned = +t.earned || 0; t.rights = +t.rights || 0; return t; }
+function addRight(){ var t = readTools(); if(t.earned >= TOOL_MAX) return false; t.rights++; var got = false; if(t.rights % 3 === 0){ t.earned++; got = true; } try{ localStorage.setItem(TOOLS_KEY, JSON.stringify(t)); }catch(e){} return got; }
+function toolsHtml(){ var t = readTools(), link = ' <a href="rescue-farm.html" target="_blank" rel="noopener">Open the rescue game</a>';
+  if(t.earned >= TOOL_MAX) return '<p class="tools">🎒 Rescue tools: ' + t.earned + '. Your pack is full!' + link + '</p>';
+  return '<p class="tools">🎒 Rescue tools: ' + t.earned + ' · scoop ' + (3 - t.rights % 3) + ((3 - t.rights % 3) === 1 ? ' more sentence' : ' more sentences') + ' just like Coach for the next one.' + link + '</p>'; }
+
+/* Today's goal: set from the link (?goal=...), plain text at the very top. No goal in the link = no line. */
+(function(){ var g = ""; try{ g = (new URLSearchParams(location.search).get("goal") || "").trim().slice(0, 160); }catch(e){}
+  if(!g || isCoach) return; var el = document.createElement("p"); el.className = "goal"; el.textContent = "🎯 Today's goal: " + g;
+  var app = document.getElementById("app"); app.parentNode.insertBefore(el, app); })();
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
@@ -271,6 +289,7 @@ function home(){
     list.map(function(p){
       return '<button class="pick' + (S.did.indexOf(p.title) >= 0 ? ' did' : '') + '" type="button" data-pick="' + p.id + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><b>' + esc(p.title) + '</b><span class="small">' + p.tag + ' · ' + p.u.length + ' sentences' + (S.did.indexOf(p.title) >= 0 ? ' · done ✓' : '') + '</span></span></button>';
     }).join("") + '</div></section>';
+  h += toolsHtml();
   h += '<p class="small">Your practice clock runs while this page is open. When it reaches 5 minutes, you get a message to send Coach. Anything you record stays on this device.</p>';
   $("app").innerHTML = h;
 }
@@ -346,7 +365,8 @@ function drawSentence(){
     var same = got === coach.length && !extra;
     body = '<div class="big say" id="big">' + arcsFrom(sw.w, S.marks) + '</div>' +
       '<p class="fb">' + (same ? "🌟 You scooped it just like Coach!" : "Nice listening! You found " + got + " of Coach's " + coach.length + " scoop breaks. Here's how Coach scooped it:") + '</p>' +
-      (same ? '' : '<div class="coachline">' + arcsFrom(sw.w, sw.br) + '</div>');
+      (same ? '' : '<div class="coachline">' + arcsFrom(sw.w, sw.br) + '</div>') +
+      (earnedNow ? '<p class="earned">🎒 You earned a rescue tool! <a href="rescue-farm.html" target="_blank" rel="noopener">Use it in the rescue game</a></p>' : '') + toolsHtml();
     prompt = "🗣 Now read it yourself, in scoops.";
     btns = '<button class="btn ghost" type="button" data-act="listen">🔊 Listen again</button>' +
       '<button class="btn mint" type="button" data-act="rec" id="recb">🎙 Record me</button>' +
@@ -419,7 +439,7 @@ function studentClick(ev){
     startMe(b, function(){ b.textContent = "🎙 Record again"; b.classList.remove("berry"); $("hearb").hidden = false; setStatus("Tap ▶ Hear me, then 🔊 Listen to compare."); });
   }
   else if(a === "hearme"){ hearMe(); }
-  else if(a === "check"){ stopSound(); S.phase = "read"; drawSentence(); }
+  else if(a === "check"){ stopSound(); var sw = sentWords(S.i), ok = Object.keys(sw.br).every(function(k){ return S.marks[k]; }) && !Object.keys(S.marks).some(function(k){ return S.marks[k] && !sw.br[k]; }); earnedNow = ok ? addRight() : false; S.phase = "read"; drawSentence(); earnedNow = false; }
   else if(a === "storydone"){ stopMe(); if(S.did.indexOf(S.p.title) < 0) S.did.push(S.p.title); if(S.sec >= GOAL) finish(); else home(); }
   else if(a === "finish"){ if(S.p && S.did.indexOf(S.p.title) < 0) S.did.push(S.p.title); finish(); }
   else if(a === "copy"){ copyMsg(); }
