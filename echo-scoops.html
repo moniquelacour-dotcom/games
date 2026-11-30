@@ -74,6 +74,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .brk{align-items:center;text-align:center}
+.tell{background:#eaf6ff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;width:100%}
+.tell .msg{background:#fff;border:2px dashed #3d7be0;border-radius:12px;padding:10px 14px;font-size:18px;user-select:all}
 .brk .word{font-size:44px;font-weight:800;color:var(--accent2);letter-spacing:.04em;margin:0}
 .bigdog{font-size:90px;line-height:1;transform:scaleX(-1);display:inline-block}
 .trick{font-size:24px;padding:12px 26px}
@@ -301,6 +303,12 @@ function breakPick(b){
     setStatus("Echo tilts his head. That says “" + w + ".” Find “" + G.brk.want.w + ".”");
   }
 }
+function tellMsg(){ return "I finished “" + G.p.title + "” in Echo’s Scoop Walk (" + (mine.mode === "make" ? "Level 2, practice scooping" : "Level 1, read with scoops") + "). I’m ready for the next story!"; }
+function copyMsg(){
+  var t = tellMsg(), c = $("copied");
+  function sel(){ try{ var r = document.createRange(); r.selectNodeContents($("msg")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }catch(e){} if(c) c.textContent = "It’s selected. Press Ctrl+C (or Cmd+C), then paste it in your chat with Coach."; }
+  try{ navigator.clipboard.writeText(t).then(function(){ if(c) c.textContent = "Copied! Now paste it in your chat with Coach."; }, sel); }catch(e){ sel(); }
+}
 function reward(){
   stopSound(); stopMe();
   var total = G.paid ? (+readEcho().treats || 0) : addTreats(TREATS_PER_STORY);
@@ -311,6 +319,10 @@ function reward(){
     '<p class="earned">Echo earned ' + TREATS_PER_STORY + ' treats!</p>' +
     '<p>He has <b>' + total + '</b> treats for Trick School now. Where do you want to train him?</p>' +
     '<div class="row"><button class="btn" data-go="yard">🏡 Train Echo in the backyard</button><button class="btn mint" data-go="park">🌳 Train Echo at the dog park</button></div>' +
+    '<div class="tell"><p><b>📣 Finished? Tell Coach you are ready for the next story.</b></p>' +
+    '<p class="msg" id="msg">' + esc(tellMsg()) + '</p>' +
+    '<div class="row"><button class="btn blue" data-act="copy">📋 Copy message</button></div>' +
+    '<p class="small" id="copied">Then paste it in your chat with Coach.</p></div>' +
     '<div class="row"><button class="btn ghost" data-act="home">Walk another story</button></div></section>';
   var r = $("rw").getBoundingClientRect();
   for(var i = 0; i < 12; i++){ var s = document.createElement("span"); s.className = "fly"; s.textContent = "🦴";
@@ -336,6 +348,7 @@ $("app").addEventListener("click", function(ev){
   else if(b.dataset.trick){ breakPick(b); }
   else if(a === "goon"){ sentence(); }
   else if(a === "done"){ reward(); }
+  else if(a === "copy"){ copyMsg(); }
 });
 home();
 })();
