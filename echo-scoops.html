@@ -94,7 +94,16 @@ var P = [
  {id:"tacos", title:"Taco Night", ic:"🌮",
   t:"Tonight we make tacos | for the whole family. | I wash the lettuce | and tear it up | into little pieces. | Mom cooks the beans | in a big pot | on the stove. | I grate the cheese | with great care. | We warm the shells, | and then everyone builds | their own taco. | Mine has extra cheese | and a little salsa!"},
  {id:"creek", title:"Race to the Creek", ic:"🏃",
-  t:"My brother and I | race down the path | to the creek. | We dash past | the old oak tree | with arms swinging. | Dry leaves crunch | under our shoes. | I jump over | a muddy puddle, | but he is close. | I keep on going | and tag it first! | We both laugh | and splash our feet | in the cool creek."}
+  t:"My brother and I | race down the path | to the creek. | We dash past | the old oak tree | with arms swinging. | Dry leaves crunch | under our shoes. | I jump over | a muddy puddle, | but he is close. | I keep on going | and tag it first! | We both laugh | and splash our feet | in the cool creek."},
+ /* Added 29 Nov 2026. rec:false = no Coach recording yet, so the Listen buttons are hidden until the clips are added. */
+ {id:"daisy", title:"Brushing Daisy", ic:"🐴", rec:false,
+  t:"Every Saturday, | I ride my horse, | Daisy. | First I brush her | from her neck | to her tail. | Then I check her hooves | for little rocks. | I hold out an apple | on my flat hand, | and she crunches it | in two bites. | We trot | around the field, | and she flicks her tail. | When we are done, | I give her | fresh water and hay."},
+ {id:"beachride", title:"Ride on the Beach", ic:"🏖️", rec:false,
+  t:"We ride our horses | down to the beach | at sunrise. | The sand is soft, | so the horses | lift their feet high. | Little waves splash | around their legs. | My horse snorts | and shakes his mane. | We walk slowly | along the shore | and look for shells. | Then we turn around | and trot back home | for breakfast."},
+ {id:"puppyclass", title:"Puppy Class", ic:"🐶", rec:false,
+  t:"Today my puppy | goes to her first class. | The teacher shows us | how to say sit | in a calm voice. | I hold a treat | over my puppy's nose, | and she sits right down! | Next we practice | walking on a leash | without pulling. | At the end of class, | everyone claps, | and my puppy wags | her whole tail."},
+ {id:"dogpark", title:"Dog Park Day", ic:"🎾", rec:false,
+  t:"My dog Max | loves the dog park. | When I open the gate, | he runs | straight to the big field. | I throw his red ball | as far as I can. | Max races after it | and brings it back | to my feet. | He drinks cold water | from the bowl | by the bench. | On the way home, | he falls asleep | in the back seat."}
 ];
 P.forEach(function(p){
   p.s = p.t.split("|").map(function(x){ return x.trim(); });
@@ -213,14 +222,14 @@ function sentence(){
   draw();
 }
 function draw(){
-  var sw = words(G.i), body, prompt, btns, extra = "";
+  var sw = words(G.i), body, prompt, btns, extra = "", aud = G.p.rec !== false;
   var head = '<span class="small">Sentence ' + (G.i + 1) + ' of ' + G.p.u.length + '</span>';
   if(G.phase === "mark"){
     body = '<div class="marks">' + sw.w.map(function(x, k){
       return '<span>' + esc(x) + '</span>' + (k < sw.w.length - 1 ? '<button class="gap' + (G.marks[k] ? ' on' : '') + '" data-gap="' + k + '" aria-pressed="' + !!G.marks[k] + '" aria-label="Scoop ends after ' + esc(x) + '"></button>' : '');
     }).join("") + '</div>';
-    prompt = "👂 Listen to Coach. Then tap between the words where each scoop ends.";
-    btns = '<button class="btn blue" data-act="listen">🔊 Listen to Coach</button><button class="btn mint" data-act="check">Show Coach\'s scoops</button>';
+    prompt = aud ? "👂 Listen to Coach. Then tap between the words where each scoop ends." : "👀 Read it to yourself. Then tap between the words where each scoop ends.";
+    btns = (aud ? '<button class="btn blue" data-act="listen">🔊 Listen to Coach</button>' : '') + '<button class="btn mint" data-act="check">Show Coach\'s scoops</button>';
   } else {
     if(G.phase === "after"){
       var cb = Object.keys(sw.br), got = cb.filter(function(k){ return G.marks[k]; }).length;
@@ -228,8 +237,8 @@ function draw(){
       extra = '<p class="fb">' + (same ? "🌟 You scooped it just like Coach!" : "Nice listening! Here is how Coach scooped it. Read it this way.") + '</p>';
     }
     body = '<div class="big">' + arcs(sw.w, sw.br) + '</div>';
-    prompt = "🗣 Read it out loud in scoops, just like Coach.";
-    btns = '<button class="btn blue" data-act="listen">🔊 Listen to Coach</button>' +
+    prompt = aud ? "🗣 Read it out loud in scoops, just like Coach." : "🗣 Read it out loud in scoops. Each scoop goes together, with no stops inside it.";
+    btns = (aud ? '<button class="btn blue" data-act="listen">🔊 Listen to Coach</button>' : '') +
       '<button class="btn ghost" data-act="rec" id="recb">🎙 Record me</button>' +
       '<button class="btn ghost" data-act="hearme" id="hearb" hidden>▶ Hear me</button>' +
       '<button class="btn mint" data-act="said">I said it ✓</button>';
@@ -243,7 +252,7 @@ function whole(){
   $("app").innerHTML = top() + '<section class="card"><span class="small">The whole story</span>' +
     '<p class="prompt">📖 Now read the whole story to Echo, in scoops.</p>' +
     '<div class="whole">' + all.map(function(j){ return '<span class="scoop">' + esc(G.p.s[j]) + '</span>'; }).join("") + '</div>' +
-    '<div class="row"><button class="btn blue" data-act="listenall">🔊 Hear Coach read it all</button>' +
+    '<div class="row">' + (G.p.rec !== false ? '<button class="btn blue" data-act="listenall">🔊 Hear Coach read it all</button>' : '') +
     '<button class="btn ghost" data-act="rec" id="recb">🎙 Record me</button>' +
     '<button class="btn ghost" data-act="hearme" id="hearb" hidden>▶ Hear me</button>' +
     '<button class="btn mint" data-act="done">I read it all ✓</button></div><p class="status" id="status"></p></section>';
