@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{--paper:#F3EEDD;--card:#FFFDF6;--ink:#2A2A20;--muted:#6A6550;--line:#DDD4B8;--accent:#3E7C59;--accent-soft:#DCEFE2;--warn:#2F6FA3;--warn-soft:#DDEBF7;--gold:#C98A1B;
+--display:"Fredoka","Trebuchet MS",sans-serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1C1B15;--card:#26251D;--ink:#EDE8D6;--muted:#B5AE93;--line:#3D3A2C;--accent:#7CC79A;--accent-soft:#1F3A2A;--warn:#8BBCE6;--warn-soft:#1A2F42;--gold:#E8B455;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1C1B15;--card:#26251D;--ink:#EDE8D6;--muted:#B5AE93;--line:#3D3A2C;--accent:#7CC79A;--accent-soft:#1F3A2A;--warn:#8BBCE6;--warn-soft:#1A2F42;--gold:#E8B455;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink);margin:0}
+body{font-family:var(--body);font-size:19px;line-height:1.5;padding:20px 16px 48px}
+.wrap{max-width:660px;margin:0 auto;display:grid;gap:16px}
+h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.15}
+h1{font-size:2rem}h2{font-size:1.4rem}
+p{margin:0}.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:12px 16px;min-height:50px;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;text-align:center}
+button.ghost{background:none}
+.stations{display:grid;gap:12px}
+.station{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.station .ic{font-size:2.2rem;text-align:center}
+.sentence{font-size:1.35rem;line-height:1.6}
+.blank{display:inline-block;min-width:5em;border-bottom:3px solid var(--gold);text-align:center;font-weight:700}
+.eq{font-family:var(--display);font-size:1.6rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 12px}
+.pre{background:var(--accent-soft);border-radius:6px;padding:0 4px;font-weight:700}
+input[type=text]{font:inherit;font-size:1.5rem;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);width:100%}
+.opts{display:grid;gap:10px}
+.fb{border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.fb.yes{background:var(--accent-soft)}.fb.help{background:var(--warn-soft)}
+.label{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.journal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.ac{border:4px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--card);display:grid;gap:6px;justify-items:center}
+.ac .em{font-size:2.6rem}
+.ac.locked{opacity:.45;border-style:dashed}
+.ac.locked .em{filter:grayscale(1)}
+.sw{width:36px;height:36px;min-height:0;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.new{font-family:var(--display);font-size:1.6rem;text-align:center;color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite"></div>
+<script>
+(function(){
+var KEY = "field-journal.v1";
+var ANIMALS = [
+  {em:"🦎", name:"Axolotl", fact:"An axolotl can grow back a lost leg."},
+  {em:"🐙", name:"Octopus", fact:"An octopus has three hearts."},
+  {em:"🐦", name:"Hummingbird", fact:"A hummingbird's heart can beat more than 1,000 times a minute."},
+  {em:"🐸", name:"Frog", fact:"Most frogs take in water through their skin instead of drinking."},
+  {em:"🦋", name:"Butterfly", fact:"A butterfly tastes with its feet."},
+  {em:"🐝", name:"Honeybee", fact:"A honeybee does a dance to show other bees where flowers are."},
+  {em:"🦥", name:"Sloth", fact:"A sloth can hold its breath for up to 40 minutes."},
+  {em:"⭐", name:"Sea star", fact:"A sea star has a tiny eye at the tip of each arm."},
+  {em:"🦦", name:"Sea otter", fact:"Sea otters often hold paws while they float and sleep."},
+  {em:"🦉", name:"Owl", fact:"An owl can turn its head about three-quarters of the way around."},
+  {em:"🐘", name:"Elephant", fact:"An elephant's trunk has thousands of muscles."},
+  {em:"🐧", name:"Emperor penguin", fact:"An emperor penguin dad keeps the egg warm on his feet."}
+];
+var COLORS = ["#3E7C59","#2F6FA3","#C98A1B","#B4441B","#8A4FB8","#D9558A"];
+
+/* Station 1: drop the e or keep the e. One word, so she types it. */
+var ENDS = [
+  {base:"hide", suf:"ing", s:"The fox was ___ in its den."},
+  {base:"care", suf:"ful", s:"Be ___ when you hold the baby bird."},
+  {base:"slide", suf:"ing", s:"The otter went ___ down the muddy bank."},
+  {base:"use", suf:"ful", s:"A beaver's sharp teeth are very ___."},
+  {base:"brave", suf:"est", s:"The ___ hen chased the snake away."},
+  {base:"safe", suf:"ly", s:"The turtle got back to the pond ___."},
+  {base:"wave", suf:"ed", s:"The crab ___ its big claw."},
+  {base:"hope", suf:"less", s:"The lost ant was not ___; it found the trail."}
+];
+/* Station 2: prefixes. Several words, so she taps. */
+var PRE = [
+  {w:"recheck", p:"re", s:"The vet will recheck the turtle's shell.", a:"check it again", o:["check it again","not check it","check it before"], why:"re- means again. Recheck = check again."},
+  {w:"unafraid", p:"un", s:"The little owl was unafraid of the dark.", a:"not afraid", o:["very afraid","not afraid","afraid again"], why:"un- means not. Unafraid = not afraid."},
+  {w:"misread", p:"mis", s:"Do not misread the label on the fish food.", a:"read it wrong", o:["read it again","read it wrong","read it first"], why:"mis- means wrong or badly. Misread = read wrong."},
+  {w:"preview", p:"pre", s:"Let's preview the map before the hike.", a:"look at it before", o:["look at it before","look at it again","not look at it"], why:"pre- means before. Preview = view before."},
+  {w:"disappear", p:"dis", s:"The frog seemed to disappear into the pond.", a:"stop being seen", o:["show up again","stop being seen","show up first"], why:"dis- means the opposite. Disappear is the opposite of appear."},
+  {w:"refill", p:"re", s:"Please refill the rabbit's water bowl.", a:"fill it again", o:["fill it again","not fill it","fill it wrong"], why:"re- means again. Refill = fill again."},
+  {w:"unlock", p:"un", s:"Can you unlock the chicken coop?", a:"open the lock", o:["lock it again","open the lock","lock it first"], why:"un- can mean undo. Unlock = undo the lock."}
+];
+/* Station 3: quotation marks. Several words, so she taps. */
+var QUO = [
+  {o:['Rosa said, "The tadpole has legs now."','Rosa said "the tadpole has legs now."','Rosa said, "The tadpole has legs now".'], a:0, why:'A comma comes before the quote. The quote starts with a capital. The period goes inside the closing mark.'},
+  {o:['"Look at that beetle"! shouted Ben.','"Look at that beetle!" shouted Ben.','"Look at that beetle! shouted Ben."'], a:1, why:'The ! belongs to what Ben said, so it goes inside the closing mark. "shouted Ben" is not part of the quote.'},
+  {o:['"Can owls see at night?" asked Kai.','"Can owls see at night"? asked Kai.','Can owls see at night? "asked Kai."'], a:0, why:'The quote marks go around only the words Kai said. The ? goes inside.'},
+  {o:['The ranger said, Stay "on the path."','The ranger said "stay on the path".','The ranger said, "Stay on the path."'], a:2, why:'Comma before the quote, capital first word, quote marks around all the words she said, period inside.'},
+  {o:['"I found a snail," said Rosa.','"I found a snail." said Rosa.','"I found a snail", said Rosa.'], a:0, why:'When the speaker comes after the quote, a comma (not a period) ends the quote, and it goes inside the closing mark.'},
+  {o:['Ben asked, "Where do bats sleep?"','Ben asked, "where do bats sleep"?','Ben asked "Where do bats sleep?'], a:0, why:'Comma before the quote, capital first word, ? inside, and a closing mark at the end.'}
+];
+/* Station 4: figurative language. Several words, so she taps. */
+var SIM="A simile compares two things using like or as. Ask: how are the two things alike?",
+    MET="A metaphor says one thing IS another thing, with no like or as. Ask: how are they alike?",
+    IDI="An idiom is a saying that does not mean what the words say. Think about what people mean when they say it.",
+    PER="Personification gives a thing or animal an action that people do.",
+    HYP="Hyperbole is a big exaggeration. It is not really true; it shows how much.";
+var FIG = [
+  {s:"The kitten's fur was as soft as a cloud.", q:"What does it mean?", o:["The fur was very soft.","The fur was white.","The kitten could float."], a:"The fur was very soft.", why:SIM},
+  {s:"After the fire drill, the classroom was a zoo.", q:"What does it mean?", o:["The room had animals in it.","The room was loud and wild.","The room was very clean."], a:"The room was loud and wild.", why:MET},
+  {s:"It is raining cats and dogs!", q:"What does it mean?", o:["Pets are falling from the sky.","It is raining a little.","It is raining very hard."], a:"It is raining very hard.", why:IDI},
+  {s:"The wind howled through the trees.", q:"What kind of figurative language is it?", o:["simile","personification","idiom"], a:"personification", why:PER},
+  {s:"My backpack weighs a ton!", q:"What does it mean?", o:["The backpack is very heavy.","The backpack weighs 2,000 pounds.","The backpack is empty."], a:"The backpack is very heavy.", why:HYP},
+  {s:"Ben was as busy as a bee.", q:"What kind of figurative language is it?", o:["metaphor","simile","hyperbole"], a:"simile", why:SIM},
+  {s:"Rosa let the cat out of the bag about the surprise party.", q:"What does it mean?", o:["She told the secret.","She let her pet go outside.","She bought a new bag."], a:"She told the secret.", why:IDI},
+  {s:"The stars winked at us from the night sky.", q:"What does winked mean here?", o:["The stars closed one eye.","The stars twinkled.","The stars went away."], a:"The stars twinkled.", why:PER},
+  {s:"The frozen pond was a mirror.", q:"What kind of figurative language is it?", o:["simile","idiom","metaphor"], a:"metaphor", why:MET},
+  {s:"I have told you a million times to feed the fish!", q:"What does it mean?", o:["I said it exactly one million times.","I have said it many times.","I never said it."], a:"I have said it many times.", why:HYP},
+  {s:"The puppy ran as fast as lightning.", q:"What does it mean?", o:["The puppy ran very fast.","The puppy was bright.","The puppy was scared of storms."], a:"The puppy ran very fast.", why:SIM},
+  {s:"Kai was all ears when the zookeeper talked about lions.", q:"What does it mean?", o:["Kai had big ears.","Kai listened closely.","Kai could not hear."], a:"Kai listened closely.", why:IDI},
+  {s:"Rosa had to hit the books before the big science test.", q:"What does it mean?", o:["She had to study hard.","She had to hit her books.","She had to put books away."], a:"She had to study hard.", why:IDI},
+  {s:"Ben stayed home because he felt under the weather.", q:"What does it mean?", o:["He was outside in the rain.","He felt a little sick.","He liked the weather."], a:"He felt a little sick.", why:IDI},
+  {s:"Don't spill the beans about the new puppy!", q:"What does it mean?", o:["Don't drop your food.","Don't tell the secret.","Don't feed beans to the puppy."], a:"Don't tell the secret.", why:IDI},
+  {s:"Kai got cold feet before his first swim race.", q:"What does it mean?", o:["His feet were cold from the pool.","He got nervous and almost did not do it.","He forgot his socks."], a:"He got nervous and almost did not do it.", why:IDI},
+  {s:"Hold your horses! We have to wait for the bus.", q:"What does it mean?", o:["Wait and slow down.","Hold on to a horse.","Run fast."], a:"Wait and slow down.", why:IDI},
+  {s:"That giant fish tank cost an arm and a leg.", q:"What does it mean?", o:["It cost a lot of money.","Someone got hurt.","It was free."], a:"It cost a lot of money.", why:IDI},
+  {s:"Rosa told a funny joke on the first day of camp so the kids would feel less shy.", q:"Which idiom fits what she did?", o:["She let the cat out of the bag.","She broke the ice.","She had cold feet."], a:"She broke the ice.", why:"Think about which saying means helping people feel less shy when they first meet."}
+];
+var CHECK = [
+  {t:"end", item:{base:"shine", suf:"ing", s:"The sun was ___ on the pond."}},
+  {t:"end", item:{base:"hope", suf:"ful", s:"The bird was ___ it would find a worm."}},
+  {t:"pre", item:{w:"unhappy", p:"un", s:"The wet cat looked unhappy.", a:"not happy", o:["happy again","not happy","happy before"], why:"un- means not."}},
+  {t:"fig", item:{s:"The thunder grumbled like an angry bear.", q:"What kind of figurative language is it?", o:["metaphor","simile","idiom"], a:"simile", why:SIM}},
+  {t:"fig", item:{s:"Mom said the test would be a piece of cake.", q:"What does it mean?", o:["The test will be easy.","There will be cake at the test.","The test will be hard."], a:"The test will be easy.", why:IDI}},
+  {t:"fig", item:{s:"The dog was in hot water after he chewed Dad's shoe.", q:"What does it mean?", o:["The dog was in trouble.","The dog took a bath.","The dog was too warm."], a:"The dog was in trouble.", why:IDI}},
+  {t:"quo", item:{o:['"My hamster is asleep," said Kai.','"My hamster is asleep." said Kai.','"My hamster is asleep", said Kai.'], a:0, why:'Comma inside the closing mark when the speaker comes after.'}}
+];
+
+var st = load();
+function load(){ try{ var s = JSON.parse(localStorage.getItem(KEY)); if(s && s.cards) return s; }catch(e){} return {cards:{}, colors:{}, done:{end:0, pre:0, quo:0}}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function esc(x){ return String(x).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+var app = document.getElementById("app");
+var V = {screen:"home"};
+
+function vowelStart(s){ return /^[aeiouy]/.test(s); }
+function join(b, s){ return vowelStart(s) ? b.slice(0, -1) + s : b + s; }
+function endWhy(it){
+  return vowelStart(it.suf)
+    ? "<b>-" + it.suf + "</b> starts with a vowel (a, e, i, o, u, y), so <b>drop the e</b> from <b>" + esc(it.base) + "</b> before you add it."
+    : "<b>-" + it.suf + "</b> starts with a consonant, so <b>keep the e</b> on <b>" + esc(it.base) + "</b> and just add it.";
+}
+function nextCard(){ for(var i = 0; i < ANIMALS.length; i++) if(!st.cards[i]) return i; return -1; }
+function earn(){ var i = nextCard(); if(i < 0) return -2; st.cards[i] = 1; save(); return i; }
+function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+function home(){
+  var n = Object.keys(st.cards).length;
+  app.innerHTML =
+    '<div class="card"><h1>🔬 Field Journal</h1><p>You are a field scientist. Solve word puzzles at each station to add animal cards to your journal. Take your time. If an answer is not right yet, you will see the rule and try again.</p>' +
+    '<p class="muted">Cards in your journal: ' + n + ' of ' + ANIMALS.length + '</p></div>' +
+    '<div class="card"><h2>Stations</h2><div class="stations">' +
+      stationBtn("end", "🧪", "Word Endings", "Drop the e, or keep the e?") +
+      stationBtn("pre", "🔍", "Word Starts", "What does the prefix tell you?") +
+      stationBtn("quo", "💬", "Talking Marks", "Where do the quotation marks go?") +
+      stationBtn("fig", "🦉", "Hidden Meanings", "Similes, metaphors, idioms and more") +
+    '</div></div>' +
+    '<div class="card"><h2>📋 Ready Check</h2><p>Seven puzzles on your own, like a test. Try it when you feel ready.</p><button class="main" data-go="check">Start the Ready Check</button></div>' +
+    '<div class="card"><h2>📔 My Journal</h2>' + journalHtml() + '</div>';
+}
+function stationBtn(k, ic, t, d){ return '<button class="station" data-go="' + k + '"><span class="ic">' + ic + '</span><span><b>' + t + '</b><br><span class="muted">' + d + '</span></span></button>'; }
+function journalHtml(){
+  return '<div class="journal">' + ANIMALS.map(function(a, i){
+    if(!st.cards[i]) return '<div class="ac locked"><div class="em">' + a.em + '</div><div class="muted">Not found yet</div></div>';
+    var c = st.colors[i] || "var(--line)";
+    return '<div class="ac" style="border-color:' + c + '"><div class="em">' + a.em + '</div><b>' + a.name + '</b><div style="font-size:.9rem">' + esc(a.fact) + '</div><div class="swatches">' +
+      COLORS.map(function(col){ return '<button class="sw" aria-label="Color this card" data-color="' + i + '|' + col + '" style="background:' + col + '"></button>'; }).join("") + '</div></div>';
+  }).join("") + '</div>';
+}
+
+/* One round = 3 puzzles. Each puzzle solved earns a card. */
+function startRound(k){
+  var pool = k === "end" ? ENDS : k === "pre" ? PRE : k === "fig" ? FIG : QUO;
+  V = {screen:"round", k:k, items:shuffle(pool).slice(0, 3), i:0, tries:0, msg:null, got:-1};
+  draw();
+}
+function draw(){
+  if(V.screen === "home") return home();
+  if(V.screen === "check") return drawCheck();
+  var it = V.items[V.i], k = V.k, h = '<div class="card"><div class="top"><span class="label">Puzzle ' + (V.i + 1) + ' of ' + V.items.length + '</span><button class="ghost" data-go="home">← Stations</button></div>';
+  h += puzzleHtml(k, it);
+  h += '</div>';
+  app.innerHTML = h;
+  var inp = document.getElementById("ans"); if(inp && !V.solved) inp.focus();
+}
+function puzzleHtml(k, it){
+  var h = "";
+  if(k === "end"){
+    h += '<p>Add the ending. Type the new word.</p><div class="eq"><span class="chip">' + esc(it.base) + '</span>+<span class="chip">-' + esc(it.suf) + '</span></div>';
+    h += '<p class="sentence">' + esc(it.s).replace("___", '<span class="blank">' + (V.solved ? esc(join(it.base, it.suf)) : "?") + '</span>') + '</p>';
+    if(!V.solved) h += '<form id="f" class="row"><input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the new word"><button class="main" type="submit">Check</button></form>';
+  } else if(k === "pre"){
+    h += '<p class="sentence">' + esc(it.s).replace(it.w, '<span class="pre">' + esc(it.p) + '</span>' + esc(it.w.slice(it.p.length))) + '</p><p>What does <b>' + esc(it.w) + '</b> mean here?</p>';
+    if(!V.solved) h += '<div class="opts">' + it.o.map(function(o, j){ return '<button data-pick="' + j + '">' + esc(o) + '</button>'; }).join("") + '</div>';
+  } else if(k === "fig"){
+    h += '<p class="sentence">' + esc(it.s) + '</p><p>' + esc(it.q) + '</p>';
+    if(!V.solved) h += '<div class="opts">' + it.o.map(function(o, j){ return '<button data-pick="' + j + '">' + esc(o) + '</button>'; }).join("") + '</div>';
+    else h += '<p><b>' + esc(it.a) + '</b></p>';
+  } else {
+    h += '<p>Which sentence uses the quotation marks the right way?</p>';
+    if(!V.solved) h += '<div class="opts">' + it.o.map(function(o, j){ return '<button data-pick="' + j + '" class="sentence" style="font-size:1.15rem">' + esc(o) + '</button>'; }).join("") + '</div>';
+    else h += '<p class="sentence">' + esc(it.o[it.a]) + '</p>';
+  }
+  if(V.msg) h += V.msg;
+  if(V.solved){
+    if(V.got === -2) h += '<div class="new">📔 Your journal is full! Keep practicing to stay sharp.</div>';
+    if(V.got >= 0){ var a = ANIMALS[V.got]; h += '<div class="new">' + a.em + ' New card: ' + a.name + '!</div><p style="text-align:center">' + esc(a.fact) + '</p>'; }
+    h += '<button class="main" data-go="next">' + (V.screen === "check" ? (V.i + 1 < V.items.length ? "Next puzzle" : "See how it went") : (V.i + 1 < V.items.length ? "Next puzzle" : "Back to the stations")) + '</button>';
+  }
+  return h;
+}
+function judge(k, it, val){
+  if(k === "end") return val.trim().toLowerCase() === join(it.base, it.suf);
+  if(k === "pre" || k === "fig") return it.o[+val] === it.a;
+  return +val === it.a;
+}
+function helpFor(k, it){
+  if(k === "end") return endWhy(it);
+  if(k === "pre") return esc(it.why.split(". ")[0]) + ". Read the sentence again with that meaning.";
+  return esc(it.why);
+}
+function answer(val){
+  var k = V.screen === "check" ? V.items[V.i].t : V.k, it = V.screen === "check" ? V.items[V.i].item : V.items[V.i];
+  if(judge(k, it, val)){
+    V.solved = true;
+    if(V.screen === "check"){ V.results.push(V.tries === 0); V.msg = '<div class="fb yes">✅ Yes!</div>'; }
+    else { V.got = earn(); st.done[k] = (st.done[k] || 0) + 1; save(); V.msg = '<div class="fb yes">✅ Yes! ' + (V.tries ? "You fixed it." : "") + '</div>'; }
+  } else {
+    V.tries++;
+    V.msg = '<div class="fb help"><b>Not yet. Here is the rule:</b><p>' + helpFor(k, it) + '</p><p>Try again.</p></div>';
+  }
+  V.screen === "check" ? drawCheck() : draw();
+}
+
+/* Ready Check: on her own. A first try that is wrong still shows the rule. */
+function startCheck(){ V = {screen:"check", items:CHECK, i:0, tries:0, msg:null, results:[], got:-1}; drawCheck(); }
+function drawCheck(){
+  if(V.i >= V.items.length){
+    var firsts = V.results.filter(Boolean).length, all = firsts === V.items.length;
+    var got = all ? earn() : -1;
+    app.innerHTML = '<div class="card"><h2>📋 Ready Check done</h2>' +
+      (all ? '<p>Every puzzle right on the first try. You are ready for the lesson test.</p>' + (got >= 0 ? '<div class="new">' + ANIMALS[got].em + ' Bonus card: ' + ANIMALS[got].name + '!</div>' : '')
+           : '<p>You finished them all. Go back to the stations for a little more practice, then try the Ready Check again.</p>') +
+      '<ul>' + V.items.map(function(x, j){ var n = x.t === "end" ? "Word Endings" : x.t === "pre" ? "Word Starts" : x.t === "fig" ? "Hidden Meanings" : "Talking Marks"; return '<li>' + n + ': ' + (V.results[j] ? "got it" : "practice this one") + '</li>'; }).join("") + '</ul>' +
+      '<button class="main" data-go="home">Back to the stations</button></div>';
+    return;
+  }
+  var x = V.items[V.i], h = '<div class="card"><div class="top"><span class="label">Ready Check ' + (V.i + 1) + ' of ' + V.items.length + '</span><button class="ghost" data-go="home">← Stations</button></div>';
+  var saveK = V.k; V.k = x.t; h += puzzleHtml(x.t, x.item); V.k = saveK;
+  app.innerHTML = h + '</div>';
+  var inp = document.getElementById("ans"); if(inp && !V.solved) inp.focus();
+}
+
+app.addEventListener("submit", function(e){ e.preventDefault(); var v = document.getElementById("ans").value; if(v.trim()) answer(v); });
+app.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.pick !== undefined){ answer(b.dataset.pick); return; }
+  if(b.dataset.color){ var p = b.dataset.color.split("|"); st.colors[p[0]] = p[1]; save(); home(); return; }
+  var g = b.dataset.go; if(!g) return;
+  if(g === "home"){ V = {screen:"home"}; home(); }
+  else if(g === "check") startCheck();
+  else if(g === "next"){ V.i++; V.tries = 0; V.msg = null; V.solved = false; V.got = -1;
+    if(V.screen === "check") drawCheck(); else if(V.i >= V.items.length){ V = {screen:"home"}; home(); } else draw(); }
+  else startRound(g);
+});
+home();
+})();
+</script>
+</body>
+</html>
