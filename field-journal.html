@@ -165,7 +165,7 @@ function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j
 function home(){
   var n = Object.keys(st.cards).length;
   app.innerHTML =
-    '<div class="card"><h1>🔬 Field Journal</h1><p>You are a field scientist. Solve word puzzles at each station to add animal cards to your journal. Take your time. If an answer is not right yet, you will see the rule and try again.</p>' +
+    '<div class="card"><h1>🔬 Field Journal</h1><p>You are a field scientist. Finish a round of 3 puzzles at any station to add a new animal card to your journal. Take your time. If an answer is not right yet, you will see the rule and try again.</p>' +
     '<p class="muted">Cards in your journal: ' + n + ' of ' + ANIMALS.length + '</p></div>' +
     '<div class="card"><h2>Stations</h2><div class="stations">' +
       stationBtn("end", "🧪", "Word Endings", "Drop the e, or keep the e?") +
@@ -204,6 +204,7 @@ function draw(){
   if(V.screen === "home") return home();
   if(V.screen === "check") return drawCheck();
   var it = V.items[V.i], k = V.k, h = '<div class="card"><div class="top"><span class="label">Puzzle ' + (V.i + 1) + ' of ' + V.items.length + '</span><button class="ghost" data-go="home">← Stations</button></div>';
+  if(!V.solved) h += '<p class="muted">🐾 Finish this round to find a new animal.</p>';
   h += puzzleHtml(k, it);
   h += '</div>';
   app.innerHTML = h;
@@ -250,7 +251,7 @@ function answer(val){
   if(judge(k, it, val)){
     V.solved = true;
     if(V.screen === "check"){ V.results.push(V.tries === 0); V.msg = '<div class="fb yes">✅ Yes!</div>'; }
-    else { V.got = earn(); st.done[k] = (st.done[k] || 0) + 1; save(); V.msg = '<div class="fb yes">✅ Yes! ' + (V.tries ? "You fixed it." : "") + '</div>'; }
+    else { V.got = (V.i + 1 === V.items.length) ? earn() : -1; st.done[k] = (st.done[k] || 0) + 1; save(); V.msg = '<div class="fb yes">✅ Yes! ' + (V.tries ? "You fixed it." : "") + '</div>'; }
   } else {
     V.tries++;
     V.msg = '<div class="fb help"><b>Not yet. Here is the rule:</b><p>' + helpFor(k, it) + '</p><p>Try again.</p></div>';
