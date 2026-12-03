@@ -36,14 +36,19 @@ input[type=text]{font:inherit;font-size:1.5rem;padding:10px 14px;border-radius:1
 .fb{border-radius:12px;padding:14px 16px;display:grid;gap:8px}
 .fb.yes{background:var(--accent-soft)}.fb.help{background:var(--warn-soft)}
 .label{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.journal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.journal{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.strip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:3rem;line-height:1.2}
+.strip .no{filter:grayscale(1);opacity:.25}
+.reveal{display:grid;justify-items:center;gap:6px;padding:18px;border-radius:16px;background:var(--accent-soft);text-align:center}
+.reveal .big{font-size:6rem;line-height:1.1}
 .ac{border:4px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--card);display:grid;gap:6px;justify-items:center}
-.ac .em{font-size:2.6rem}
+.ac .em{font-size:4.5rem;line-height:1.1}
+.ac b{font-family:var(--display);font-size:1.3rem}
 .ac.locked{opacity:.45;border-style:dashed}
 .ac.locked .em{filter:grayscale(1)}
 .sw{width:36px;height:36px;min-height:0;border-radius:50%;padding:0;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line)}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.new{font-family:var(--display);font-size:1.6rem;text-align:center;color:var(--accent)}
+.new{font-family:var(--display);font-size:1.9rem;text-align:center;color:var(--accent)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
@@ -166,6 +171,7 @@ function home(){
   var n = Object.keys(st.cards).length;
   app.innerHTML =
     '<div class="card"><h1>🔬 Field Journal</h1><p>You are a field scientist. Finish a round of 3 puzzles at any station to add a new animal card to your journal. Take your time. If an answer is not right yet, you will see the rule and try again.</p>' +
+    '<div class="strip">' + ANIMALS.map(function(a, i){ return '<span class="' + (st.cards[i] ? "" : "no") + '" title="' + (st.cards[i] ? a.name : "Not found yet") + '">' + a.em + '</span>'; }).join("") + '</div>' +
     '<button class="main" data-go="journal">📔 Open my journal (' + n + ' of ' + ANIMALS.length + ' animals)</button></div>' +
     '<div class="card"><h2>Stations</h2><div class="stations">' +
       stationBtn("end", "🧪", "Word Endings", "Drop the e, or keep the e?") +
@@ -176,10 +182,11 @@ function home(){
     '<div class="card"><h2>📋 Ready Check</h2><p>Seven puzzles on your own, like a test. Try it when you feel ready.</p><button class="main" data-go="check">Start the Ready Check</button></div>' +
     '';
 }
-function journal(){
+function journal(ask){
   V = {screen:"journal"};
   var n = Object.keys(st.cards).length;
-  app.innerHTML = '<div class="card"><div class="top"><h2>📔 My Journal</h2><button class="ghost" data-go="home">← Stations</button></div><p>You found ' + n + ' of ' + ANIMALS.length + ' animals. Tap a color to color an animal&#39;s card.</p></div>' + journalHtml();
+  app.innerHTML = '<div class="card"><div class="top"><h2>📔 My Journal</h2><button class="ghost" data-go="home">← Stations</button></div><p>You found ' + n + ' of ' + ANIMALS.length + ' animals. Tap a color to color an animal&#39;s card.</p></div>' + journalHtml() +
+    '<div class="card">' + (ask ? '<p><b>Start over?</b> This clears every animal and color on this computer.</p><div class="row"><button class="main" data-go="wipe">Yes, start over</button><button data-go="journal">No, keep my journal</button></div>' : '<button class="ghost" data-go="askwipe">↺ Start over</button>') + '</div>';
 }
 function stationBtn(k, ic, t, d){ return '<button class="station" data-go="' + k + '"><span class="ic">' + ic + '</span><span><b>' + t + '</b><br><span class="muted">' + d + '</span></span></button>'; }
 function journalHtml(){
@@ -236,7 +243,7 @@ function puzzleHtml(k, it){
   if(V.msg) h += V.msg;
   if(V.solved){
     if(V.got === -2) h += '<div class="new">📔 Your journal is full! Keep practicing to stay sharp.</div>';
-    if(V.got >= 0){ var a = ANIMALS[V.got]; h += '<div class="new">' + a.em + ' New card: ' + a.name + '!</div><p style="text-align:center">' + esc(a.fact) + '</p><button data-go="journal">📔 See it in my journal</button>'; }
+    if(V.got >= 0){ var a = ANIMALS[V.got]; h += '<div class="reveal"><div class="new">🎉 You found a new animal!</div><div class="big">' + a.em + '</div><div class="new">' + a.name + '</div><p>' + esc(a.fact) + '</p></div><button data-go="journal">📔 See it in my journal</button>'; }
     h += '<button class="main" data-go="next">' + (V.screen === "check" ? (V.i + 1 < V.items.length ? "Next puzzle" : "See how it went") : (V.i + 1 < V.items.length ? "Next puzzle" : "Back to the stations")) + '</button>';
   }
   return h;
@@ -291,6 +298,8 @@ app.addEventListener("click", function(e){
   var g = b.dataset.go; if(!g) return;
   if(g === "home"){ V = {screen:"home"}; home(); }
   else if(g === "journal"){ journal(); window.scrollTo(0, 0); }
+  else if(g === "askwipe"){ journal(true); window.scrollTo(0, document.body.scrollHeight); }
+  else if(g === "wipe"){ st = {cards:{}, colors:{}, done:{end:0, pre:0, quo:0}}; save(); V = {screen:"home"}; home(); window.scrollTo(0, 0); }
   else if(g === "check") startCheck();
   else if(g === "next"){ V.i++; V.tries = 0; V.msg = null; V.solved = false; V.got = -1;
     if(V.screen === "check") drawCheck(); else if(V.i >= V.items.length){ V = {screen:"home"}; home(); } else draw(); }
