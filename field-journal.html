@@ -126,6 +126,14 @@ var FIG = [
   {s:"That giant fish tank cost an arm and a leg.", q:"What does it mean?", o:["It cost a lot of money.","Someone got hurt.","It was free."], a:"It cost a lot of money.", why:IDI},
   {s:"Rosa told a funny joke on the first day of camp so the kids would feel less shy.", q:"Which idiom fits what she did?", o:["She let the cat out of the bag.","She broke the ice.","She had cold feet."], a:"She broke the ice.", why:"Think about which saying means helping people feel less shy when they first meet."}
 ];
+/* Learn first: figurative language. */
+var LEARN = [
+  {ic:"🪞", n:"Simile", def:"A simile compares two things using <b>like</b> or <b>as</b>.", ex:"The snail was as slow as a sleepy turtle.", mean:"The snail was very slow.", tip:"Look for the word like or as."},
+  {ic:"🎭", n:"Metaphor", def:"A metaphor says one thing <b>is</b> another thing. It does not use like or as.", ex:"The baby bird was a fluffy cotton ball.", mean:"The baby bird was small, soft and round.", tip:"Ask: how are the two things alike?"},
+  {ic:"🧩", n:"Idiom", def:"An idiom is a saying that means something different from its words.", ex:"We played a name game to break the ice.", mean:"We did something fun so people would feel less shy.", tip:"The words are not what it means. Think about what people mean when they say it."},
+  {ic:"🗣️", n:"Personification", def:"Personification gives a thing or animal an action that <b>people</b> do.", ex:"The leaves danced in the wind.", mean:"The leaves moved and swirled around.", tip:"Can that thing really do that action? If only people can, it is personification."},
+  {ic:"🎈", n:"Hyperbole", def:"Hyperbole is a <b>big exaggeration</b>. It is not really true. It shows how much.", ex:"I am so hungry I could eat a horse!", mean:"I am very, very hungry.", tip:"Could it really happen? If it is way too big to be true, it is hyperbole."}
+];
 var CHECK = [
   {t:"end", item:{base:"shine", suf:"ing", s:"The sun was ___ on the pond."}},
   {t:"end", item:{base:"hope", suf:"ful", s:"The bird was ___ it would find a worm."}},
@@ -163,7 +171,7 @@ function home(){
       stationBtn("end", "🧪", "Word Endings", "Drop the e, or keep the e?") +
       stationBtn("pre", "🔍", "Word Starts", "What does the prefix tell you?") +
       stationBtn("quo", "💬", "Talking Marks", "Where do the quotation marks go?") +
-      stationBtn("fig", "🦉", "Hidden Meanings", "Similes, metaphors, idioms and more") +
+      stationBtn("fig", "🦉", "Figurative Language", "Learn it, then practice: similes, metaphors, idioms and more") +
     '</div></div>' +
     '<div class="card"><h2>📋 Ready Check</h2><p>Seven puzzles on your own, like a test. Try it when you feel ready.</p><button class="main" data-go="check">Start the Ready Check</button></div>' +
     '<div class="card"><h2>📔 My Journal</h2>' + journalHtml() + '</div>';
@@ -183,6 +191,14 @@ function startRound(k){
   var pool = k === "end" ? ENDS : k === "pre" ? PRE : k === "fig" ? FIG : QUO;
   V = {screen:"round", k:k, items:shuffle(pool).slice(0, 3), i:0, tries:0, msg:null, got:-1};
   draw();
+}
+function learn(){
+  var n = Object.keys(V.open).length;
+  if(n === LEARN.length && !st.figLearned){ st.figLearned = 1; save(); }
+  app.innerHTML = '<div class="card"><div class="top"><span class="label">Learn first</span><button class="ghost" data-go="home">← Stations</button></div><h2>🦉 Figurative Language</h2><p>Figurative language means the words say more than they really mean. Writers use it to paint a picture in your mind. There are five kinds to know. Read each one, then tap <b>What does it mean?</b></p></div>' +
+    LEARN.map(function(L, i){ return '<div class="card"><h2>' + L.ic + ' ' + L.n + '</h2><p>' + L.def + '</p><p class="sentence">' + esc(L.ex) + '</p>' +
+      (V.open[i] ? '<div class="fb yes"><p><b>It means:</b> ' + esc(L.mean) + '</p><p class="muted">Tip: ' + esc(L.tip) + '</p></div>' : '<button data-go="show' + i + '">What does it mean?</button>') + '</div>'; }).join("") +
+    '<div class="card">' + (n === LEARN.length ? '<p>You learned all five! Now practice.</p><button class="main" data-go="figgo">Start practice</button>' : '<p class="muted">Open all five to start practice (' + n + ' of 5 done).</p>') + '</div>';
 }
 function draw(){
   if(V.screen === "home") return home();
@@ -251,7 +267,7 @@ function drawCheck(){
     app.innerHTML = '<div class="card"><h2>📋 Ready Check done</h2>' +
       (all ? '<p>Every puzzle right on the first try. You are ready for the lesson test.</p>' + (got >= 0 ? '<div class="new">' + ANIMALS[got].em + ' Bonus card: ' + ANIMALS[got].name + '!</div>' : '')
            : '<p>You finished them all. Go back to the stations for a little more practice, then try the Ready Check again.</p>') +
-      '<ul>' + V.items.map(function(x, j){ var n = x.t === "end" ? "Word Endings" : x.t === "pre" ? "Word Starts" : x.t === "fig" ? "Hidden Meanings" : "Talking Marks"; return '<li>' + n + ': ' + (V.results[j] ? "got it" : "practice this one") + '</li>'; }).join("") + '</ul>' +
+      '<ul>' + V.items.map(function(x, j){ var n = x.t === "end" ? "Word Endings" : x.t === "pre" ? "Word Starts" : x.t === "fig" ? "Figurative Language" : "Talking Marks"; return '<li>' + n + ': ' + (V.results[j] ? "got it" : "practice this one") + '</li>'; }).join("") + '</ul>' +
       '<button class="main" data-go="home">Back to the stations</button></div>';
     return;
   }
@@ -271,7 +287,10 @@ app.addEventListener("click", function(e){
   else if(g === "check") startCheck();
   else if(g === "next"){ V.i++; V.tries = 0; V.msg = null; V.solved = false; V.got = -1;
     if(V.screen === "check") drawCheck(); else if(V.i >= V.items.length){ V = {screen:"home"}; home(); } else draw(); }
-  else startRound(g);
+  else if(g === "fig" && V.screen !== "learn"){ V = {screen:"learn", open: st.figLearned ? {0:1,1:1,2:1,3:1,4:1} : {}}; learn(); }
+  else if(g === "figgo") startRound("fig");
+  else if(g.indexOf("show") === 0){ V.open[g.slice(4)] = 1; learn(); }
+  else startRound(g === "fig" ? "fig" : g);
 });
 home();
 })();
