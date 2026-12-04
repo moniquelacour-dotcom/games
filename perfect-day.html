@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a Perfect Day</title>
+<meta name="description" content="Pick your way through a perfect day: pancakes, a dog trick, the snow, a doll, a wild drawing and an adventure. No wrong answers.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥞</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --paper:#FFF8EF; --paper-2:#FBEBD8; --card:#FFFFFF;
+  --ink:#2B2233; --ink-2:#5E5169; --rule:#EBDCC8;
+  --berry:#B8365C; --berry-soft:#FBE3EB; --leaf:#2E7D5B; --leaf-soft:#DDF0E6;
+  --sun:#C9860E; --sun-soft:#FCEFD2; --sea:#2A6F94; --sea-soft:#DEEDF5;
+  --d:"Baloo 2",system-ui,sans-serif; --b:"Figtree",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1A141F; --paper-2:#241B2B; --card:#241B2B; --ink:#F5EDF8; --ink-2:#C4B5CC; --rule:#3A2D44;
+    --berry:#F0819F; --berry-soft:#3A1A26; --leaf:#72C79D; --leaf-soft:#142D22;
+    --sun:#EBB859; --sun-soft:#33270F; --sea:#7CB8D6; --sea-soft:#132833; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1A141F; --paper-2:#241B2B; --card:#241B2B; --ink:#F5EDF8; --ink-2:#C4B5CC; --rule:#3A2D44;
+  --berry:#F0819F; --berry-soft:#3A1A26; --leaf:#72C79D; --leaf-soft:#142D22;
+  --sun:#EBB859; --sun-soft:#33270F; --sea:#7CB8D6; --sea-soft:#132833; color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--b);font-size:19px;line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(120% 70% at 50% -10%, var(--paper-2) 0%, transparent 60%)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px;border-radius:12px}
+.wrap{max-width:860px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 60px max(16px,env(safe-area-inset-left,0px))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.top a{color:var(--ink-2);font-weight:600;text-decoration:none;font-size:16px}
+.steps{display:flex;gap:6px}
+.steps span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:var(--paper-2);border:2px solid var(--rule)}
+.steps span.on{background:var(--sun-soft);border-color:var(--sun)}
+.card{background:var(--card);border:2px solid var(--rule);border-radius:26px;padding:clamp(18px,4vw,32px);
+  display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;box-shadow:0 6px 0 var(--rule)}
+h1{font-family:var(--d);font-size:clamp(30px,6vw,44px);line-height:1.1;text-wrap:balance}
+h2{font-family:var(--d);font-size:clamp(26px,5vw,36px);line-height:1.15;text-wrap:balance}
+.say{font-size:21px;max-width:38ch;text-wrap:balance}
+.hint{font-size:15px;color:var(--ink-2);max-width:46ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{border:0;border-radius:16px;padding:14px 26px;font-weight:700;font-size:20px;background:var(--sea-soft);color:var(--sea);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.btn.go{background:var(--leaf);color:#fff}
+.btn.small{font-size:16px;padding:9px 16px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.link{background:none;border:0;color:var(--ink-2);text-decoration:underline;font-size:15px}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%}
+.pick{background:var(--paper-2);border:3px solid transparent;border-radius:20px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+.pick .e{font-size:48px;line-height:1}
+.pick .w{font-weight:700;font-size:18px;line-height:1.2}
+.pick:hover{transform:scale(1.05) rotate(-2deg);border-color:var(--sun)}
+.pick.on{border-color:var(--leaf);background:var(--leaf-soft)}
+.big{font-size:min(36vw,170px);line-height:1;animation:pop .6s ease both}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.why{background:var(--berry-soft);color:var(--berry);font-family:var(--d);font-size:26px;border-radius:999px;padding:6px 22px}
+.stack{display:flex;flex-direction:column-reverse;align-items:center;min-height:150px;justify-content:flex-start}
+.stack .plate{font-size:60px;line-height:.6}
+.stack .cake{font-size:54px;line-height:.55;animation:drop .4s ease both}
+.tops{font-size:38px;min-height:46px;letter-spacing:4px}
+@keyframes drop{0%{transform:translateY(-80px);opacity:0}100%{transform:none;opacity:1}}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.sw{width:64px;height:64px;border-radius:50%;border:4px solid var(--card);box-shadow:0 0 0 3px var(--rule)}
+.sw.on{box-shadow:0 0 0 5px var(--ink)}
+.doll{width:min(60vw,220px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:min(30vw,120px);transition:background .3s}
+.wild{display:flex;align-items:center;justify-content:center;gap:4px;font-size:min(16vw,84px);line-height:1;min-height:100px}
+.wild .wing{animation:flap .9s ease-in-out infinite alternate}
+.wild .wing.r{animation-delay:.45s}
+@keyframes flap{to{transform:translateY(-14px) rotate(-10deg)}}
+.day{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:100%;text-align:left}
+.day div{background:var(--paper-2);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.day .e{font-size:40px;line-height:1;flex:none}
+.day .k{font-size:14px;color:var(--ink-2);font-weight:600}
+.day .v{font-weight:700;font-size:18px;line-height:1.25}
+.ski{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;justify-content:center;width:100%}
+.fig{background:linear-gradient(#DDEFFA,#fff);border-radius:22px;padding:10px 14px;border:2px solid var(--rule);position:sticky;top:10px}
+.ctl{flex:1 1 300px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.ctl .row{justify-content:flex-start;gap:8px}
+.lab{font-weight:700;font-size:15px;color:var(--ink-2);text-align:left;margin-top:6px}
+.chip{background:var(--paper-2);color:var(--ink);border:3px solid transparent}
+.chip.on{background:var(--leaf-soft);color:var(--leaf);border-color:var(--leaf)}
+.ctl .swatches{justify-content:flex-start}
+.ctl .sw{width:46px;height:46px}
+.restart{background:none;border:2px solid var(--rule);border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px;color:var(--ink-2)}
+.conf{position:fixed;top:-20px;font-size:28px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Games shelf</a><div class="steps" id="steps" aria-hidden="true"></div><button class="restart" id="restart">↺ Start over</button></div>
+  <main id="app" aria-live="polite"></main>
+</div>
+<script>
+(function(){
+"use strict";
+var app=document.getElementById("app"), stepsEl=document.getElementById("steps");
+
+var TOPS=[["🍓","Strawberries"],["🫐","Blueberries"],["🍌","Banana"],["🍫","Chocolate chips"],["🧈","Butter"],["🍯","Syrup"],["🥓","Bacon"],["🍳","An egg"]];
+var TRICKS=[["🖐️","High five"],["🦴","Fetch a bone"],["💃","Dance"],["🧦","Bring my socks"],["🛷","Ride a sled"],["🙇","Take a bow"]];
+var SNOW=[["🌲","Ski through the woods"],["⛷️","Zoom down a big hill"],["⛄","Build a snow friend"],["☕","Hot cocoa in the lodge"]];
+var COLORS=[["#E23B4A","Red"],["#F28A2E","Orange"],["#F5C933","Yellow"],["#9BD33C","Lime"],["#2E9E6B","Green"],["#1FB5B0","Teal"],["#5BB8F0","Sky blue"],["#2456C9","Blue"],["#7B4FD6","Purple"],["#F06BAE","Pink"],["#F7F7F7","White"],["#2B2B33","Black"]];
+var STYLES=[["one","One-piece suit"],["two","Jacket + pants"]];
+var HATS=[["pom","Pom-pom hat"],["helmet","Helmet"],["band","Headband"],["muffs","Earmuffs"],["none","No hat"]];
+var PATTERNS=[["plain","Plain"],["stripes","Stripes"],["dots","Dots"],["zig","Zigzag"]];
+var EXTRAS=[["goggles","Goggles"],["scarf","Scarf"],["poles","Ski poles"]];
+var THING=[["🚢","Ship"],["🏠","House"],["🚲","Bike"],["🐕","Dog"],["🥞","Pancake"],["🚂","Train"]];
+var WINGS=[["🦈","Sharks"],["🦋","Butterflies"],["🍕","Pizza"],["🔥","Flames"],["🐟","Fish"],["⭐","Stars"]];
+var TRIP=[["🏡","A prairie cabin"],["🏔️","A snowy mountain"],["🏝️","An ocean island"],["⛺","A forest camp"],["🏰","A castle"],["🚀","Outer space"]];
+
+var S;
+function reset(){S={step:0,tops:[],trick:null,snow:null,thing:null,wings:null,trip:null,
+  ski:{style:"two",hat:"pom",pattern:"plain",goggles:true,scarf:false,poles:true,part:"jacket",
+    c:{jacket:"#E23B4A",pants:"#2B2B33",suit:"#7B4FD6",hat:"#F5C933",boots:"#F7F7F7",mitts:"#2456C9",scarf:"#F06BAE",skis:"#1FB5B0"}},skiDone:false};}
+reset();
+
+var STEPS=["🥞","🐕","❄️","🧥","✏️","🗺️"];
+function drawSteps(){stepsEl.innerHTML=STEPS.map(function(e,i){return '<span class="'+(i<S.step||(i===S.step-0&&S.step>0&&i<S.step)?"on":"")+'">'+e+'</span>';}).join("");
+  Array.prototype.forEach.call(stepsEl.children,function(el,i){el.classList.toggle("on",i<S.step);});}
+
+function el(html){app.innerHTML='<section class="card">'+html+'</section>';drawSteps();window.scrollTo(0,0);}
+function btns(list,cls,sel){return '<div class="picks">'+list.map(function(o,i){var on=sel&&sel(o,i);return '<button class="pick'+(on?" on":"")+'" data-i="'+i+'" aria-pressed="'+(on?"true":"false")+'"><span class="e">'+o[0]+'</span><span class="w">'+o[1]+'</span></button>';}).join("")+'</div>';}
+function on(sel,fn){Array.prototype.forEach.call(app.querySelectorAll(sel),function(b){b.addEventListener("click",function(){fn(+b.dataset.i,b);});});}
+function confetti(set){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(var i=0;i<22;i++){var c=document.createElement("div");c.className="conf";c.textContent=set[i%set.length];c.style.left=Math.random()*100+"vw";c.style.animationDuration=(1.6+Math.random()*1.6)+"s";document.body.appendChild(c);setTimeout(function(x){return function(){x.remove();};}(c),3400);}}
+
+function reveal(emoji,line,next){
+  el('<div class="big">'+emoji+'</div><h2>'+line+'</h2><div class="why">Why that one?</div>'+
+     '<p class="hint">Talk about it. Any reason is a good reason.</p>'+
+     '<div class="row"><button class="btn small" id="back">Change my pick</button><button class="btn go" id="nx">Next ➜</button></div>');
+  document.getElementById("nx").onclick=next;
+  document.getElementById("back").onclick=function(){render();};
+}
+
+function start(){
+  el('<div class="big">🥞</div><h1>Build a Perfect Day</h1>'+
+     '<p class="say">Pick your way through a perfect day. Every pick is a good pick. There are no wrong answers!</p>'+
+     '<div class="row"><button class="btn go" id="go">Start my day</button></div>');
+  document.getElementById("go").onclick=function(){S.step=1;render();};
+}
+
+function pancakes(){
+  var cakes=Math.max(1,Math.min(6,S.tops.length+1));
+  var stack='<div class="stack"><span class="plate">🍽️</span>'+new Array(cakes+1).join('<span class="cake">🥞</span>')+'</div>';
+  el('<h2>Breakfast: build your pancake stack</h2><p class="say">Tap as many toppings as you like. Tap again to take one off.</p>'+
+     '<div class="tops">'+S.tops.map(function(i){return TOPS[i][0];}).join("")+'</div>'+stack+
+     btns(TOPS,"",function(o,i){return S.tops.indexOf(i)>-1;})+
+     '<div class="row"><button class="btn go" id="nx">My stack is ready ➜</button></div>');
+  on(".pick",function(i){var k=S.tops.indexOf(i);if(k>-1)S.tops.splice(k,1);else S.tops.push(i);pancakes();});
+  document.getElementById("nx").onclick=function(){
+    reveal('🥞','Yum! '+(S.tops.length?S.tops.map(function(i){return TOPS[i][0];}).join(" "):"Plain and perfect."),function(){S.step=2;render();});
+    confetti(S.tops.length?S.tops.map(function(i){return TOPS[i][0];}):["🥞"]);
+  };
+}
+
+function pickOne(title,say,list,key,line,emojiFn){
+  el('<h2>'+title+'</h2><p class="say">'+say+'</p>'+btns(list,"",function(o,i){return S[key]===i;}));
+  on(".pick",function(i){S[key]=i;reveal(emojiFn?emojiFn(i):list[i][0],line(list[i]),function(){S.step++;render();});});
+}
+
+var skiN=0;
+function skier(k,size){
+  var c=k.c, id="p"+(++skiN), two=k.style==="two", top=two?c.jacket:c.suit, bot=two?c.pants:c.suit;
+  var ink="#2B2233", skin="#F3C9A6", ln='stroke="'+ink+'" stroke-width="2.5" stroke-linejoin="round"';
+  var pat="";
+  if(k.pattern==="stripes")pat='<pattern id="'+id+'" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="'+top+'"/><rect y="9" width="14" height="5" fill="#fff" opacity=".85"/></pattern>';
+  if(k.pattern==="dots")pat='<pattern id="'+id+'" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="'+top+'"/><circle cx="7" cy="7" r="3" fill="#fff" opacity=".9"/></pattern>';
+  if(k.pattern==="zig")pat='<pattern id="'+id+'" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="'+top+'"/><path d="M0 9 L4 4 L8 9 L12 4 L16 9" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/></pattern>';
+  var topFill=k.pattern==="plain"?top:"url(#"+id+")";
+  var s='<svg viewBox="0 0 200 300" width="'+size+'" height="'+(size*1.5)+'" role="img" aria-label="Skier in the outfit you designed"><defs>'+pat+'</defs>';
+  s+='<rect x="30" y="276" width="140" height="9" rx="4.5" fill="'+c.skis+'" '+ln+'/>';
+  if(k.poles)s+='<line x1="40" y1="160" x2="30" y2="282" stroke="#888" stroke-width="4" stroke-linecap="round"/><line x1="160" y1="160" x2="170" y2="282" stroke="#888" stroke-width="4" stroke-linecap="round"/>';
+  s+='<path d="M72 168 L70 258 L98 258 L100 190 L102 258 L130 258 L128 168 Z" fill="'+bot+'" '+ln+'/>';
+  s+='<rect x="64" y="252" width="36" height="24" rx="6" fill="'+c.boots+'" '+ln+'/><rect x="100" y="252" width="36" height="24" rx="6" fill="'+c.boots+'" '+ln+'/>';
+  s+='<path d="M70 92 Q100 82 130 92 L156 150 L140 158 L128 125 L130 172 L70 172 L72 125 L60 158 L44 150 Z" fill="'+topFill+'" '+ln+'/>';
+  s+=two?'<line x1="70" y1="168" x2="130" y2="168" stroke="'+ink+'" stroke-width="2.5"/>':'<line x1="100" y1="96" x2="100" y2="170" stroke="'+ink+'" stroke-width="2" stroke-dasharray="4 3"/>';
+  s+='<circle cx="48" cy="158" r="11" fill="'+c.mitts+'" '+ln+'/><circle cx="152" cy="158" r="11" fill="'+c.mitts+'" '+ln+'/>';
+  s+='<circle cx="100" cy="62" r="26" fill="'+skin+'" '+ln+'/>';
+  s+='<path d="M90 74 Q100 82 110 74" fill="none" stroke="'+ink+'" stroke-width="2.5" stroke-linecap="round"/>';
+  if(k.goggles)s+='<rect x="74" y="52" width="52" height="16" rx="8" fill="#3A3F58" '+ln+'/><rect x="79" y="55" width="18" height="10" rx="5" fill="#9FE3F5"/><rect x="103" y="55" width="18" height="10" rx="5" fill="#9FE3F5"/>';
+  else s+='<circle cx="91" cy="60" r="3" fill="'+ink+'"/><circle cx="109" cy="60" r="3" fill="'+ink+'"/>';
+  if(k.scarf)s+='<path d="M76 86 Q100 98 124 86 L124 96 Q100 108 76 96 Z" fill="'+c.scarf+'" '+ln+'/><path d="M110 98 L118 130 L106 132 L102 100 Z" fill="'+c.scarf+'" '+ln+'/>';
+  var h=c.hat;
+  if(k.hat==="pom")s+='<path d="M73 56 Q74 26 100 25 Q126 26 127 56 Z" fill="'+h+'" '+ln+'/><rect x="71" y="48" width="58" height="11" rx="5" fill="'+h+'" '+ln+'/><circle cx="100" cy="21" r="10" fill="#fff" '+ln+'/>';
+  if(k.hat==="helmet")s+='<path d="M70 58 Q70 22 100 22 Q130 22 130 58 L122 58 Q120 40 100 40 Q80 40 78 58 Z" fill="'+h+'" '+ln+'/><path d="M84 30 Q100 24 116 30" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>';
+  if(k.hat==="band")s+='<path d="M74 48 Q100 36 126 48 L127 58 Q100 46 73 58 Z" fill="'+h+'" '+ln+'/>';
+  if(k.hat==="muffs")s+='<path d="M74 60 Q72 30 100 30 Q128 30 126 60" fill="none" stroke="'+h+'" stroke-width="6"/><circle cx="74" cy="64" r="11" fill="'+h+'" '+ln+'/><circle cx="126" cy="64" r="11" fill="'+h+'" '+ln+'/>';
+  return s+'</svg>';
+}
+function choice(list,cur,g){return '<div class="row">'+list.map(function(o){return '<button class="btn small chip'+(cur(o[0])?" on":"")+'" data-g="'+g+'" data-v="'+o[0]+'" aria-pressed="'+(cur(o[0])?"true":"false")+'">'+o[1]+'</button>';}).join("")+'</div>';}
+function outfit(){
+  var k=S.ski, two=k.style==="two";
+  var parts=(two?[["jacket","Jacket"],["pants","Pants"]]:[["suit","Suit"]]).concat([["hat","Hat"],["boots","Boots"],["mitts","Mittens"]]);
+  if(k.scarf)parts.push(["scarf","Scarf"]);
+  parts.push(["skis","Skis"]);
+  if(k.hat==="none"&&k.part==="hat")k.part=parts[0][0];
+  if(!parts.some(function(p){return p[0]===k.part;}))k.part=parts[0][0];
+  el('<h2>Design your ski outfit</h2>'+
+     '<div class="ski"><div class="fig">'+skier(k,200)+'</div><div class="ctl">'+
+     '<p class="lab">Suit</p>'+choice(STYLES,function(v){return k.style===v;},"style")+
+     '<p class="lab">On your head</p>'+choice(HATS,function(v){return k.hat===v;},"hat")+
+     '<p class="lab">Pattern</p>'+choice(PATTERNS,function(v){return k.pattern===v;},"pattern")+
+     '<p class="lab">Extras</p>'+choice(EXTRAS,function(v){return k[v];},"extra")+
+     '<p class="lab">Color: pick a part, then a color</p>'+choice(parts.filter(function(p){return !(p[0]==="hat"&&k.hat==="none");}),function(v){return k.part===v;},"part")+
+     '<div class="swatches">'+COLORS.map(function(c){return '<button class="sw'+(k.c[k.part]===c[0]?" on":"")+'" style="background:'+c[0]+'" data-c="'+c[0]+'" aria-label="'+c[1]+'"></button>';}).join("")+'</div>'+
+     '</div></div><div class="row"><button class="btn go" id="nx">Ready to ski ➜</button></div>');
+  Array.prototype.forEach.call(app.querySelectorAll(".chip"),function(b){b.onclick=function(){
+    var g=b.dataset.g,v=b.dataset.v;
+    if(g==="extra")k[v]=!k[v];else if(g==="part")k.part=v;else{k[g]=v;if(g==="hat"&&v!=="none")k.part="hat";}
+    outfit();};});
+  Array.prototype.forEach.call(app.querySelectorAll(".sw"),function(b){b.onclick=function(){k.c[k.part]=b.dataset.c;outfit();};});
+  document.getElementById("nx").onclick=function(){S.skiDone=true;reveal('<span style="font-size:initial">'+skier(k,150)+'</span>','Looking good on the slopes!',function(){S.step=5;render();});};
+}
+
+function wild(){
+  var t=S.thing===null?"❔":THING[S.thing][0], w=S.wings===null?"":WINGS[S.wings][0];
+  el('<h2>Draw something wild</h2><p class="say">Pick a thing. Then pick what its wings are made of.</p>'+
+     '<div class="wild">'+(w?'<span class="wing">'+w+'</span>':'')+'<span>'+t+'</span>'+(w?'<span class="wing r">'+w+'</span>':'')+'</div>'+
+     '<p class="hint">Pick a thing:</p>'+btns(THING,"",function(o,i){return S.thing===i;}).replace(/data-i=/g,'data-g="t" data-i=')+
+     '<p class="hint">Wings made of:</p>'+btns(WINGS,"",function(o,i){return S.wings===i;}).replace(/data-i=/g,'data-g="w" data-i=')+
+     (S.thing!==null&&S.wings!==null?'<div class="row"><button class="btn go" id="nx">That\'s my drawing ➜</button></div>':''));
+  on(".pick",function(i,b){if(b.dataset.g==="t")S.thing=i;else S.wings=i;wild();});
+  var nx=document.getElementById("nx");
+  if(nx)nx.onclick=function(){S.step=6;render();};
+}
+
+function finish(){
+  var rows=[
+    ["🥞","Breakfast",S.tops.length?S.tops.map(function(i){return TOPS[i][0];}).join(" "):"Plain pancakes"],
+    [TRICKS[S.trick][0],"New dog trick",TRICKS[S.trick][1]],
+    [SNOW[S.snow][0],"In the snow",SNOW[S.snow][1]],
+    [skier(S.ski,44),"My ski outfit",(S.ski.style==="two"?"Jacket + pants":"One-piece suit")+(S.ski.pattern!=="plain"?", "+S.ski.pattern.replace("zig","zigzag"):"")],
+    [THING[S.thing][0]+WINGS[S.wings][0],"My wild drawing","A "+THING[S.thing][1].toLowerCase()+" with "+WINGS[S.wings][1].toLowerCase()+" for wings"],
+    [TRIP[S.trip][0],"My adventure",TRIP[S.trip][1]]
+  ];
+  el('<h1>My Perfect Day</h1><div class="day">'+rows.map(function(r){return '<div><span class="e">'+r[0]+'</span><span><span class="k">'+r[1]+'</span><br><span class="v">'+r[2]+'</span></span></div>';}).join("")+'</div>'+
+     '<p class="say">Which part of your day would you do first?</p>'+
+     '<div class="row"><button class="btn" id="again">Build another day</button></div>');
+  document.getElementById("again").onclick=function(){reset();render();};
+  confetti(["🥞","⭐","🎿","🐕","🎨"]);
+}
+
+function render(){
+  switch(S.step){
+    case 0:return start();
+    case 1:return pancakes();
+    case 2:return pickOne("Your dog learns a new trick","Which trick should your dog learn next?",TRICKS,"trick",function(o){return o[1]+"! Good dog!";});
+    case 3:return pickOne("Off to the snow","What do you do first?",SNOW,"snow",function(o){return o[1]+"!";});
+    case 4:return outfit();
+    case 5:return wild();
+    case 6:return pickOne("Pick an adventure","Where does your story go today?",TRIP,"trip",function(o){return o[1]+"! What happens there?";});
+    default:return finish();
+  }
+}
+document.getElementById("restart").onclick=function(){reset();render();};
+render();
+})();
+</script>
+</body>
+</html>
