@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Cupcake Signs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Baloo+2:wght@700;800&display=swap">
+<script src="coach-gate.js"></script>
+<style>
+/* Cupcake Signs: end punctuation (. ? !), played alone. Every 3 right = one cupcake turn (pick ONE thing), then back to the signs. Progress saves on this device. */
+:root{--bg:#fff5f8;--card:#fff;--ink:#2a2233;--muted:#6b6178;--line:#f1d9e3;--pink:#e0528a;--pink-soft:#fde3ee;
+  --stop:#d33b3b;--stop-soft:#fde4e4;--up:#2f6fd6;--up-soft:#e2ecfc;--zap:#e07b00;--zap-soft:#fdeed9;--ok:#2e8a5c;--ok-soft:#e0f3e8;
+  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--body:"Lexend","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 var(--body);padding:18px max(16px,env(safe-area-inset-left,0px)) 48px}
+[hidden]{display:none!important}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--display);font-size:2.2rem;margin:0;line-height:1.1}
+h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.15}
+p{margin:0}.small{font-size:.9rem;color:var(--muted)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.meter{display:flex;align-items:center;gap:10px;font-weight:700}
+.dots{display:flex;gap:6px}.dot{width:30px;height:30px;border-radius:50%;border:3px solid var(--pink);display:grid;place-items:center;font-size:16px}
+.dot.on{background:var(--pink);color:#fff}
+.line{font-size:1.8rem;line-height:1.4;font-weight:600}
+.slot{display:inline-block;min-width:1.4em;text-align:center;border-bottom:4px dashed var(--muted);margin-left:3px}
+.mk{border-radius:8px;padding:0 8px;margin-left:3px;font-weight:800}
+.mk.stop{background:var(--stop-soft);color:var(--stop)}.mk.up{background:var(--up-soft);color:var(--up)}.mk.zap{background:var(--zap-soft);color:var(--zap)}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choice{font:inherit;font-weight:800;font-size:1.15rem;border-radius:18px;padding:14px 8px;cursor:pointer;border:3px solid;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px}
+.choice span{font-size:2rem;line-height:1}
+.choice.stop{background:var(--stop-soft);border-color:var(--stop);color:var(--stop)}
+.choice.up{background:var(--up-soft);border-color:var(--up);color:var(--up)}
+.choice.zap{background:var(--zap-soft);border-color:var(--zap);color:var(--zap)}
+.choice.no{opacity:.35}
+.choice:disabled{cursor:default}
+.fb{font-weight:700;min-height:1.6em}.fb.good{color:var(--ok)}
+.btn{font:inherit;font-weight:700;border-radius:999px;padding:12px 22px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff;min-height:52px}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.pink{background:var(--pink);border-color:var(--pink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kitchen{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:center}
+.cake svg{width:100%;height:auto;display:block}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{font:inherit;font-weight:700;font-size:.95rem;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px}
+.opt:hover,.opt:focus-visible{border-color:var(--pink)}
+.opt .sw{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;border:2px solid rgba(0,0,0,.08)}
+.tray{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.tray svg{width:56px;height:auto}
+.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+button:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
+@media (max-width:560px){.kitchen{grid-template-columns:1fr}.cake{max-width:200px;margin:0 auto}.line{font-size:1.45rem}.choice{font-size:1rem}}
+</style>
+</head>
+<body>
+<main>
+  <header class="row" style="justify-content:space-between">
+    <h1>🧁 Cupcake Signs</h1>
+    <div class="meter" id="meter"></div>
+  </header>
+  <section id="pane" aria-live="polite"></section>
+  <section class="card" id="trayCard" hidden><h2 style="font-size:1.2rem">Your bakery tray</h2><div class="tray" id="tray"></div></section>
+</main>
+<script>
+(function(){
+"use strict";
+var SIGN={".":{k:"stop",icon:"🛑",name:"Period",voice:"Voice goes down",say:"Stop. Let your voice go down."},
+          "?":{k:"up",icon:"⬆️",name:"Question",voice:"Voice goes up",say:"It's a question. Let your voice go up."},
+          "!":{k:"zap",icon:"⚡",name:"Exclamation",voice:"Say it with feeling",say:"Say it with lots of feeling!"}};
+var Q=[["I have a pet bunny","."],["My bunny likes to hop","."],["We ski down the big hill","."],["I sing with my mom","."],["The cupcakes are in the oven","."],["Snow fell on the trees","."],["My bunny eats a carrot","."],["I put on my warm hat","."],
+       ["Can my bunny hop high","?"],["Do you like to ski","?"],["What song will we sing","?"],["Is the cake ready yet","?"],["Where did my mitten go","?"],["Can I have a cupcake","?"],["Who wants to sing with me","?"],["Is it cold outside","?"],
+       ["Look out for the tree","!"],["I won the ski race","!"],["The bunny got out","!"],["Yum, this cupcake is so good","!"],["Wow, look at all the snow","!"],["Hooray, it is my birthday","!"],["Oh no, I dropped the frosting","!"],["We did it","!"]];
+var STEPS=[
+ {k:"wrap",title:"Pick a cupcake wrapper",opts:[["Pink","#f48fb1"],["Blue","#64b5f6"],["Purple","#b39ddb"],["Green","#81c784"],["Gold","#ffca28"],["Red","#e57373"]]},
+ {k:"frost",title:"Pick your frosting",opts:[["Vanilla","#fff3d6"],["Strawberry","#f8a5c2"],["Chocolate","#8d5a3b"],["Mint","#a8e6cf"],["Blueberry","#9fa8ff"],["Lemon","#fff176"]]},
+ {k:"spr",title:"Pick your sprinkles",opts:[["Rainbow","rainbow"],["Chocolate","#4e342e"],["Hearts","♥"],["Stars","★"],["Snowflakes","❄"],["Pearls","#ffffff"]]},
+ {k:"top",title:"Pick a topper",opts:[["Bunny","🐰"],["Cherry","🍒"],["Strawberry","🍓"],["Star","⭐"],["Music note","🎵"],["Snowman","⛄"]]},
+ {k:"candle",title:"Last one! Pick a candle",opts:[["Pink candle","#f06292"],["Blue candle","#42a5f5"],["Rainbow candle","rainbow"],["Sparkler","✨"],["Flower","🌸"],["Heart","❤️"]]}];
+var KEY="cupcake-signs.v1", NEED=3, S, mode="q", picked=null, tries=0, back=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function shuffle(n){var a=[];for(var i=0;i<n;i++)a.push(i);for(i=n-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x;}return a;}
+function load(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+  if(!s||typeof s!=="object")s={};
+  if(!Array.isArray(s.order)||s.order.length!==Q.length)s.order=shuffle(Q.length),s.i=0;
+  s.i=+s.i||0;s.right=+s.right||0;s.done=+s.done||0;s.cur=s.cur&&typeof s.cur==="object"?s.cur:{};s.tray=Array.isArray(s.tray)?s.tray:[];return s;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- the cupcake drawing ---------- */
+function cupcake(c,small){
+  var wrap=c.wrap||"#e9dfe6", frost=c.frost, h='<svg viewBox="0 0 200 230" role="img" aria-label="Your cupcake">';
+  if(c.candle){var cd=c.candle;
+    if(cd==="✨"||cd==="🌸"||cd==="❤️")h+='<text x="100" y="40" font-size="34" text-anchor="middle">'+cd+'</text>';
+    else{var col=cd==="rainbow"?"url(#rb)":cd;h+='<rect x="94" y="14" width="12" height="40" rx="4" fill="'+col+'" stroke="#fff" stroke-width="2"/><path d="M100 0 C108 10 106 16 100 16 C94 16 92 10 100 0Z" fill="#ffb300"/>';}}
+  h+='<defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ef5350"/><stop offset=".25" stop-color="#ffca28"/><stop offset=".5" stop-color="#66bb6a"/><stop offset=".75" stop-color="#42a5f5"/><stop offset="1" stop-color="#ab47bc"/></linearGradient></defs>';
+  if(frost){h+='<ellipse cx="100" cy="132" rx="82" ry="26" fill="'+frost+'" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="100" cy="108" rx="64" ry="24" fill="'+frost+'" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="100" cy="86" rx="42" ry="20" fill="'+frost+'" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="88" cy="80" rx="14" ry="6" fill="#fff" opacity=".45"/>';}
+  else h+='<path d="M28 140 Q100 96 172 140Z" fill="#d7a86e"/>';
+  if(c.spr&&frost){var P=[[60,128],[84,138],[112,136],[140,128],[72,108],[100,116],[126,106],[88,90],[112,88],[150,140],[50,140],[100,74]],cols=["#ef5350","#ffca28","#66bb6a","#42a5f5","#ab47bc","#ff7043"];
+    P.forEach(function(p,i){var s=c.spr;
+      if(s==="♥"||s==="★"||s==="❄")h+='<text x="'+p[0]+'" y="'+p[1]+'" font-size="15" text-anchor="middle" fill="'+(s==="♥"?"#e53935":s==="★"?"#f9a825":"#4fc3f7")+'">'+s+'</text>';
+      else if(s==="#ffffff")h+='<circle cx="'+p[0]+'" cy="'+(p[1]-4)+'" r="4.5" fill="#fff" stroke="#ddd"/>';
+      else h+='<rect x="'+(p[0]-6)+'" y="'+(p[1]-6)+'" width="12" height="4" rx="2" fill="'+(s==="rainbow"?cols[i%6]:s)+'" transform="rotate('+(i*37%180)+' '+p[0]+' '+(p[1]-4)+')"/>';});}
+  if(c.top)h+='<text x="100" y="'+(c.candle?84:70)+'" font-size="40" text-anchor="middle">'+c.top+'</text>';
+  h+='<path d="M26 146 L174 146 L156 226 L44 226Z" fill="'+wrap+'" stroke="rgba(0,0,0,.15)" stroke-width="2"/>';
+  for(var x=48;x<=152;x+=18)h+='<path d="M'+x+' 148 L'+(x+(100-x)*.18)+' 224" stroke="rgba(255,255,255,.55)" stroke-width="5"/>';
+  return h+'</svg>';
+}
+function sw(step,v){
+  if(step==="top"||(v.length<=2&&!/^#/.test(v)&&v!=="rainbow"))return '<span class="sw" style="background:#fff">'+v+'</span>';
+  if(v==="♥"||v==="★"||v==="❄")return '<span class="sw" style="background:#fff">'+v+'</span>';
+  return '<span class="sw" style="background:'+(v==="rainbow"?"linear-gradient(90deg,#ef5350,#ffca28,#66bb6a,#42a5f5,#ab47bc)":v)+'"></span>';
+}
+
+/* ---------- screens ---------- */
+function meter(){var h='<span class="small">Cupcake turn</span><span class="dots">';for(var i=0;i<NEED;i++)h+='<span class="dot'+(i<S.right?" on":"")+'">'+(i<S.right?"✓":"")+'</span>';$("meter").innerHTML=h+'</span>';}
+function tray(){ $("trayCard").hidden=!S.tray.length; $("tray").innerHTML=S.tray.map(function(c){return cupcake(c,true);}).join(""); }
+function question(){
+  mode="q"; meter(); tray();
+  if(S.i>=S.order.length){S.order=shuffle(Q.length);S.i=0;save();}
+  var q=Q[S.order[S.i]], kind=S.i%2?"voice":"mark", right=picked===q[1];
+  var h='<div class="card">';
+  if(kind==="mark"){
+    h+='<p class="small">Which sign goes at the end?</p><p class="line">'+esc(q[0])+(right?'<span class="mk '+SIGN[q[1]].k+'">'+q[1]+'</span>':'<span class="slot">&nbsp;</span>')+'</p>';
+    h+='<div class="choices">'+[".","?","!"].map(function(ch){var s=SIGN[ch];return '<button type="button" class="choice '+s.k+(picked===ch&&!right?" no":"")+'" data-c="'+ch+'"'+(right?" disabled":"")+'><span>'+s.icon+'</span>'+ch+' '+s.name+'</button>';}).join("")+'</div>';
+  }else{
+    h+='<p class="small">How should your voice sound?</p><p class="line">'+esc(q[0])+'<span class="mk '+SIGN[q[1]].k+'">'+q[1]+'</span></p>';
+    h+='<div class="choices">'+[".","?","!"].map(function(ch){var s=SIGN[ch];return '<button type="button" class="choice '+s.k+'" data-c="'+ch+'"'+(right?" disabled":"")+'><span>'+s.icon+'</span>'+s.voice+'</button>';}).join("")+'</div>';
+  }
+  h+='<p class="fb'+(right?" good":"")+'">'+(right?"✅ Yes! "+SIGN[q[1]].say+" Read it out loud.":(picked?"Not that one. Try another sign.":""))+'</p>';
+  h+='<div class="row"><button type="button" class="btn ghost" id="hear">🔊 Hear it</button>'+(right?'<button type="button" class="btn pink" id="next">'+(S.right>=NEED?"🧁 Cupcake time! ▶":"Next ▶")+'</button>':"")+'</div></div>';
+  $("pane").innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c]"),function(b){b.addEventListener("click",function(){
+    var c=b.getAttribute("data-c"); if(picked===q[1])return; picked=c; tries++;
+    if(c===q[1]){S.right=Math.min(NEED,S.right+1);S.done++;S.i++;save();}
+    question(); var n=$("next"); if(n)n.focus(); });});
+  $("hear").addEventListener("click",function(){ say(right?q[0]+q[1]:q[0]); });
+  var n=$("next"); if(n)n.addEventListener("click",function(){ picked=null; tries=0; if(S.right>=NEED)kitchen(); else question(); });
+}
+function nextStep(){ for(var i=0;i<STEPS.length;i++) if(!S.cur[STEPS[i].k]) return STEPS[i]; return null; }
+function kitchen(){
+  mode="cake"; meter(); tray(); clearTimeout(back);
+  var st=nextStep();
+  var h='<div class="card pop"><h2>🧁 Cupcake turn! '+esc(st.title)+'</h2><p class="small">Pick one thing. Then you go back to the signs.</p><div class="kitchen"><div class="cake">'+cupcake(S.cur)+'</div><div class="opts">';
+  h+=st.opts.map(function(o,i){return '<button type="button" class="opt" data-o="'+i+'">'+sw(st.k,o[1])+esc(o[0])+'</button>';}).join("");
+  $("pane").innerHTML=h+'</div></div></div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-o]"),function(b){b.addEventListener("click",function(){
+    S.cur[st.k]=st.opts[+b.getAttribute("data-o")][1]; S.right=0;
+    var finished=!nextStep(), msg;
+    if(finished){ S.tray.push(S.cur); S.cur={}; msg="🎉 Your cupcake is done! It goes on your bakery tray."; } else msg="Yum! Next cupcake turn in 3 more signs.";
+    save(); meter(); tray();
+    $("pane").innerHTML='<div class="card pop"><h2>'+msg+'</h2><div class="kitchen"><div class="cake">'+cupcake(finished?S.tray[S.tray.length-1]:S.cur)+'</div><div class="row"><button type="button" class="btn pink" id="go">Back to the signs ▶</button></div></div></div>';
+    $("go").addEventListener("click",function(){clearTimeout(back);question();}); $("go").focus();
+    back=setTimeout(question,6000);
+  });});
+}
+S=load();
+if(S.right>=NEED)kitchen(); else question();
+})();
+</script>
+</body>
+</html>
