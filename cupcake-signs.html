@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Baloo+2:wght@700;800&display=swap">
 <script src="coach-gate.js"></script>
 <style>
-/* Cupcake Signs: end punctuation (. ? !), played alone. Every 3 right = one cupcake turn (pick ONE thing), then back to the signs. Progress saves on this device. */
+/* Cupcake Signs: starts with a Learn the signs lesson (learn, find, read for . ? !). End punctuation (. ? !), played alone. Every 3 right = one cupcake turn (pick ONE thing), then back to the signs. Progress saves on this device. */
 :root{--bg:#fff5f8;--card:#fff;--ink:#2a2233;--muted:#6b6178;--line:#f1d9e3;--pink:#e0528a;--pink-soft:#fde3ee;
   --stop:#d33b3b;--stop-soft:#fde4e4;--up:#2f6fd6;--up-soft:#e2ecfc;--zap:#e07b00;--zap-soft:#fdeed9;--ok:#2e8a5c;--ok-soft:#e0f3e8;
   --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--body:"Lexend","Segoe UI",Arial,sans-serif}
@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
 <main>
   <header class="row" style="justify-content:space-between">
     <h1>🧁 Cupcake Signs</h1>
-    <div class="meter" id="meter"></div>
+    <div class="row"><button type="button" class="btn ghost" id="learn" style="min-height:44px;padding:6px 14px;font-size:.9rem">📘 Learn the signs</button><div class="meter" id="meter"></div></div>
   </header>
   <section id="pane" aria-live="polite"></section>
   <section class="card" id="trayCard" hidden><h2 style="font-size:1.2rem">Your bakery tray</h2><div class="tray" id="tray"></div></section>
@@ -159,8 +159,48 @@ function kitchen(){
     back=setTimeout(question,6000);
   });});
 }
+/* ---------- Learn the signs: a short lesson for each sign, then the game ---------- */
+var LESSON={
+ ".":{title:"The period is a stop sign",tell:["A period ends a telling sentence. It tells you something.","When you see it, stop. Let your voice go down."],ex:"My bunny is soft.",
+      find:{q:"Find the sentence that ends with a period.",o:["I like to ski.","Do you like to ski?","I love to ski!"],a:0},read:"The snow is cold."},
+ "?":{title:"The question mark asks",tell:["A question mark ends an asking sentence. It asks something.","Asking sentences often start with who, what, where, can, do or is. Let your voice go up at the end."],ex:"Can I pet the bunny?",
+      find:{q:"Find the sentence that ends with a question mark.",o:["The cake is pink.","Is the cake pink?","The cake is so pink!"],a:1},read:"Where is my bunny?"},
+ "!":{title:"The exclamation mark has big feelings",tell:["An exclamation mark shows a big feeling: happy, surprised, scared or loud.","Say it with lots of feeling!"],ex:"My bunny can jump so high!",
+      find:{q:"Find the sentence that ends with an exclamation mark.",o:["We sing a song.","Can we sing a song?","Hooray, we get to sing!"],a:2},read:"Wow, look at that big hill!"}};
+var LSTEPS=[];[".","?","!"].forEach(function(ch){["learn","find","read"].forEach(function(k){LSTEPS.push([ch,k]);});});
+var lwrong=-1;
+function mkLine(t){var ch=t.slice(-1);return esc(t.slice(0,-1))+'<span class="mk '+SIGN[ch].k+'">'+ch+'</span>';}
+function lesson(){
+  mode="lesson"; meter(); tray(); clearTimeout(back);
+  var n=+S.lesson||0;
+  if(n>=LSTEPS.length){
+    S.learned=true; S.lesson=0; S.right=NEED; save();
+    $("pane").innerHTML='<div class="card pop"><h2>🎉 You know all 3 signs!</h2><p>🛑 Period: stop, voice goes down.<br>⬆️ Question mark: voice goes up.<br>⚡ Exclamation mark: say it with feeling!</p><p>You earned your first cupcake turn. Then you play Cupcake Signs.</p><div class="row"><button type="button" class="btn pink" id="go">🧁 Cupcake time! ▶</button></div></div>';
+    $("go").addEventListener("click",kitchen); $("go").focus(); return; }
+  var ch=LSTEPS[n][0], k=LSTEPS[n][1], L=LESSON[ch], s=SIGN[ch], h='<div class="card pop">';
+  h+='<p class="small">Learn the signs · sign '+([".","?","!"].indexOf(ch)+1)+' of 3 · '+(k==="learn"?"Learn it":k==="find"?"Find it":"Read it")+'</p>';
+  if(k==="learn"){
+    h+='<div class="row"><span class="choice '+s.k+'" style="min-height:0;padding:10px 18px;cursor:default"><span>'+s.icon+'</span>'+(ch==="."?"•":ch)+'</span><h2>'+esc(L.title)+'</h2></div>';
+    h+=L.tell.map(function(t){return '<p>'+esc(t)+'</p>';}).join("");
+    h+='<p class="line">'+mkLine(L.ex)+'</p><div class="row"><button type="button" class="btn ghost" data-hear="'+esc(L.ex)+'">🔊 Hear it</button><button type="button" class="btn pink" id="lnext">Got it ▶</button></div>';
+  }else if(k==="find"){
+    h+='<h2>'+esc(L.find.q)+'</h2><div class="opts" style="grid-template-columns:1fr">'+L.find.o.map(function(t,i){return '<button type="button" class="opt'+(i===lwrong?' no':'')+'" style="min-height:64px;font-size:1.3rem" data-f="'+i+'">'+mkLine(t)+'</button>';}).join("")+'</div>';
+    h+='<p class="fb">'+(lwrong>=0?"Look again. Find the "+s.icon+" "+s.name.toLowerCase()+(ch==="."?"":" mark")+".":"")+'</p>';
+  }else{
+    h+='<h2>Read it out loud</h2><p class="line">'+mkLine(L.read)+'</p><p>'+esc(s.say)+'</p><div class="row"><button type="button" class="btn ghost" data-hear="'+esc(L.read)+'">🔊 Hear it</button><button type="button" class="btn pink" id="lnext">I read it ✓</button></div>';
+  }
+  $("pane").innerHTML=h+'</div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-hear]"),function(b){b.addEventListener("click",function(){say(b.getAttribute("data-hear"));});});
+  var nx=$("lnext"); if(nx) nx.addEventListener("click",function(){S.lesson=n+1;save();lesson();});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-f]"),function(b){b.addEventListener("click",function(){
+    var i=+b.getAttribute("data-f");
+    if(i===L.find.a){lwrong=-1;$("pane").querySelector(".fb").className="fb good";$("pane").querySelector(".fb").textContent="✅ Yes! That one ends with "+s.icon+" "+ch+".";
+      setTimeout(function(){S.lesson=n+1;save();lesson();},1400);}
+    else{lwrong=i;lesson();}});});
+}
 S=load();
-if(S.right>=NEED)kitchen(); else question();
+$("learn").addEventListener("click",function(){S.lesson=0;lwrong=-1;save();lesson();});
+if(!S.learned)lesson(); else if(S.right>=NEED)kitchen(); else question();
 })();
 </script>
 </body>
