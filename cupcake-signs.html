@@ -184,7 +184,7 @@ function lesson(){
     h+=L.tell.map(function(t){return '<p>'+esc(t)+'</p>';}).join("");
     h+='<p class="line">'+mkLine(L.ex)+'</p><div class="row"><button type="button" class="btn ghost" data-hear="'+esc(L.ex)+'">🔊 Hear it</button><button type="button" class="btn pink" id="lnext">Got it ▶</button></div>';
   }else if(k==="find"){
-    h+='<h2>'+esc(L.find.q)+'</h2><div class="opts" style="grid-template-columns:1fr">'+L.find.o.map(function(t,i){return '<button type="button" class="opt'+(i===lwrong?' no':'')+'" style="min-height:64px;font-size:1.4rem;flex-direction:row;justify-content:center" data-f="'+i+'">'+esc(t.slice(0,-1))+'<b style="font-size:1.8rem;margin-left:4px">'+t.slice(-1)+'</b></button>';}).join("")+'</div>';
+    h+='<h2>'+esc(L.find.q)+'</h2><div class="opts" style="grid-template-columns:1fr">'+L.find.o.map(function(t,i){return '<button type="button" class="opt'+(i===lwrong?' no':'')+'" style="min-height:64px;font-size:1.4rem;flex-direction:row;justify-content:center" data-f="'+i+'">'+esc(t.slice(0,-1))+'<b style="font-size:1.8rem;margin-left:0">'+t.slice(-1)+'</b></button>';}).join("")+'</div>';
     h+='<p class="fb">'+(lwrong>=0?"Look again. Find the "+s.icon+" "+s.name.toLowerCase()+(ch==="."?"":" mark")+".":"")+'</p>';
   }else{
     h+='<h2>Read it out loud</h2><p class="line">'+mkLine(L.read)+'</p><p>'+esc(s.say)+'</p><div class="row"><button type="button" class="btn ghost" data-hear="'+esc(L.read)+'">🔊 Hear it</button><button type="button" class="btn pink" id="lnext">I read it ✓</button></div>';
