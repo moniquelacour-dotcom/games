@@ -95,9 +95,9 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* ---------- the cupcake drawing ---------- */
 function cupcake(c,small){
   var wrap=c.wrap||"#e9dfe6", frost=c.frost, h='<svg viewBox="0 0 200 230" role="img" aria-label="Your cupcake">';
-  if(c.candle){var cd=c.candle;
+  if(c.candle){var cd=c.candle;h+=c.top?"<g transform=\"translate(34,38)\">":"<g>";
     if(cd==="✨"||cd==="🌸"||cd==="❤️")h+='<text x="100" y="40" font-size="34" text-anchor="middle">'+cd+'</text>';
-    else{var col=cd==="rainbow"?"url(#rb)":cd;h+='<rect x="94" y="14" width="12" height="40" rx="4" fill="'+col+'" stroke="#fff" stroke-width="2"/><path d="M100 0 C108 10 106 16 100 16 C94 16 92 10 100 0Z" fill="#ffb300"/>';}}
+    else{var col=cd==="rainbow"?"url(#rb)":cd;h+='<rect x="94" y="14" width="12" height="40" rx="4" fill="'+col+'" stroke="#fff" stroke-width="2"/><path d="M100 0 C108 10 106 16 100 16 C94 16 92 10 100 0Z" fill="#ffb300"/>';}h+="</g>";}
   h+='<defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ef5350"/><stop offset=".25" stop-color="#ffca28"/><stop offset=".5" stop-color="#66bb6a"/><stop offset=".75" stop-color="#42a5f5"/><stop offset="1" stop-color="#ab47bc"/></linearGradient></defs>';
   if(frost){h+='<ellipse cx="100" cy="132" rx="82" ry="26" fill="'+frost+'" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="100" cy="108" rx="64" ry="24" fill="'+frost+'" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="100" cy="86" rx="42" ry="20" fill="'+frost+'" stroke="rgba(0,0,0,.12)" stroke-width="2"/><ellipse cx="88" cy="80" rx="14" ry="6" fill="#fff" opacity=".45"/>';}
   else h+='<path d="M28 140 Q100 96 172 140Z" fill="#d7a86e"/>';
