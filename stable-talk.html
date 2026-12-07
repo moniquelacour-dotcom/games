@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stable Talk</title>
+<script src="coach-gate.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -169,6 +170,255 @@
   "use strict";
 
   var ROUNDS = [
+    /* ---- Test week rounds (added 2 Dec 2026): one per question type missed on the latest Language test-outs and lessons. ---- */
+    {
+      id: "flip", name: "Flipped Sentences", fresh: true,
+      rule: "Find the <b>subject</b> before you pick the verb. In a <b>flipped</b> sentence the subject comes <b>after</b> the verb (“Under the hay <b>sleep</b> two <b>kittens</b>.”). And a noun inside a phrase that starts with <i>of, in, on, under, behind, with</i> is <b>never</b> the subject (“The <b>bag</b> of carrots <b>is</b> empty.”).",
+      examples: [
+        ["Flipped", "Behind the barn <b>stand</b> three old <b>wagons</b>. (Flip it back: three old wagons stand behind the barn.)"],
+        ["Phrase in the middle", "The <b>bucket</b> of apples <b>was</b> gone by noon. (Cross out “of apples.” The bucket was gone.)"]
+      ],
+      tip: "Flip it back so the subject comes first, or cross out the phrase. Then ask: one or more than one?",
+      write: "Write a flipped sentence about something hiding in the barn (start with “Under,” “Behind,” or “Inside”). Then write it again in the normal order to prove the verb matches.",
+      items: [
+        { type: "Fill the blank", stem: "Behind the old water trough ___ four muddy boots that nobody will admit are theirs.",
+          choices: ["sit", "sits", "has sat", "is sitting"], answer: 0, trap: 1,
+          why: "Flip it back: “Four muddy boots sit behind the trough.” Boots is plural, so the verb is sit.",
+          trapWhy: "Trough is right next to the blank, but the trough isn’t sitting anywhere. The boots are. Sits, has sat and is sitting all go with one thing." },
+        { type: "Pick the correct sentence", stem: "Which sentence uses correct subject-verb agreement?",
+          choices: ["Along the fence grow rows of wild daisies that Duchess keeps trying to eat.", "Along the fence grows rows of wild daisies that Duchess keeps trying to eat.", "The bucket of oats were knocked over by Pewter.", "The ponies in the back field eats first."],
+          answer: 0, trap: 1,
+          why: "Flip it back: “Rows of wild daisies grow along the fence.” Rows is plural, so grow is right.",
+          trapWhy: "Fence comes first, but the fence isn’t growing. The rows are, and rows is plural, so grows doesn’t match." },
+        { type: "Fill the blank", stem: "The bag of carrots in the tack room ___ mysteriously empty again.",
+          choices: ["is", "are", "were", "have been"], answer: 0, trap: 1,
+          why: "Cross out “of carrots” and “in the tack room.” What’s left: “The bag ___ empty.” One bag, so is.",
+          trapWhy: "Carrots sits right before the verb, but it is inside the phrase “of carrots,” so it can’t be the subject." },
+        { type: "Fill the blank", stem: "Here ___ the ribbons that Duchess says she won.",
+          choices: ["is", "are", "was", "has been"], answer: 1, trap: 0,
+          why: "Flip it back: “The ribbons are here.” Ribbons is plural, so are.",
+          trapWhy: "“Here is” is a very common way to start, but here is never the subject. Look past it to ribbons." },
+        { type: "Fill the blank", stem: "Each of the stable cats ___ a favorite saddle to nap on.",
+          choices: ["has", "have", "are having", "were having"], at: 2, answer: 0, trap: 1,
+          why: "The subject is each, which means each one. One cat at a time, so has.",
+          trapWhy: "Cats is plural, but it sits inside the phrase “of the stable cats.” Cross it out: “Each has a favorite saddle.”" }
+      ]
+    },
+    {
+      id: "whose", name: "Whose Is It?", fresh: true,
+      rule: "A <b>possessive pronoun</b> shows who owns something. Match it to the <b>owner</b>: a man or boy → <b>his</b>, a woman or girl → <b>her</b>, more than one → <b>their</b>, a thing → <b>its</b>. Possessive pronouns <b>never</b> use an apostrophe: its, hers, ours, yours, theirs. (<b>It’s</b> means “it is.”)",
+      examples: [
+        ["Person", "Grandpa Joe locked <b>his</b> truck. (Grandpa Joe is a person, so not “its.”)"],
+        ["Thing", "The saddle has a crack in <b>its</b> seat."]
+      ],
+      tip: "Point to the owner first. Then say it: “Grandpa Joe’s truck” → his truck.",
+      write: "Write two sentences about things left in the barn: one that belongs to a person and one that belongs to a thing. Use his, her, their or its.",
+      items: [
+        { type: "Fill the blank", stem: "We said hello to the riding teacher, Mrs. Bell, and climbed into ___ dusty red truck.",
+          choices: ["its", "her", "she", "whose"], answer: 1, trap: 0,
+          why: "The owner is Mrs. Bell, a woman, so her truck.",
+          trapWhy: "Its is for things, like “the truck and its tires.” A person owns the truck here." },
+        { type: "Fill the blank", stem: "The old saddle has a crack in ___ seat.",
+          choices: ["its", "it’s", "his", "their"], answer: 0, trap: 1,
+          why: "The owner is the saddle, a thing, so its. No apostrophe.",
+          trapWhy: "It’s means “it is.” “A crack in it is seat” makes no sense." },
+        { type: "Fill the blank", stem: "Duchess and Pewter both claim the shady stall is ___.",
+          choices: ["theirs", "their’s", "there’s", "their"], answer: 0, trap: 1,
+          why: "Two owners, and nothing comes after the blank, so theirs. Possessive pronouns never use an apostrophe.",
+          trapWhy: "Their’s looks like “the horses’,” but theirs already shows ownership. The apostrophe is the trap." },
+        { type: "Fill the blank", stem: "This muddy hoof pick is ___, not mine.",
+          choices: ["yours", "your’s", "you’re", "your"], answer: 0, trap: 1,
+          why: "Yours shows ownership and stands alone at the end. No apostrophe.",
+          trapWhy: "Your’s is not a word. You’re means “you are.”" },
+        { type: "Fill the blank", stem: "Grandpa Joe packed up ___ tools and drove off before Pewter could complain.",
+          choices: ["its", "his", "he", "him"], answer: 1, trap: 0,
+          why: "The owner is Grandpa Joe, a man, so his tools.",
+          trapWhy: "Its is only for things and animals you aren’t calling he or she. Grandpa Joe is a person." }
+      ]
+    },
+    {
+      id: "typeself", name: "Type the -self Word", fresh: true,
+      rule: "When a question says <b>“type the intensive pronoun”</b> or <b>“type the reflexive pronoun,”</b> the answer <b>always ends in -self or -selves</b>. Match it to the subject: I → <b>myself</b>, you (one) → <b>yourself</b>, you (more than one) → <b>yourselves</b>, he → <b>himself</b>, she → <b>herself</b>, it → <b>itself</b>, we → <b>ourselves</b>, they → <b>themselves</b>.",
+      examples: [
+        ["Intensive", "You <b>yourself</b> said Pewter was friendly! (adds emphasis; delete it and the sentence still works)"],
+        ["Reflexive", "The barn cats washed <b>themselves</b>. (the action goes back to the cats)"]
+      ],
+      tip: "Before you type, find the subject. Who is it about? Then pick its -self word from the list.",
+      write: "Write a sentence about something you did with no help at all. Use myself or ourselves for emphasis.",
+      items: [
+        { type: "Type it", typed: ["yourself"], stem: "Type the correct intensive pronoun in the box.<span class=\"quote\">You ___ told me Pewter was friendly!</span>",
+          why: "The subject is you (one person), so yourself. Delete it and “You told me Pewter was friendly” still works, so it is intensive.",
+          trapWhy: "The box is for a pronoun that ends in -self, not a word from the sentence. Find the subject (you), then match it." },
+        { type: "Type it", typed: ["ourselves"], stem: "Type the correct intensive pronoun in the box.<span class=\"quote\">We cleaned every stall ___.</span>",
+          why: "The subject is we, so ourselves. It shows nobody helped.",
+          trapWhy: "The box comes at the end, but it still needs a -self word. Look back to the start to find the subject: we." },
+        { type: "Type it", typed: ["herself"], stem: "Type the correct intensive pronoun in the box.<span class=\"quote\">Duchess ___ admitted the goat ran faster.</span>",
+          why: "Duchess is a she, so herself. It makes the surprise stronger: even Duchess admitted it.",
+          trapWhy: "Look for the subject first: Duchess. Then pick the -self word that goes with she." },
+        { type: "Type it", typed: ["themselves"], stem: "Type the correct reflexive pronoun in the box.<span class=\"quote\">The barn cats washed ___ in the sun.</span>",
+          why: "The cats washed the cats, so the action goes back to them: themselves.",
+          trapWhy: "Theirselves is not a standard word. More than one cat → themselves." },
+        { type: "Type it", typed: ["himself"], stem: "Type the correct intensive pronoun in the box.<span class=\"quote\">Pewter ___ opened the gate and wandered off.</span>",
+          why: "Pewter is a he, so himself. Nobody let him out: he did it on his own.",
+          trapWhy: "Hisself is not a standard word. He → himself." }
+      ]
+    },
+    {
+      id: "pairs", name: "Comma Pairs", fresh: true,
+      rule: "An <b>appositive</b> is a phrase that renames the noun right before it: “Pewter, <b>the oldest horse in the barn</b>, hates leaf blowers.” If you can take it out and the sentence still works, put a comma on <b>both sides</b> of it. Commas come in pairs, like front horseshoes. (If it ends the sentence, the period closes it.)",
+      examples: [
+        ["Middle", "Pickles<b>,</b> the barn cat<b>,</b> sleeps on the saddles."],
+        ["End", "Duchess raced Rocket<b>,</b> the fastest horse in the county<b>.</b>"]
+      ],
+      tip: "Cover the extra phrase with your finger. If the sentence still works, it needs a comma before AND after.",
+      write: "Write a sentence about a horse you love. Add a phrase that renames the horse, with a comma on both sides.",
+      items: [
+        { type: "Best replacement", stem: "Choose the best way to write the underlined part.<span class=\"quote\">The new <u>foal a wobbly little gray finally</u> stood up on her own.</span>",
+          choices: ["foal a wobbly little gray finally", "foal a wobbly little gray, finally", "foal, a wobbly little gray, finally", "foal, a wobbly little gray finally"], answer: 2, trap: 3,
+          why: "“A wobbly little gray” renames the foal. Cover it: “The new foal finally stood up” still works. So it needs a comma before AND after.",
+          trapWhy: "The first comma is there, but the second one is missing. Commas around an extra phrase come in pairs." },
+        { type: "Best replacement", stem: "Choose the best way to write the underlined part. If it is already correct, choose No change.<span class=\"quote\"><u>Pickles, the barn cat, sleeps</u> on the new saddle every day.</span>",
+          choices: ["Pickles the barn cat, sleeps", "Pickles, the barn cat sleeps", "Pickles the barn cat sleeps", "No change"], answer: 3, trap: 1,
+          why: "“The barn cat” renames Pickles, and it already has a comma on both sides. Nothing needs fixing.",
+          trapWhy: "Taking away the second comma breaks the pair. Sometimes the right answer really is No change." },
+        { type: "Pick the correct sentence", stem: "Which sentence uses commas correctly?",
+          choices: ["Our favorite trail, the one by the creek was too muddy to ride.", "Our favorite trail, the one by the creek, was too muddy to ride.", "Our favorite trail the one by the creek, was too muddy to ride.", "Our favorite trail the one, by the creek, was too muddy to ride."],
+          answer: 1, trap: 0,
+          why: "“The one by the creek” renames the trail. Cover it: “Our favorite trail was too muddy to ride.” Commas on both sides.",
+          trapWhy: "It opens the pair but never closes it. The comma after creek is missing." },
+        { type: "Pick the correct sentence", stem: "Which sentence uses commas correctly?",
+          choices: ["Duchess challenged Rocket, the fastest horse in the county.", "Duchess challenged Rocket the fastest horse, in the county.", "Duchess challenged, Rocket the fastest horse in the county.", "Duchess challenged Rocket, the fastest horse, in the county."],
+          answer: 0, trap: 3,
+          why: "“The fastest horse in the county” renames Rocket and ends the sentence, so one comma before it and the period closes it.",
+          trapWhy: "“In the county” is part of the same phrase. Splitting it off with a comma cuts the phrase in half." }
+      ]
+    },
+    {
+      id: "proper", name: "Common or Proper?", fresh: true,
+      rule: "A <b>proper noun</b> names <b>one specific</b> person, place, day, month, holiday or title, and it starts with a capital letter: Saturday, July, Kentucky, <i>Black Beauty</i>. A <b>common noun</b> names a general kind of thing: day, month, state, horse, book. <b>Seasons</b> (summer) and <b>family words</b> (cousin, aunt) are common.",
+      examples: [
+        ["Proper", "On <b>Saturday</b> we rode to <b>Willow Creek</b>."],
+        ["Common", "My <b>cousin</b> rode a <b>pony</b> all <b>summer</b>."]
+      ],
+      tip: "Ask: could there be lots of these? (lots of cousins, lots of summers) → common. Only one with that name? → proper.",
+      write: "Write a sentence about a trip to see horses. Use two proper nouns and two common nouns, then list which is which.",
+      items: [
+        { type: "Identify", stem: "Which word in the sentence is a proper noun?<span class=\"quote\">On Tuesday, the stable kid and her aunt fed the horses.</span>",
+          choices: ["aunt", "Tuesday", "horses", "fed"], answer: 1, trap: 0,
+          why: "Tuesday names one specific day, so it is proper and gets a capital letter.",
+          trapWhy: "Aunt is a family word. Lots of people have aunts, so it is common." },
+        { type: "Identify", stem: "Which word in the sentence is a common noun?<span class=\"quote\">In July, Duchess raced a goat at the Willow Creek Fair.</span>",
+          choices: ["July", "Duchess", "goat", "Willow Creek Fair"], answer: 2, trap: 0,
+          why: "Goat is a general kind of animal, with no name, so it is common.",
+          trapWhy: "July names one specific month, so it is proper." },
+        { type: "Identify", stem: "Which list has ONLY common nouns?",
+          choices: ["cousin, barn, summer", "Maya, barn, winter", "cousin, Texas, saddle", "Monday, pony, spring"], answer: 0, trap: 3,
+          why: "Cousin, barn and summer are all general words. None of them names one specific person, place or day.",
+          trapWhy: "Monday is a specific day, so it is proper. (Spring is a season, and seasons are common.)" },
+        { type: "Pick the correct sentence", stem: "Which sentence uses capital letters correctly?",
+          choices: ["Every Summer we visit my Aunt’s farm in Ohio.", "Every summer we visit my aunt’s farm in Ohio.", "Every summer we visit my aunt’s farm in ohio.", "Every Summer we visit my aunt’s Farm in Ohio."],
+          answer: 1, trap: 0,
+          why: "Ohio is the only proper noun. Summer, aunt and farm are common, so they stay lowercase.",
+          trapWhy: "Seasons and family words feel important, but they are common nouns. No capitals." }
+      ]
+    },
+    {
+      id: "sameopp", name: "Same or Opposite?", fresh: true,
+      rule: "In a <b>synonym or antonym analogy</b>, first decide how the full pair is related: do the words mean the <b>same</b> (synonyms) or the <b>opposite</b> (antonyms)? The other pair has to match in the same way.",
+      examples: [
+        ["Same", "tired : weary :: happy : glad"],
+        ["Opposite", "calm : nervous :: brave : afraid"]
+      ],
+      tip: "Say the full pair as a sentence: “Cheer means about the same as encourage.” Then test each choice: “Scold means about the same as ___.”",
+      write: "Make one same-meaning analogy and one opposite-meaning analogy about horses. Write the bridge sentence for each.",
+      items: [
+        { type: "Analogy", stem: "<b>Brave</b> is to ___ as <b>timid</b> is to <b>shy</b>.",
+          choices: ["scared", "fearless", "loud", "kind"], answer: 1, trap: 0,
+          why: "Timid and shy mean about the same. So brave needs a word that means the same: fearless.",
+          trapWhy: "Scared is the opposite of brave. The full pair (timid, shy) is same-meaning, so the answer has to be too." },
+        { type: "Analogy", stem: "huge : enormous :: tiny : ___",
+          choices: ["giant", "quiet", "little", "round"], answer: 2, trap: 0,
+          why: "Huge and enormous are synonyms. A synonym for tiny is little.",
+          trapWhy: "Giant is the opposite of tiny. The first pair means the same, so this pair must too." },
+        { type: "Analogy", stem: "ancient : modern :: noisy : ___",
+          choices: ["loud", "old", "busy", "silent"], answer: 3, trap: 0,
+          why: "Ancient and modern are opposites. The opposite of noisy is silent.",
+          trapWhy: "Loud means the same as noisy. The first pair is opposites, so this pair must be opposites." },
+        { type: "Analogy", stem: "<b>Scold</b> is to ___ as <b>cheer</b> is to <b>encourage</b>.",
+          choices: ["praise", "start", "criticize", "forget"], answer: 2, trap: 0,
+          why: "Cheer and encourage mean about the same. A word that means about the same as scold is criticize.",
+          trapWhy: "Praise is the opposite of scold. Check the full pair first: cheer and encourage are same-meaning." },
+        { type: "Analogy", stem: "generous : selfish :: ___ : lazy",
+          choices: ["sleepy", "hardworking", "slow", "tired"], answer: 1, trap: 0,
+          why: "Generous and selfish are opposites. The opposite of lazy is hardworking.",
+          trapWhy: "Sleepy goes along with lazy. It doesn’t mean the opposite, and the first pair is opposites." }
+      ]
+    },
+    {
+      id: "clues", name: "Word Clues", fresh: true,
+      rule: "Stuck on a word? Use three clues. <b>1. Context:</b> read the sentences around it. What happened because of it? <b>2. Roots:</b> bio = life, graph = write, techn = skill or craft. <b>3. Suffixes:</b> -ous = full of, -ize = to make or do, -al = about, -ian = a person who, -ic = having to do with.",
+      examples: [
+        ["Context", "The trainer was <b>renowned</b>. Riders came from three states to learn from her. (Lots of people know her → famous.)"],
+        ["Suffix", "<b>Courageous</b> = full of courage."]
+      ],
+      tip: "Put your answer back into the sentence in place of the word. If the sentence still makes sense, you’ve got it.",
+      write: "Pick one word you learned today. Write a horse sentence that gives a strong clue to what it means.",
+      items: [
+        { type: "Context clues", stem: "Read the sentences.<span class=\"quote\">The old trainer was <u>renowned</u>. Riders traveled from three states just to learn from her, and her name was on every trophy in the hall.</span>What does <u>renowned</u> mean?",
+          choices: ["strict", "lonely", "famous", "hopeful"], at: 2, answer: 2, trap: 0,
+          why: "Riders came from far away and her name was everywhere. That means lots of people knew about her: famous.",
+          trapWhy: "A trainer could be strict, but nothing in the sentences says so. The clues are about how many people knew her." },
+        { type: "Context clues", stem: "Read the sentences.<span class=\"quote\">Winning the county fair was <u>pivotal</u> for Duchess. After that day, every pony club in town wanted her to join.</span>What does <u>pivotal</u> mean?",
+          choices: ["very lucky", "very important", "very silly", "very hopeful"], answer: 1, trap: 0,
+          why: "Everything changed after that day, so the win mattered a lot: very important.",
+          trapWhy: "Maybe she was lucky, but the clue is what happened next: it changed everything. That means important." },
+        { type: "Roots", stem: "<u>Biography</u> comes from two Greek parts: <u>bio</u> means life and <u>graph</u> means write. What is a biography?",
+          choices: ["a diary you write about yourself", "a picture of a living thing", "the written story of a person’s life", "a science report about animals"], answer: 2, trap: 0,
+          why: "Life + write = the written story of someone’s life.",
+          trapWhy: "Writing about yourself has its own word, autobiography (auto = self). The parts in biography are only life + write." },
+        { type: "Roots", stem: "<u>Technique</u> comes from the Greek word <u>techne</u>, which means art, craft or skill.<span class=\"quote\">The rider’s jumping <u>technique</u> was so smooth that the judges clapped.</span>What does <u>technique</u> mean?",
+          choices: ["a new invention", "a piece of equipment", "a lucky guess", "a skilled way of doing something"], answer: 3, trap: 0,
+          why: "Techne means skill, and the judges clapped for how she jumped. A technique is a skilled way of doing something.",
+          trapWhy: "Technique sounds like technology, so “invention” is tempting. But the root means skill or craft, not machines." },
+        { type: "Suffixes", stem: "The stable kid wrote a <u>humorous</u> diary entry about Duchess and the goat. The suffix <u>-ous</u> means “full of.” What does <u>humorous</u> mean?",
+          choices: ["full of humor; funny", "a person who tells jokes", "without any humor", "about to cry"], answer: 0, trap: 1,
+          why: "Humor + -ous (full of) = full of humor, or funny.",
+          trapWhy: "A person who does something gets a different suffix, like -ian (comedian) or -ist. -ous describes, it doesn’t name a person." }
+      ]
+    },
+    {
+      id: "runons", name: "Fragments and Run-Ons", fresh: true,
+      rule: "A complete sentence needs a <b>subject</b>, a <b>verb</b> and a <b>complete thought</b>. A <b>fragment</b> is missing one (“Because Pewter hates leaf blowers.”). A <b>run-on</b> jams two complete sentences together with nothing between them, or with only a comma (“Duchess ran, she tripped.”). Fix a run-on with a period, a semicolon, or a comma plus <i>and, but, so</i>.",
+      examples: [
+        ["Fragment fixed", "Because Pewter hates leaf blowers<b>, he hid in the barn.</b>"],
+        ["Run-on fixed", "Duchess ran<b>, but</b> she tripped."]
+      ],
+      tip: "Read it aloud and stop at the period. Does it make sense on its own? Then count the “who did what” parts. Two of them need a period, a semicolon, or a comma plus and, but or so.",
+      write: "Write a run-on about something funny at the barn. Then fix it two different ways.",
+      items: [
+        { type: "Pick the complete sentence", stem: "Which of these is a complete sentence?",
+          choices: ["Because Pewter hates leaf blowers.", "Galloping across the muddy field.", "Pickles slept on the new saddle all afternoon.", "The pony that thinks she is a racehorse."], answer: 2, trap: 0,
+          why: "It has a subject (Pickles), a verb (slept) and a complete thought.",
+          trapWhy: "Because leaves you waiting: because Pewter hates leaf blowers... what happened? That makes it a fragment." },
+        { type: "Find the error", stem: "Which of these is a run-on?",
+          choices: ["Duchess ran the race, but she came in last.", "Duchess ran the race; she came in last.", "Duchess ran the race and came in last.", "Duchess ran the race, she came in last."], answer: 3, trap: 0,
+          why: "Two complete sentences (Duchess ran the race / she came in last) are joined with only a comma. That is a run-on.",
+          trapWhy: "This one has a comma plus but, which is a correct way to join two sentences." },
+        { type: "Best revision", stem: "Choose the best way to fix this run-on.<span class=\"quote\">Pewter refused to leave the barn it was raining.</span>",
+          choices: ["Pewter refused to leave the barn, it was raining.", "Pewter refused to leave the barn because it was raining.", "Pewter refused to leave. The barn it was raining.", "Pewter refused, to leave the barn it was raining."], at: 2, answer: 1, trap: 0,
+          why: "Because joins the two ideas and shows why he stayed inside.",
+          trapWhy: "Adding only a comma between two complete sentences is still a run-on." },
+        { type: "Best revision", stem: "Choose the best way to fix this fragment.<span class=\"quote\">After the storm knocked down the fence.</span>",
+          choices: ["After the storm. Knocked down the fence.", "After the storm knocked down the fence and.", "After the storm knocked down the fence, the horses wandered into the garden.", "The storm knocked, after down the fence."], answer: 2, trap: 0,
+          why: "Now the thought is complete: after the storm, something happened (the horses wandered off).",
+          trapWhy: "Cutting it in two just makes two fragments. Neither part is a complete thought." },
+        { type: "Pick the correct sentence", stem: "Which sentence is written correctly?",
+          choices: ["The stable kid fed the horses, then she wrote in her diary.", "The stable kid fed the horses then she wrote in her diary.", "Fed the horses and then wrote in her diary.", "The stable kid fed the horses, and then she wrote in her diary."], answer: 3, trap: 0,
+          why: "Two complete sentences joined by a comma plus and. That is correct.",
+          trapWhy: "Then is not a joining word like and, but or so. A comma plus then is still a run-on." }
+      ]
+    },
+    /* ---- Original rounds (5 Nov 2026) ---- */
     {
       id: "case", name: "Pronoun Case",
       rule: "Use a <b>subject</b> pronoun (I, he, she, we, they, who) for whoever does the action, an <b>object</b> pronoun (me, him, her, us, them, whom) after an action word or a word like <i>to, for, with, at</i>, and a <b>possessive</b> pronoun (mine, hers, its, theirs, whose) to show ownership. Possessive pronouns never get an apostrophe.",
@@ -539,7 +789,7 @@
 
   var STORE_KEY = "stable-talk-v1";
   /* Spread the right answers across A-D (fixed order per question, so it is the same every time). */
-  (function(){var n=0;ROUNDS.forEach(function(r){r.items.forEach(function(q){n++;var seed=n*9301+49297;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}var idx=q.choices.map(function(_,k){return k;});for(var j=idx.length-1;j>0;j--){var m=Math.floor(rnd()*(j+1));var t=idx[j];idx[j]=idx[m];idx[m]=t;}q.choices=idx.map(function(k){return q.choices[k];});q.answer=idx.indexOf(q.answer);if(typeof q.trap==="number")q.trap=idx.indexOf(q.trap);});});})();
+  (function(){var n=0;ROUNDS.forEach(function(r){r.items.forEach(function(q){n++;if(!q.choices)return;var seed=n*9301+49297;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}var idx=q.choices.map(function(_,k){return k;});for(var j=idx.length-1;j>0;j--){var m=Math.floor(rnd()*(j+1));var t=idx[j];idx[j]=idx[m];idx[m]=t;}q.choices=idx.map(function(k){return q.choices[k];});q.answer=idx.indexOf(q.answer);if(typeof q.trap==="number")q.trap=idx.indexOf(q.trap);if(typeof q.at==="number"&&q.at!==q.answer){var a=q.answer,b=q.at,tmp=q.choices[a];q.choices[a]=q.choices[b];q.choices[b]=tmp;if(q.trap===b)q.trap=a;q.answer=b;}});});})();
   var LETTERS = ["A", "B", "C", "D"];
   var state = load();
   var app = document.getElementById("app");
@@ -609,12 +859,18 @@
 
     var menu = el("section", "menu");
     ROUNDS.forEach(function (r, idx) {
+      if (idx === 0 || !!r.fresh !== !!ROUNDS[idx - 1].fresh) {
+        var head = el("h3", "menu-head", r.fresh ? "New: practice from your latest test" : "More barn practice");
+        head.style.cssText = "grid-column:1/-1;font-size:22px;color:var(--barn-dark);margin:6px 0 -4px";
+        menu.appendChild(head);
+      }
       var b = el("button", "round-btn");
       var answered = roundAnswered(idx);
       if (answered === r.items.length) b.classList.add("done");
       b.type = "button";
       b.innerHTML =
         '<span class="num">Round ' + (idx + 1) + '</span>' +
+        (r.fresh && answered === 0 ? '<span style="align-self:flex-start;font-family:Fredoka,sans-serif;font-size:14px;background:var(--sage-soft);color:var(--sage);border:1.5px solid var(--sage);border-radius:999px;padding:1px 10px">New &middot; ready to play</span>' : '') +
         '<span class="name">' + r.name + '</span>' +
         '<span class="meta">' + shoeSvg() + roundShoes(idx) + ' of ' + r.items.length +
         (answered > 0 && answered < r.items.length ? ' &middot; in progress' : '') +
@@ -698,7 +954,29 @@
     c.appendChild(el("p", "stem", Q.stem));
 
     var list = el("div", "choices");
-    var btns = Q.choices.map(function (txt, k) {
+    var typed = !Q.choices, box = null;
+    function norm(s) { return String(s || "").trim().toLowerCase().replace(/[.!?,]+$/, ""); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return "&#" + ch.charCodeAt(0) + ";"; }); }
+    if (typed) {
+      box = el("input");
+      box.type = "text"; box.autocomplete = "off"; box.spellcheck = false;
+      box.setAttribute("aria-label", "Type your answer");
+      box.placeholder = "Type the word here";
+      box.style.cssText = "font:inherit;font-size:22px;width:100%;max-width:360px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:#FFFFFF;color:var(--ink)";
+      box.addEventListener("input", function () {
+        if (stage === "revealed") return;
+        picked = box.value.trim() ? box.value.trim() : null;
+        thinkBtn.disabled = picked === null;
+      });
+      box.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        if (picked === null) return;
+        if (stage === "pick") thinkBtn.click(); else if (stage === "thinking") revealBtn.click();
+      });
+      list.appendChild(box);
+    }
+    var btns = (Q.choices || []).map(function (txt, k) {
       var b = el("button", "choice");
       b.type = "button";
       b.innerHTML = '<span class="letter">' + LETTERS[k] + '</span><span></span>';
@@ -735,10 +1013,15 @@
       area.innerHTML =
         '<div class="thinking"><h3>Think it through</h3>' +
         '<p style="margin:0">Think it through before you check:</p>' +
-        '<ul><li>Why did you pick <b>' + LETTERS[picked] + '</b>?</li>' +
-        '<li>Which word or mark in the sentence gave you the clue?</li>' +
-        '<li>Pick one other choice and tell why it is wrong.</li></ul>' +
-        '<p class="hint" style="margin:8px 0 0">Changed your mind while explaining? Tap a different answer. That is good thinking, not cheating.</p></div>';
+        (typed
+          ? '<ul><li>Who is the sentence about? Point to the subject.</li>' +
+            '<li>Does your word end in -self or -selves?</li>' +
+            '<li>Read the sentence aloud with your word in the blank.</li></ul>' +
+            '<p class="hint" style="margin:8px 0 0">Changed your mind while explaining? Fix the word in the box. That is good thinking, not cheating.</p></div>'
+          : '<ul><li>Why did you pick <b>' + LETTERS[picked] + '</b>?</li>' +
+            '<li>Which word or mark in the sentence gave you the clue?</li>' +
+            '<li>Pick one other choice and tell why it is wrong.</li></ul>' +
+            '<p class="hint" style="margin:8px 0 0">Changed your mind while explaining? Tap a different answer. That is good thinking, not cheating.</p></div>');
       thinkBtn.style.display = "none";
       revealBtn.style.display = "";
     });
@@ -746,6 +1029,23 @@
     revealBtn.addEventListener("click", function () {
       if (picked === null) return;
       stage = "revealed";
+      if (typed) {
+        var ok = Q.typed.indexOf(norm(picked)) >= 0;
+        state.results[key(r, i)] = ok; save(); updateTally();
+        box.disabled = true;
+        box.style.borderColor = ok ? "var(--sage)" : "var(--rose)";
+        box.style.background = ok ? "var(--sage-soft)" : "var(--rose-soft)";
+        area.innerHTML =
+          '<div class="verdict ' + (ok ? "good" : "bad") + '">' +
+          '<h3>' + (ok ? shoeSvg() + " Horseshoe earned!" : "Not this time. The word is <b>" + Q.typed[0] + "</b>.") + '</h3>' +
+          (ok ? '' : '<p><span class="lbl">You typed:</span> ' + esc(picked) + '</p>') +
+          '<p><span class="lbl">Why ' + Q.typed[0] + ' is right:</span> ' + Q.why + '</p>' +
+          '<p><span class="lbl">Watch out:</span> ' + Q.trapWhy + '</p></div>';
+        revealBtn.style.display = "none";
+        nextBtn.style.display = "";
+        nextBtn.focus();
+        return;
+      }
       var right = picked === Q.answer;
       state.results[key(r, i)] = right; save(); updateTally();
       btns.forEach(function (b, k) {
