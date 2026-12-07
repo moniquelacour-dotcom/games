@@ -1460,7 +1460,9 @@ function load(){
       if(d.active===undefined)d.active=true;
       /* anything already worn counts as won */
       Object.keys(d.gear).forEach(k=>{const id=d.gear[k];if(id&&d.won.indexOf(id)<0)d.won.push(id);}); });
-    S.view='files';S.stage='files';S.caseId=null;
+    /* keep her place: back inside the case she was working on */
+    if(S.caseId&&CASES.some(c=>c.id===S.caseId)&&['brief','clue','accuse'].indexOf(S.stage)>-1){ S.view='case'; }
+    else { S.view='files';S.stage='files';S.caseId=null; }
   }catch(e){ storageOK=false; }
 }
 function save(){
@@ -1530,6 +1532,7 @@ function render(){
   if(S.view==='case'){
     if(S.stage==='setup'){ st.innerHTML=viewSetup(); refocus(); return; }
     if(S.stage==='brief'){ st.innerHTML=viewBrief(); return; }
+    if((S.stage==='clue'||S.stage==='accuse')&&!flash){ const g=keyGate(); if(g){ st.innerHTML=g; return; } }
     if(S.stage==='clue'){ st.innerHTML=viewClue(false); return; }
     if(S.stage==='accuse'){ st.innerHTML=viewClue(true); return; }
     if(S.stage==='closed'){ st.innerHTML=viewClosed(); return; }
@@ -1674,6 +1677,30 @@ function viewBrief(){
    +'</div>'+coachPanel(c);
   return h;
 }
+/* ============================ CLUE KEYS ============================
+   Clue keys come from the reading case files (Field Notes), saved in
+   clover-keys.v1 as {earned, spent}. Opening a clue spends one key.
+   After each solved clue she goes back to her case file and has to earn
+   a NEW key before the next clue opens. */
+const KEYS='clover-keys.v1';
+function keyBank(){ try{ const k=JSON.parse(localStorage.getItem(KEYS)||'null'); return (k&&typeof k==='object')?k:{}; }catch(e){ return {}; } }
+function keyTag(){ return S.caseId+':'+(S.stage==='accuse'?'F':S.ci); }
+function keyGate(){
+  const k=keyBank(), earned=+k.earned||0, left=earned-(+k.spent||0);
+  const back='<div class="footrow"><a class="btn big" href="field-notes.html" style="text-decoration:none">&#128214; Back to my case file &#8594;</a></div>';
+  if(S.waitKey!=null&&earned<=S.waitKey){
+    setTimeout(function(){ location.href='field-notes.html'; },2500);
+    return '<div class="paper"><span class="mono">Clue solved</span><h2 class="stage-title">Nice work, detective. &#10003;</h2>'
+      +'<p class="lede">Heading back to your case file for the next question. Earn another clue key to open the next clue.</p>'+back+'</div>';
+  }
+  if(S.paid===keyTag())return '';
+  if(left<1){
+    return '<div class="paper"><span class="mono">The next clue is locked</span><h2 class="stage-title">You need a clue key &#128477;</h2>'
+      +'<p class="lede">Clue keys come from your case file. Every 3 right answers earns one.</p>'+back+'</div>';
+  }
+  k.spent=(+k.spent||0)+1; try{ localStorage.setItem(KEYS,JSON.stringify(k)); }catch(e){}
+  S.paid=keyTag(); S.waitKey=null; save(); return '';
+}
 function startClues(){S.stage='clue';S.ci=0;flash=null;save();render();}
 
 function drawTrack(){
@@ -1755,6 +1782,7 @@ function advance(isFinal){
     const k=CUR().keep;
     activeDets().forEach(d=>{if(!d.keeps)d.keeps=[];if(d.keeps.indexOf(k)<0)d.keeps.push(k);});
     S.prog[S.caseId]={done:true};
+    S.waitKey=+keyBank().earned||0;
     S.stage='closed';flash=null;save();render();return;
   }
   S.solved=S.ci+1;save();render();
@@ -1837,6 +1865,7 @@ function closeLocker(){
   if(slot==='legend'){ save();render(); return; }
   flash=null;S.ci++;
   if(S.ci>=CUR().clues.length)S.stage='accuse';
+  S.waitKey=+keyBank().earned||0;
   save();render();
 }
 function shut(){openSlot=null;const o=$('overlay');if(o)o.innerHTML='';}
@@ -1850,6 +1879,7 @@ function viewClosed(){
    +'<p style="color:var(--lamp-dim);font-weight:800">'+c.closer+'</p>'
    +'<p style="font-weight:800;color:var(--ink)">Every detective on this case earns <b>'+(KEEPS[c.keep]||{name:'the keepsake'}).name+'</b> — it stays on your bunny for good.</p>'
    +'<div class="footrow"><button class="btn" onclick="openLocker(\'legend\')">Pick your legend mark</button>'
+   +'<a class="btn" href="field-notes.html" style="text-decoration:none">&#128214; Back to my case file</a>'
    +'<button class="btn ghost" onclick="go(\'gallery\')">See the burrow</button>'
    +'<button class="btn ghost" onclick="go(\'files\')">Back to the case files</button></div></div>'
    +coachPanel(c);

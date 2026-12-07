@@ -263,9 +263,10 @@ function solveHtml(){
 /* ---------- saved progress (this browser only) ---------- */
 var KEY = "field-notes.v1", KEYS_KEY = "clover-keys.v1";
 var S = {done:{}, rights:0};
-try{ var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if(sv){ S.done = sv.done || {}; S.rights = +sv.rights || 0; } }catch(e){}
+try{ var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if(sv){ S.done = sv.done || {}; S.rights = +sv.rights || 0; S.solved = sv.solved || {}; S.cur = sv.cur || null; } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
-function keysEarned(){ try{ var k = JSON.parse(localStorage.getItem(KEYS_KEY) || "null"); return k && +k.earned || 0; }catch(e){ return 0; } }
+/* keys left to spend in Clover Hollow (earned minus spent) */
+function keysEarned(){ try{ var k = JSON.parse(localStorage.getItem(KEYS_KEY) || "null"); return k ? Math.max(0, (+k.earned || 0) - (+k.spent || 0)) : 0; }catch(e){ return 0; } }
 function addKey(){ var k; try{ k = JSON.parse(localStorage.getItem(KEYS_KEY) || "null"); }catch(e){} if(!k || typeof k !== "object") k = {}; k.earned = (+k.earned || 0) + 1; try{ localStorage.setItem(KEYS_KEY, JSON.stringify(k)); }catch(e){} return k.earned; }
 
 var $ = function(id){ return document.getElementById(id); };
@@ -286,16 +287,17 @@ function topBar(){
 function home(){
   G = null;
   $("app").innerHTML = '<h1>Field Notes for the Bureau</h1>' + topBar().replace('<button class="ghost" data-act="home">← Case files</button>', '<span></span>') +
-    '<section class="paper"><p><b>Every detective reads the case file first.</b> These files are nonfiction. Each one hides a mystery. <b>Every right answer uncovers a clue</b> on the case board. Use the clues to solve the case at the end. Bonus: every <b>2 answers right on the first try</b> earns a <b>case break</b>, a clue key for Clover Hollow.</p>' +
+    '<section class="paper"><p><b>Every detective reads the case file first.</b> These files are nonfiction. Each one hides a mystery. <b>Every right answer uncovers a clue</b> on the case board. Use the clues to solve the case at the end. Bonus: every <b>3 right answers</b> earns a <b>case break</b>: a clue key and one clue in Clover Hollow.</p>' +
     '<div class="read4"><div><b>R</b>Reread the question</div><div><b>E</b>Examine the words</div><div><b>A</b>Ask each answer</div><div><b>D</b>Dig for evidence</div></div></section>' +
     '<section class="paper"><h2>Pick a case file</h2><div class="picks">' + FILES.map(function(f){
-      var d = S.done[f.id];
-      return '<button class="pick' + (d ? ' done' : '') + '" data-file="' + f.id + '"><span class="em">' + f.em + '</span><b>' + f.title + '</b><span class="small">' + f.kind + (d ? ' · solved ✓' : '') + '</span></button>';
+      var d = S.done[f.id], going = S.cur && S.cur.fid === f.id;
+      return '<button class="pick' + (d ? ' done' : '') + '" data-file="' + f.id + '"><span class="em">' + f.em + '</span><b>' + f.title + '</b><span class="small">' + f.kind + (going ? ' · keep going →' : (d ? ' · solved ✓' : '')) + '</span></button>';
     }).join("") + '</div></section>' +
     '<div class="row" style="justify-content:center"><a class="btn gold" href="clover-hollow.html" style="text-decoration:none">🐇 Go to Clover Hollow</a></div>';
 }
 function start(id){
   var f = FILES.filter(function(x){ return x.id === id; })[0];
+  if(S.cur && S.cur.fid === id && resume()) return;
   G = {f:f, phase:"preview", fi:0, found:{}, qi:0, tries:0, streak:0, feats:mixFeatures(), clues:{}, justGot:-1};
   draw();
 }
@@ -317,7 +319,25 @@ function stepsHtml(){
   var ci = order.indexOf(cur);
   return '<div class="steps">' + order.map(function(k, i){ return '<span class="' + (i < ci ? 'past' : (i === ci ? 'now' : '')) + '">' + STEP_NAMES[k] + '</span>'; }).join("") + '</div>';
 }
+/* her place in a case file is saved, so the next visit picks up where she stopped */
+function keepPlace(){
+  if(!G) return;
+  if(G.phase === "filed"){ S.cur = null; }
+  else { S.cur = {fid:G.f.id, phase:G.phase, answered:!!G.answered, fi:G.fi, found:G.found, qi:G.qi, feats:G.feats.map(function(x){ return x[0]; }), clues:G.clues}; }
+  save();
+}
+function resume(){
+  var c = S.cur; if(!c) return false;
+  var f = FILES.filter(function(x){ return x.id === c.fid; })[0];
+  if(!f || !c.phase) { S.cur = null; save(); return false; }
+  var feats = (c.feats || []).map(function(id){ return FEATURES.filter(function(x){ return x[0] === id; })[0]; }).filter(Boolean);
+  if(feats.length !== FEATURES.length) feats = mixFeatures();
+  G = {f:f, phase:c.phase === "proof" ? "solve" : c.phase, fi:+c.fi || 0, found:c.found || {}, qi:+c.qi || 0, tries:0, streak:0, feats:feats, clues:c.clues || {}, justGot:-1};
+  if(c.answered && (G.phase === "q" || G.phase === "predict")) nextQ(); else draw();
+  return true;
+}
 function draw(){
+  keepPlace();
   var f = G.f, body = "";
   if(G.phase === "preview"){
     var want = G.feats[G.fi];
@@ -370,9 +390,12 @@ function feedback(ok, q){
       clueMsg = '<div class="clue fresh"><span class="em">' + cl.em + '</span><span><b>New clue ' + (G.qi + 1) + ' of 6!</b> ' + cl.t + '</span></div>';
       var bd = $("board"); if(bd){ bd.outerHTML = boardHtml(); } G.justGot = -1;
     }
-    if(firstTry){ S.rights++; save(); if(S.rights % 2 === 0){ var n = addKey(); got = '<div class="casebreak"><span class="big">🗝️🐇</span><p class="stem">Case break!</p><p>You earned a clue key. Go solve the next piece of evidence in Clover Hollow, then come back here. Your case file waits for you.</p><a class="btn gold" href="clover-hollow.html" target="_blank" rel="noopener" style="text-decoration:none">🐇 Solve a clue in Clover Hollow</a></div>'; } }
-    fb.innerHTML = '<div class="yes"><b>Yes!</b> ' + q.w + '</div>' + clueMsg + got + '<div class="row"><button class="' + (got ? 'ghost' : 'btn') + '" data-act="next">' + (got ? 'I’m back. Next →' : 'Next →') + '</button></div>';
+    /* every 3rd right answer: case break, and her page goes straight to Clover Hollow (same tab) */
+    S.rights++; save();
+    if(S.rights % 3 === 0){ addKey(); got = '<div class="casebreak"><span class="big">🗝️🐇</span><p class="stem">Case break!</p><p>You earned a clue key. Off to Clover Hollow to solve <b>one</b> clue. Then you come right back here, to the next question.</p><a class="btn gold" href="clover-hollow.html" style="text-decoration:none">🐇 Go now</a></div>'; setTimeout(function(){ location.href = "clover-hollow.html"; }, 2500); }
+    fb.innerHTML = '<div class="yes"><b>Yes!</b> ' + q.w + '</div>' + clueMsg + got + (got ? '' : '<div class="row"><button class="btn" data-act="next">Next →</button></div>');
     document.querySelectorAll(".keys").forEach(function(k){ k.textContent = "🗝️ Clue keys: " + keysEarned(); });
+    G.answered = true; keepPlace();
   } else {
     G.tries++;
     fb.innerHTML = '<div class="tip"><b>Inspector Bramble’s tip · ' + q.r[0] + ':</b> ' + q.r[1] + ' Then try again.</div>';
@@ -380,6 +403,7 @@ function feedback(ok, q){
 }
 function norm(s){ return String(s).toLowerCase().replace(/[^a-z]/g, ""); }
 function nextQ(){
+  G.answered = false;
   if(G.phase === "predict"){ G.phase = "connect"; G.qi++; draw(); return; }
   G.qi++; G.tries = 0;
   if(G.qi >= G.f.q.length){ G.phase = "solve"; } else { G.phase = "q"; }
@@ -469,7 +493,7 @@ $("app").addEventListener("contextmenu", function(ev){
 });
 $("app").addEventListener("input", function(ev){ if(ev.target.id === "know"){ var v = ev.target.value.trim(); $("copyBtn").disabled = !v; $("sentBtn").disabled = !v; $("showCoach").hidden = !v; $("showText").textContent = v; $("copied").textContent = ""; } });
 $("app").addEventListener("keydown", function(ev){ if(ev.key === "Enter" && ev.target.id === "tin"){ var c = document.querySelector('[data-act="check"]'); if(c) c.click(); } });
-home();
+if(!resume()) home();
 })();
 </script>
 </body>
