@@ -194,7 +194,7 @@ function lesson(){
   var nx=$("lnext"); if(nx) nx.addEventListener("click",function(){S.lesson=n+1;save();lesson();});
   Array.prototype.forEach.call(document.querySelectorAll("[data-f]"),function(b){b.addEventListener("click",function(){
     var i=+b.getAttribute("data-f");
-    if(i===L.find.a){lwrong=-1;$("pane").querySelector(".fb").className="fb good";$("pane").querySelector(".fb").textContent="✅ Yes! That one ends with "+s.icon+" "+ch+".";
+    if(i===L.find.a){lwrong=-1;$("pane").querySelector(".fb").className="fb good";$("pane").querySelector(".fb").textContent="✅ Yes! That one ends with "+(ch==="."?"a period":ch==="?"?"a question mark":"an exclamation mark")+" "+s.icon;
       setTimeout(function(){S.lesson=n+1;save();lesson();},1400);}
     else{lwrong=i;lesson();}});});
 }
