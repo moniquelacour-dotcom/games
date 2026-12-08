@@ -138,6 +138,19 @@ table.feat th{background:var(--gold-soft);width:38%}
 .show{background:linear-gradient(135deg,#16213E,#5B2A86 55%,#C2366F)}
 .show .lights{font-size:40px;letter-spacing:8px}
 @media (prefers-reduced-motion:reduce){.cf,.pics span,.train{animation:none!important}.cf{display:none}}
+.warm{background:var(--card);border:3px solid var(--c2);border-radius:22px;padding:18px 20px;max-width:680px;margin:0 auto}
+.wtop{display:flex;justify-content:space-between;gap:10px;font:600 24px Fredoka,sans-serif;align-items:center}
+.wtop #wmsg{color:var(--c1)}
+.wbar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:10px 0 16px}
+.wbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width 1s linear}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pad{aspect-ratio:2.2;max-height:24vh;width:100%;border:0;border-radius:26px;font-size:clamp(44px,9vw,70px);opacity:.5;transition:transform .1s,opacity .1s,box-shadow .1s;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.p0{background:#C2366F}.p1{background:#E8A317}.p2{background:#2F7A4F}.p3{background:#3D6BC9}
+.pad.lit{opacity:1;transform:scale(1.05);box-shadow:0 0 0 6px #fff,0 0 34px 12px rgba(255,214,110,.95)}
+.pad.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad[disabled]{cursor:default}
+.whint{font-size:18px;color:var(--muted);text-align:center;margin:14px 0 0}
 .back{background:none;border:0;color:var(--muted);font-size:16px;padding:8px 0;min-height:44px;text-decoration:underline}
 </style>
 </head>
@@ -341,7 +354,7 @@ function passport(){
 function showRoute(){
   passport();
   var open=firstOpen();
-  var h='<div class="intro"><p><b>🌟 You are the headliner on a world tour!</b> Five cities. Four tour cards in each. Win a passport stamp in every city.</p>'+
+  var h='<div class="intro"><p><b>🌟 You are the headliner on a world tour!</b> Five cities. Every city starts with a warm-up show game, then four tour cards. Win a passport stamp in every city.</p>'+
     '<div class="how"><span style="background:#C2366F">🎯 Pick it</span><span style="background:#3D6BC9">🔎 Prove it</span><span style="background:#E8A317">⭐ First try = gold star</span><span style="background:#2F7A4F">🚆 Miss = reread &amp; retry</span></div></div>';
   if(open<0){setTimeout(function(){confetti(80);},200);}if(open<0)h+='<div class="show" style="margin-bottom:18px"><div class="big">\u{1F31F}</div><h2>Tour complete!</h2><p>Five cities, five stamps, '+allStars()+' gold stars. Take a bow.</p></div>';
   h+='<div class="route">'+STOPS.map(function(s,i){
@@ -373,10 +386,72 @@ function passageHtml(s){
   return h+'</section>';
 }
 
+/* ------------------------------------------------------------------ warm-up show: about 2.5 minutes of pure play
+   before each city's reading cards. Light-up pads: watch the pattern, tap it back, one more step each round. */
+var WARM_MS=150000,W=null,AC=null;
+var NOTES=[523.25,659.25,783.99,1046.5];
+function tone(i,bad){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();
+  o.type=bad?"sawtooth":"triangle";o.frequency.value=bad?150:NOTES[i];g.gain.setValueAtTime(.0001,AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(bad?.45:.38));
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.5);}catch(e){}}
+function showWarm(si){
+  var s=STOPS[si],l=LOOK[s.id];
+  if(W&&W.iv)clearInterval(W.iv);
+  W={si:si,seq:[],pos:0,best:0,busy:true,end:Date.now()+WARM_MS,iv:null,done:false};
+  app.innerHTML='<div class="scene" style="'+vars(s)+'">'+pics(s)+'<div><small>WARM-UP SHOW \u00B7 STOP '+(si+1)+'</small><h2>'+esc(s.city)+'</h2></div></div>'+
+    '<div class="warm" style="'+vars(s)+'"><div class="wtop"><span id="wmsg">Watch the lights\u2026</span><span>\u{1F525} Best <b id="wbest">0</b></span></div>'+
+    '<div class="wbar"><i id="wtime"></i></div><div class="pads">'+
+    [0,1,2,3].map(function(i){return '<button class="pad p'+i+'" data-p="'+i+'" disabled aria-label="Pad '+(i+1)+'">'+l.pics[i]+'</button>';}).join("")+
+    '</div><p class="whint">Watch the pads light up. Then tap them back in the same order. Each round adds one more!</p></div>';
+  app.querySelectorAll(".pad").forEach(function(b){b.onclick=function(){tapPad(+b.dataset.p);};});
+  W.iv=setInterval(function(){var left=Math.max(0,W.end-Date.now()),t=document.getElementById("wtime");
+    if(!t){clearInterval(W.iv);return;}t.style.width=(left/WARM_MS*100)+"%";if(left<=0&&!W.busy)endWarm();},500);
+  window.scrollTo(0,0);setTimeout(addStep,900);
+}
+function padEls(){return app.querySelectorAll(".pad");}
+function lockPads(on){padEls().forEach(function(b){b.disabled=on;});}
+function flash(i,ms){var b=padEls()[i];if(!b)return;b.classList.add("lit");tone(i);setTimeout(function(){b.classList.remove("lit");},ms||420);}
+function msg(t){var m=document.getElementById("wmsg");if(m)m.textContent=t;}
+function addStep(){if(!document.getElementById("wtime"))return;W.seq.push(Math.floor(Math.random()*4));playSeq();}
+function playSeq(){
+  W.busy=true;W.pos=0;lockPads(true);msg("Watch the lights\u2026");
+  var gap=Math.max(380,620-W.seq.length*25);
+  W.seq.forEach(function(p,n){setTimeout(function(){flash(p,gap*.7);},400+n*gap);});
+  setTimeout(function(){if(!document.getElementById("wtime"))return;W.busy=false;lockPads(false);msg("Your turn!");
+    if(Date.now()>=W.end)endWarm();},400+W.seq.length*gap);
+}
+function tapPad(i){
+  if(W.busy||W.done)return;
+  if(i===W.seq[W.pos]){flash(i,220);W.pos++;
+    if(W.pos===W.seq.length){W.best=Math.max(W.best,W.seq.length);document.getElementById("wbest").textContent=W.best;
+      W.busy=true;lockPads(true);confetti(12+W.seq.length*2);
+      if(W.seq.length%3===0)cheer(CHEERS[Math.floor(Math.random()*CHEERS.length)]);else msg("Yes! One more\u2026");
+      if(Date.now()>=W.end){setTimeout(endWarm,700);return;}
+      setTimeout(addStep,900);}
+  }else{
+    tone(0,true);var b=padEls()[i];b.classList.add("bad");setTimeout(function(){b.classList.remove("bad");},400);
+    W.busy=true;lockPads(true);msg("Oops! Encore \u2014 watch again");
+    if(Date.now()>=W.end){setTimeout(endWarm,700);return;}
+    setTimeout(playSeq,1100);
+  }
+}
+function endWarm(){
+  if(W.done)return;W.done=true;clearInterval(W.iv);
+  var s=STOPS[W.si];P["warm:"+s.id]=1;save();
+  confetti(140);
+  app.innerHTML='<div class="show" style="background:linear-gradient(135deg,'+LOOK[s.id].c1+',#16213E 60%,'+LOOK[s.id].c2+')"><div class="big">\u{1F3A4}</div>'+
+    '<h2>What a warm-up!</h2><p>Your best pattern: <b>'+W.best+'</b> in a row.</p><p>The crowd is in their seats. Now the real show: four tour cards in '+esc(s.city)+'.</p>'+
+    '<button class="go" id="on">Start the show</button></div>';
+  document.getElementById("on").onclick=function(){S={si:W.si,qi:0};newCard();};
+  window.scrollTo(0,0);
+}
+
 /* ------------------------------------------------------------------ a stop */
 var S=null; // {si, qi, pick, out:[], tries, proofPick, stage:"pick"|"prove"|"done", ok}
 function openStop(si){
-  var s=STOPS[si],qi=s.qs.findIndex(function(_,i){return !P[qkey(s,i)];});if(qi<0)qi=0;
+  var s=STOPS[si];
+  if(!P["warm:"+s.id]&&!s.qs.some(function(_,i){return P[qkey(s,i)];})){showWarm(si);return;}
+  var qi=s.qs.findIndex(function(_,i){return !P[qkey(s,i)];});if(qi<0)qi=0;
   S={si:si,qi:qi};newCard();
 }
 function newCard(){S.pick=null;S.out=[];S.tries=0;S.proofPick=null;S.stage="pick";S.ok=null;S.order=shuffle([0,1,2,3]);draw();window.scrollTo(0,0);}
