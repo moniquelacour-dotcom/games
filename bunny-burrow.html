@@ -80,7 +80,7 @@ var TUNNELS=[
 var KEY="bunnyBurrow.v2";
 function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!d||typeof d!=="object")d={};d.done=d.done||{};return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
-var D=load(),T=null,wi=0,slow=false,stage="read",order=[],pick=-1,crossed={};
+var nudge=false,D=load(),T=null,wi=0,slow=false,stage="read",order=[],pick=-1,crossed={};
 function $(id){return document.getElementById(id)}
 function open(i){return i===0||!!D.done[TUNNELS[i-1].id]}
 
@@ -121,12 +121,14 @@ function dig(hop){
     h+='<p class="tip">'+(slow?"Say each sound, then say it fast as one word.":"Read it as one whole word. Say it out loud or in your head.")+'</p>';
     h+='<div class="row"><button type="button" class="btn" id="go">I read it! 🐾</button><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
   }else{
-    var tip=stage==="right"?"Yes! That bunny read it just like you.":(Object.keys(crossed).length?"Not that one. Look at the word again and listen to the others.":"Tap each bunny to hear it. Which one read it like you?");
+    var left=order.map(function(k,i){return crossed[k]?null:NAMES[i]}).filter(Boolean);
+    var tip=stage==="right"?"Yes! That bunny read it just like you.":nudge?"First tap a bunny to hear it.":(Object.keys(crossed).length?(pick<0?"Not that one. Look at the word again, then tap "+left.join(" or ")+" to listen.":"Is that how you read it? Tap the big button if it is."):(pick<0?"Tap each bunny to hear it. Which one read it like you?":"Is that how you read it? Tap the big button if it is, or listen to another bunny."));
+    nudge=false;
     h+='<p class="tip">'+tip+'</p><div class="ears">'+order.map(function(k,i){
       var cls="ear"+(crossed[k]?" no":"")+(stage==="right"&&k===1?" yes":"")+(stage!=="right"&&pick===k?" on":"");
       return '<button type="button" class="'+cls+'" data-k="'+k+'"'+(crossed[k]||stage==="right"?" disabled":"")+'><span>'+(crossed[k]?"💤":BUNS[i])+'</span>🔊 '+NAMES[i]+'</button>'}).join("")+'</div>';
     if(stage==="right")h+='<div class="row"><button type="button" class="btn" id="next">Dig! 🐾</button></div></div>';
-    else h+='<div class="row"><button type="button" class="btn" id="ok"'+(pick<0?" disabled":"")+'>That one read it like me</button><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
+    else h+='<div class="row"><button type="button" class="btn" id="ok">That one read it like me</button><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
   }
   $("pane").innerHTML=h;placeBun(hop);
   $("back").addEventListener("click",home);
@@ -135,7 +137,7 @@ function dig(hop){
   Array.prototype.forEach.call(document.querySelectorAll("[data-k]"),function(b){b.addEventListener("click",function(){
     var k=+b.getAttribute("data-k");pick=k;say(w,k);dig(false)})});
   if($("ok"))$("ok").addEventListener("click",function(){
-    if(pick===1){stage="right";say(w,1)}else{crossed[pick]=1;pick=-1}
+    if(pick<0){nudge=true}else if(pick===1){stage="right";say(w,1)}else{crossed[pick]=1;pick=-1}
     dig(false)});
   if($("next"))$("next").addEventListener("click",function(){wi++;newWord();dig(true)});
 }
