@@ -138,8 +138,7 @@ function dig(hop){
       var gone=crossed[k],win=stage==="right"&&k===1;
       var cls="ear"+(gone?" no":"")+(win?" yes":"")+(gone&&k===lastWrong?" shake":"");
       var inner='<span class="pic">'+(gone?"💤":win?"⭐":BUNS[i])+'</span><b>'+NAMES[i]+'</b>';
-      if(gone)inner+='<i>Not this one</i>';
-      else if(stage!=="right")inner+='<button type="button" class="lis" data-k="'+k+'">🔊 Listen</button><button type="button" class="pk" data-p="'+k+'">This one!</button>';
+      if(!gone&&stage!=="right")inner+='<button type="button" class="lis" data-k="'+k+'">🔊 Listen</button><button type="button" class="pk" data-p="'+k+'">This one!</button>';
       return '<div class="'+cls+'">'+inner+'</div>'}).join("")+'</div>';
     if(stage==="right")h+='<div class="row"><button type="button" class="btn" id="next">Dig! 🐾</button></div></div>';
     else h+='<div class="row"><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
