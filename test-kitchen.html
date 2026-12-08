@@ -76,6 +76,9 @@ h1{font-size:clamp(28px,6.5vw,40px);font-weight:800;letter-spacing:-.02em;line-h
 .sk .ds{font-size:14px;color:var(--ink2);line-height:1.35}
 .sk .tdy{font-family:var(--m);font-size:11.5px;font-weight:700;color:var(--ink3);letter-spacing:.06em;margin-top:4px}
 .sk.mix{border-style:dashed}
+.sk{position:relative}
+.sk.isnew{border-color:var(--hot)}
+.sk .new{position:absolute;top:10px;right:10px;background:var(--hot);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:999px}
 .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--m);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ink3)}
 .meta .ty{color:var(--hot)}
 .strat{background:var(--hot-s);border-left:4px solid var(--hot);border-radius:0 12px 12px 0;padding:10px 13px;margin:12px 0 14px;font-size:15px;color:var(--ink2)}
@@ -222,6 +225,12 @@ const SK={
     rule:"Mark each idea in the original. The best answer keeps EVERY idea, joins them with the right word (and, but, so, because, although), and puts a comma after an opening part. Shorter is not enough if an idea is lost."}
   ,write:{name:"Opinion and story writing",em:"\u{1F4DD}",ds:"Openings, reasons with facts, conclusions, sense details.",
     rule:"Opinion: the opening says what you think AND why. Reasons need facts you could check. The conclusion says the opinion again with the reasons. Stories: the opening shows who and what is happening. Sense words let the reader see, hear, smell, taste or feel it."}
+  ,prep:{name:"Prepositions",em:"\u{1F9ED}",ds:"Prepositions, their objects, and skipping the phrase.",
+    rule:"A preposition (in, on, under, beneath, during, with, of) shows where, when or how one thing connects to another. Its phrase ends at its object, the noun it points to. To find the real subject, skip the whole phrase."}
+  ,adj:{name:"Comparing adjectives",em:"\u{1F3C6}",ds:"-er or more for two. -est or most for three or more.",
+    rule:"Count what is compared. Two things (than, of the two) = -er or more: taller, more careful. Three or more (of all, in the class) = -est or most: tallest, most careful. Never both: more taller is wrong. good, better, best. bad, worse, worst."}
+  ,cadv:{name:"Conjunctive adverbs",em:"\u{1F309}",ds:"however, therefore, meanwhile, and how to punctuate them.",
+    rule:"Ask how the ideas connect. Surprise or opposite = however, nevertheless. Result = therefore, consequently. One more thing = furthermore. Same time = meanwhile. Between two sentences: semicolon before the word, comma after it (; however,)."}
   ,conj:{name:"Joining words and complete sentences",em:"\u{1F517}",ds:"either/or, neither/nor, because, fragments, run-ons.",
     rule:"Pairs stay together: either/or, neither/nor, both/and. A complete sentence has a subject, a verb and one finished thought. Because, when, after, although at the start need a second part."}
 };
@@ -702,6 +711,99 @@ const Q=[
 {id:"j4",sk:"conj",ty:"two",q:"Select TWO sentences that start an idea with because, when, after or although.",
  ch:["We stayed inside because it was raining.","I like pizza and pasta.","After the game ended, we went home.","She is tall, but he is taller."],a:[0,2],
  why:"<b>because</b> and <b>after</b> join a part that cannot stand alone. And and but join equal parts."},
+/* ---- prepositions ---- */
+{id:"pr1",sk:"prep",ty:"name",q:"Lena hid the gift beneath her bed before the party. What is the job of the word <b>beneath</b>?",
+ ch:["It shows where the gift is compared to the bed.","It tells how Lena hid the gift, like an adverb.","It is the subject of the sentence.","It joins two complete sentences."],a:0,
+ why:"<b>beneath</b> is a preposition. It connects <b>gift</b> to its object, <b>bed</b>, and shows where."},
+{id:"pr2",sk:"prep",ty:"two",q:"Select TWO words that are prepositions. <span class=\"pass\">After lunch, the dog slept under the porch.</span>",
+ ch:["After","slept","under","porch"],a:[0,2],
+ why:"<b>After</b> (lunch) and <b>under</b> (the porch) each start a phrase that ends at a noun. slept is the verb. porch is an object."},
+{id:"pr3",sk:"prep",ty:"example",q:"Which words are a prepositional phrase? <span class=\"pass\">The kite with the long tail flew over the trees.</span>",
+ ch:["with the long tail","the kite with","flew over","the long tail flew"],a:0,
+ why:"A prepositional phrase starts with the preposition (<b>with</b>) and ends at its object (<b>tail</b>). <b>over the trees</b> is a second one."},
+{id:"pr4",sk:"prep",ty:"name",q:"What is the object of the preposition <b>across</b>? <span class=\"pass\">The deer ran across the wide field at dawn.</span>",
+ ch:["field","deer","ran","dawn"],a:0,
+ why:"Ask: across WHAT? Across the wide <b>field</b>. dawn is the object of <b>at</b>."},
+{id:"pr5",sk:"prep",ty:"blank",q:"The cat squeezed _____ the fence and escaped into the yard.",
+ ch:["through","of","during","since"],a:0,
+ why:"The cat went from one side to the other: <b>through</b> the fence. During and since are about time."},
+{id:"pr6",sk:"prep",ty:"blank",q:"We read quietly _____ the thunderstorm.",
+ ch:["during","between","beside","among"],a:0,
+ why:"It tells WHEN we read: <b>during</b> the storm. The others tell where."},
+{id:"pr7",sk:"prep",ty:"blank",q:"The jar of coins on the shelves _____ almost full.",
+ ch:["is","are","were","have been"],a:0,
+ why:"Skip <b>of coins</b> and <b>on the shelves</b>. The real subject is <b>jar</b>, just one: the jar <b>is</b>."},
+{id:"pr8",sk:"prep",ty:"correct",q:"Choose the sentence with correct subject-verb agreement.",
+ ch:["The boxes under the stairs is full of toys.","The leader of the scouts are giving a speech.","The songs on this album make me want to dance.","A bowl of oranges sit on the counter."],a:2,
+ why:"Skip the phrase and match: boxes ARE, leader IS, <b>songs make</b>, bowl SITS."},
+{id:"pr9",sk:"prep",ty:"find",q:"Which sentence has a verb that does not match its real subject?",
+ ch:["The flowers in the vase need water.","The keys to the car is on the hook.","The girl with the red boots runs fast.","Each of the puppies has a collar."],a:1,
+ why:"Skip <b>to the car</b>. The keys are more than one, so the keys <b>are</b> on the hook."},
+{id:"pr10",sk:"prep",ty:"two",q:"Select TWO sentences that have a prepositional phrase.",
+ ch:["The baby laughed.","We swam in the lake.","Sam and Ana sang loudly.","A bird sat on the fence."],a:[1,3],
+ why:"<b>in the lake</b> and <b>on the fence</b> each start with a preposition and end at a noun."},
+/* ---- comparing adjectives ---- */
+{id:"ad1",sk:"adj",ty:"blank",q:"Of the three puppies, Biscuit is the _____.",
+ ch:["smallest","smaller","most small","more smaller"],a:0,
+ why:"<b>Of the three</b> means three or more, so -est: <b>smallest</b>."},
+{id:"ad2",sk:"adj",ty:"blank",q:"My backpack is _____ than yours.",
+ ch:["heavier","heaviest","more heavier","most heavy"],a:0,
+ why:"<b>than</b> compares two things, so -er. Change the y to i: <b>heavier</b>."},
+{id:"ad3",sk:"adj",ty:"find",q:"Which sentence uses a comparing word incorrectly?",
+ ch:["This is the best pizza in town.","Today is colder than yesterday.","Mia is the more taller of the two sisters.","That was the most exciting game of the year."],a:2,
+ why:"Never use more AND -er together. Two sisters: <b>the taller</b> of the two."},
+{id:"ad4",sk:"adj",ty:"correct",q:"Which sentence is correct?",
+ ch:["My cold is worse today than it was yesterday.","My cold is badder today than it was yesterday.","My cold is worst today than it was yesterday.","My cold is more bad today than it was yesterday."],a:0,
+ why:"bad, <b>worse</b>, worst. Two days are compared (than), so <b>worse</b>."},
+{id:"ad5",sk:"adj",ty:"blank",q:"Of all the players on the team, Jordan is the _____ runner.",
+ ch:["fastest","faster","most fast","more fast"],a:0,
+ why:"<b>Of all</b> the players is more than two, so -est: <b>fastest</b>."},
+{id:"ad6",sk:"adj",ty:"blank",q:"This puzzle is _____ than the one we did last week.",
+ ch:["more difficult","difficulter","most difficult","more difficulter"],a:0,
+ why:"<b>than</b> = two things. Long words take more, not -er: <b>more difficult</b>."},
+{id:"ad7",sk:"adj",ty:"two",q:"Select TWO sentences that use comparing words correctly.",
+ ch:["Grandma makes the most delicious soup.","Her drawing is gooder than mine.","This is the happiest day of my life.","He is the most smartest kid in class."],a:[0,2],
+ why:"<b>most delicious</b> and <b>happiest</b> are right. gooder should be better. most smartest uses both most and -est."},
+{id:"ad8",sk:"adj",ty:"blank",q:"Between the two movies, the second one was _____.",
+ ch:["better","best","more good","goodest"],a:0,
+ why:"<b>Between the two</b> = two things: good, <b>better</b>, best."},
+{id:"ad9",sk:"adj",ty:"revise",q:"How should the sentence be fixed? <span class=\"pass\">Of all the planets, Jupiter is more larger.</span>",
+ ch:["Change more larger to the largest.","Change more larger to more large.","Change more larger to the larger.","Change more larger to most larger."],a:0,
+ why:"<b>Of all</b> the planets is more than two, so -est. Never more with -er: <b>the largest</b>."},
+{id:"ad10",sk:"adj",ty:"example",q:"Which sentence compares only TWO things?",
+ ch:["Ali is taller than Ben.","Ali is the tallest in the class.","Ali is the tallest of the four cousins.","Ali is the tallest kid on the team."],a:0,
+ why:"<b>than</b> compares two, so -er: taller. The others compare a whole group, so -est."},
+/* ---- conjunctive adverbs ---- */
+{id:"cv1",sk:"cadv",ty:"blank",q:"Maya practiced every day; _____, she won the spelling bee.",
+ ch:["therefore","however","meanwhile","otherwise"],a:0,
+ why:"Practicing led to the win. A result = <b>therefore</b>."},
+{id:"cv2",sk:"cadv",ty:"blank",q:"The forecast said sunny; _____, it rained all afternoon.",
+ ch:["however","therefore","furthermore","similarly"],a:0,
+ why:"The second idea is the opposite of what we expected: <b>however</b>."},
+{id:"cv3",sk:"cadv",ty:"correct",q:"Which sentence is punctuated correctly?",
+ ch:["The bus was late; however, we still made it to school.","The bus was late, however we still made it to school.","The bus was late; however we still made it to school.","The bus was late however, we still made it to school."],a:0,
+ why:"Between two complete sentences: a semicolon BEFORE <b>however</b> and a comma AFTER it."},
+{id:"cv4",sk:"cadv",ty:"blank",q:"Dad started the grill; _____, Mom set the table.",
+ ch:["meanwhile","therefore","however","otherwise"],a:0,
+ why:"Both things happened at the same time: <b>meanwhile</b>."},
+{id:"cv5",sk:"cadv",ty:"blank",q:"Owls have excellent hearing; _____, they can see well in the dark.",
+ ch:["furthermore","however","instead","otherwise"],a:0,
+ why:"It adds one more strength: <b>furthermore</b> means and also."},
+{id:"cv6",sk:"cadv",ty:"find",q:"Which sentence uses a connecting word that does not make sense?",
+ ch:["I forgot my umbrella; consequently, I got soaked.","The test was hard; nevertheless, Sam passed it.","The store was closed; therefore, we went inside to shop.","We finished early; meanwhile, the others kept working."],a:2,
+ why:"<b>therefore</b> means the first idea causes the second. A closed store does not lead to going inside to shop."},
+{id:"cv7",sk:"cadv",ty:"two",q:"Select TWO sentences that are punctuated correctly.",
+ ch:["It snowed all night; therefore, school was closed.","It snowed all night, therefore, school was closed.","Ella loves soccer; however, she missed practice today.","Ella loves soccer; however she missed practice today."],a:[0,2],
+ why:"Semicolon before the word, comma after it. The second uses only commas, so it is a run-on. The last is missing the comma after however."},
+{id:"cv8",sk:"cadv",ty:"revise",q:"Which revision best combines these? <span class=\"pass\">Leo studied his spelling words. He still missed two on the test.</span>",
+ ch:["Leo studied his spelling words; nevertheless, he still missed two on the test.","Leo studied his spelling words; therefore, he still missed two on the test.","Leo studied his spelling words, he still missed two on the test.","Leo studied; nevertheless, the test."],a:0,
+ why:"<b>still</b> means a surprise, so the word is <b>nevertheless</b>. Therefore says studying caused the misses. The third is a run-on. The last loses an idea."},
+{id:"cv9",sk:"cadv",ty:"meaning",q:"What does <b>consequently</b> tell the reader? <span class=\"pass\">The river flooded; consequently, the bridge was closed.</span>",
+ ch:["The second idea happened because of the first.","The second idea is the opposite of the first.","Both happened at the same time.","The second idea adds one more example."],a:0,
+ why:"<b>consequently</b> means as a result. The flood caused the bridge to close."},
+{id:"cv10",sk:"cadv",ty:"blank",q:"We wanted to swim. _____, the pool was closed.",
+ ch:["However","Therefore","Furthermore","Meanwhile"],a:0,
+ why:"Wanting to swim and then finding the pool closed is a letdown: <b>However</b>. After a period, start with a capital and put a comma after it."},
 ];
 /* Markers. [name, color, ink] */
 const PEN={
@@ -718,11 +820,14 @@ const PEN={
   pro:["Pronoun","#c9a7ff","#26094d"], subj:["Real subject","#7cc4ff","#06263f"], verb:["Verb","#8be0a4","#0b3a1a"],
   inf:["Too casual","#ff9ec7","#45061f"], part:["Part that moves","#ffb27a","#3f1a00"], vague:["Vague word","#ffd866","#3d2e00"], clue:["Meaning clue","#8be0a4","#0b3a1a"]
   ,op:["Opinion (what the writer thinks)","#c9a7ff","#26094d"], fact:["Fact or detail (you could check it)","#8be0a4","#0b3a1a"], sense:["Sense word (see, hear, smell, taste, feel)","#ffb27a","#3f1a00"], conj:["Joining word","#7cc4ff","#06263f"]
+  ,prep:["Preposition (in, on, under, of)","#7cc4ff","#06263f"], obj:["Its object (the noun it points to)","#ffd866","#3d2e00"]
+  ,cmp:["Comparing word (-er, -est, more, most)","#8be0a4","#0b3a1a"], cnt:["How many? (than, of the two, of all)","#ffb27a","#3f1a00"]
+  ,link:["Connecting word (however, therefore)","#c9a7ff","#26094d"]
 };
 /* examples never reuse a sentence from a card */
-const PEX={list:"cats, dogs, and birds",name:"Jo, come here.",yn:"No, thank you.",tag:"That was fun, wasn't it?",intro:"After lunch, we read."};
+const PEX={list:"cats, dogs, and birds",name:"Jo, come here.",yn:"No, thank you.",tag:"That was fun, wasn't it?",intro:"After lunch, we read.",prep:"under the bed",obj:"under the bed",cmp:"taller, tallest",cnt:"than, of all",link:"; however,"};
 const CDO={list:"every thing in a list",name:"the name of the person spoken to",yn:"a yes or no word",tag:"a tag question",intro:"an opening part"};
-const SKP={tense:["past","now","fut"],fig:["sim","met","big","idm"],spell:["bad"],comma:["list","name","yn","tag","intro"],ref:["need"],word:["sa"],pron6:["pro"],sva6:["subj","verb"],tense6:["past","now","fut"],formal6:["inf"],move6:["part","idea"],agree:["subj","verb","pro"],combine:["idea","intro"],write:["op","fact","sense"],conj:["conj"]};
+const SKP={tense:["past","now","fut"],fig:["sim","met","big","idm"],spell:["bad"],comma:["list","name","yn","tag","intro"],ref:["need"],word:["sa"],pron6:["pro"],sva6:["subj","verb"],tense6:["past","now","fut"],formal6:["inf"],move6:["part","idea"],agree:["subj","verb","pro"],combine:["idea","intro"],write:["op","fact","sense"],conj:["conj"],prep:["prep","obj"],adj:["cmp","cnt"],cadv:["link","idea"]};
 const DO={
   tense:"Find each verb (the action word) and mark WHEN it happens: Past, Now or Future. A word that tells when (yesterday, tomorrow, last summer) gets a mark too.",
   fig:"Mark every clue: like or as (simile), a word that says it IS the thing (metaphor), anything too big to be true (hyperbole), and any idiom.",
@@ -738,6 +843,9 @@ const DO={
   ,agree:"Mark the real subject, its verb, and any pronoun. Skip the words in the middle."
   ,combine:"Mark each idea in the original, and any opening part. Every idea has to stay."
   ,write:"Mark the opinion, every fact you could check, and every word you could see, hear, smell, taste or feel."
+  ,prep:"Mark every preposition and its object, the noun at the end of its phrase."
+  ,adj:"Mark every comparing word, and every clue that tells how many things are compared (than, of the two, of all)."
+  ,cadv:"Mark the connecting word and the two ideas it joins. Is the second idea a surprise, a result, one more thing, or at the same time?"
   ,conj:"Mark every joining word (and, but, so, or, nor, because, when, after, although). Then check each choice is one complete thought."
 };
 /* Marking key for every question.
@@ -904,6 +1012,36 @@ m6h:{t:"The shelf fell over with a loud crash.",m:{part:"with a loud crash"}}
 ,j2:{ch:[{conj:"because"},{},{conj:"so"},{}]}
 ,j3:{ch:[{},{conj:"when"},{conj:"and"},{}]}
 ,j4:{ch:[{conj:"because"},{conj:"and"},{conj:"after"},{conj:"but"}]}
+,pr1:{t:"Lena hid the gift beneath her bed before the party.",m:{prep:"beneath before",obj:"bed party"}}
+,pr2:{t:"After lunch, the dog slept under the porch.",m:{prep:"after under",obj:"lunch porch"}}
+,pr3:{t:"The kite with the long tail flew over the trees.",m:{prep:"with over",obj:"tail trees"}}
+,pr4:{t:"The deer ran across the wide field at dawn.",m:{prep:"across at",obj:"field dawn"}}
+,pr5:{t:"The cat squeezed _____ the fence and escaped into the yard.",m:{prep:"into",obj:"fence yard"}}
+,pr6:{t:"We read quietly _____ the thunderstorm.",m:{obj:"thunderstorm"}}
+,pr7:{pens:["prep","subj"],do:"Mark each preposition, then the real subject. Skip the prepositional phrases.",t:"The jar of coins on the shelves _____ almost full.",m:{prep:"of on",subj:"jar"}}
+,pr8:{pens:["prep","subj","verb"],do:"In every choice, mark the preposition, the real subject and its verb.",ch:[{prep:"under",subj:"boxes",verb:"is"},{prep:"of",subj:"leader",verb:"are"},{prep:"on",subj:"songs",verb:"make"},{prep:"of",subj:"bowl",verb:"sit"}]}
+,pr9:{pens:["prep","subj","verb"],do:"In every choice, mark the preposition, the real subject and its verb.",ch:[{prep:"in",subj:"flowers",verb:"need"},{prep:"to",subj:"keys",verb:"is"},{prep:"with",subj:"girl",verb:"runs"},{prep:"of",subj:"each",verb:"has"}]}
+,pr10:{ch:[{},{prep:"in",obj:"lake"},{},{prep:"on",obj:"fence"}]}
+,ad1:{t:"Of the three puppies, Biscuit is the _____.",m:{cnt:"of the three"}}
+,ad2:{t:"My backpack is _____ than yours.",m:{cnt:"than"}}
+,ad3:{ch:[{cmp:"best",cnt:"in town"},{cmp:"colder",cnt:"than"},{cmp:"more taller",cnt:"of the@2 two"},{cmp:"most exciting",cnt:"of the@2 year"}]}
+,ad4:{ch:[{cmp:"worse",cnt:"than"},{cmp:"badder",cnt:"than"},{cmp:"worst",cnt:"than"},{cmp:"more bad",cnt:"than"}]}
+,ad5:{t:"Of all the players on the team, Jordan is the _____ runner.",m:{cnt:"of all"}}
+,ad6:{t:"This puzzle is _____ than the one we did last week.",m:{cnt:"than"}}
+,ad7:{ch:[{cmp:"most delicious"},{cmp:"gooder",cnt:"than"},{cmp:"happiest",cnt:"of my life"},{cmp:"most smartest",cnt:"in class"}]}
+,ad8:{t:"Between the two movies, the second one was _____.",m:{cnt:"between the two"}}
+,ad9:{t:"Of all the planets, Jupiter is more larger.",m:{cnt:"of all",cmp:"more larger"}}
+,ad10:{ch:[{cmp:"taller",cnt:"than"},{cmp:"tallest",cnt:"in the@2 class"},{cmp:"tallest",cnt:"of the@2 four"},{cmp:"tallest",cnt:"on the@2 team"}]}
+,cv1:{t:"Maya practiced every day; _____, she won the spelling bee.",m:{idea:"practiced won"}}
+,cv2:{t:"The forecast said sunny; _____, it rained all afternoon.",m:{idea:"sunny rained"}}
+,cv3:{ch:[{link:"however",idea:"late made"},{link:"however",idea:"late made"},{link:"however",idea:"late made"},{link:"however",idea:"late made"}]}
+,cv4:{t:"Dad started the grill; _____, Mom set the table.",m:{idea:"started set"}}
+,cv5:{t:"Owls have excellent hearing; _____, they can see well in the dark.",m:{idea:"hearing see"}}
+,cv6:{ch:[{link:"consequently",idea:"forgot soaked"},{link:"nevertheless",idea:"hard passed"},{link:"therefore",idea:"closed shop"},{link:"meanwhile",idea:"finished working"}]}
+,cv7:{ch:[{link:"therefore",idea:"snowed closed"},{link:"therefore",idea:"snowed closed"},{link:"however",idea:"loves missed"},{link:"however",idea:"loves missed"}]}
+,cv8:{t:"Leo studied his spelling words. He still missed two on the test.",m:{idea:"studied still missed"}}
+,cv9:{t:"The river flooded; consequently, the bridge was closed.",m:{link:"consequently",idea:"flooded closed"}}
+,cv10:{t:"We wanted to swim. _____, the pool was closed.",m:{idea:"wanted closed"}}
 };
 /* Spelling practice after each card: look, cover, type, check. Tricky part in [brackets]. */
 const SPW={separate:["sep[a]rate","Say it the silly way: SEP-A-RATE. The letter after p is a, not e."],tomorrow:["to[m]o[rr]ow","One m, two r."],believe:["bel[ie]ve","Never believe a lie: be-LIE-ve."],calendar:["calend[ar]","Ends in -ar."],
@@ -921,13 +1059,15 @@ s15:["committee","library"],s16:["business"],s17:["address"],s18:["separate"],s1
 const spMark=w=>esc(w).replace(/\[([^\]]*)\]/g,"<mark>$1</mark>");
 const spPlain=w=>w.replace(/[\[\]]/g,"");
 const spWords=q=>(SPC[q.id]||[]).filter(w=>SPW[w]);
-const ALL=["tense","fig","spell","comma","ref","word","agree","combine","write","conj","pron6","sva6","tense6","formal6","move6"];
+const ALL=["tense","fig","spell","comma","ref","word","agree","combine","write","conj","prep","adj","cadv","pron6","sva6","tense6","formal6","move6"];
 const grOf=k=>SK[k].gr||5;
 const QS=new URLSearchParams(location.search);
 const pickList=(v,ok)=>(v||"").split(",").map(x=>x.trim()).filter(x=>ok.indexOf(x)>-1);
 const GRADE=+(QS.get("grade")||0);
 const ORDER=pickList(QS.get("skill"),ALL).length?pickList(QS.get("skill"),ALL):ALL.filter(k=>grOf(k)===(GRADE||5));
 const FILTERED=pickList(QS.get("skill"),ALL).length>0;
+/* ?new=a,b puts a NEW tag on those skills: what the coach just added for this student */
+const NEWS=pickList(QS.get("new"),ALL);
 const GRLABEL=ORDER.every(k=>grOf(k)===grOf(ORDER[0]))?"Grade "+grOf(ORDER[0])+" language":"Language";
 const ROUND=10;
 const TYALL=["find","correct","blank","revise","two"];
@@ -999,7 +1139,7 @@ function viewDesk(){
   <div class="card"><p class="kick">Pick a stack of recipe cards</p>
   <p style="color:var(--ink2);margin-top:4px;font-size:15.5px">Each stack is ${ROUND} cards. Every card you get right on the <b>first try</b> earns an ingredient. Finish the stack, then create your own recipe with what you earned.${FILTERED?" <b>Your coach picked these skills for you.</b>":""}</p></div>
   <div class="skills">${ORDER.map(k=>{const s=SK[k],e=t[k];
-    return `<button class="sk" data-sk="${k}"><span class="em">${s.em}</span><span class="nm">${s.name}</span>
+    return `<button class="sk${NEWS.indexOf(k)>-1?" isnew":""}" data-sk="${k}">${NEWS.indexOf(k)>-1?'<span class="new">NEW</span>':""}<span class="em">${s.em}</span><span class="nm">${s.name}</span>
       <span class="ds">${s.ds}</span><span class="tdy">${e?`TODAY ${e[0]}/${e[1]} (${pct(e[0],e[1])}%)`:"NOT YET TODAY"}</span></button>`;}).join("")}
     ${ORDER.length>1?`<button class="sk mix" data-sk="mix">`:"<!--"}<span class="em">\u{1F5C2}️</span><span class="nm">Mixed stack</span>
       <span class="ds">Two from every skill, shuffled.</span>${ORDER.length>1?"</button>":"-->"}
