@@ -151,6 +151,32 @@ table.feat th{background:var(--gold-soft);width:38%}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .pad[disabled]{cursor:default}
 .whint{font-size:18px;color:var(--muted);text-align:center;margin:14px 0 0}
+.chal{background:var(--card);border:3px solid var(--c2);border-radius:22px;padding:20px 22px;max-width:760px;margin:0 auto;text-align:center}
+.chal h2{font-size:34px;color:var(--c1);margin-bottom:6px}
+.chal .big{font-size:64px;line-height:1}
+.chal p{margin:8px auto;max-width:600px}
+.blank{font-size:26px;line-height:1.5;margin:14px auto;max-width:640px}
+.blank u{display:inline-block;min-width:120px;border-bottom:3px solid var(--c1);text-decoration:none}
+.spellin{font:600 34px "Atkinson Hyperlegible",sans-serif;text-align:center;width:min(420px,100%);padding:10px 14px;border:3px solid var(--c1);border-radius:16px;letter-spacing:.06em;margin:6px 0 10px}
+.hear{background:var(--gold-soft);border:2px solid var(--gold);border-radius:999px;padding:8px 18px;font:600 18px Fredoka,sans-serif;min-height:48px}
+.fact{background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;margin:10px auto;max-width:520px;font-size:20px}
+.fact .w{font:700 34px "Atkinson Hyperlegible",sans-serif;letter-spacing:.08em}
+.fact .w b{color:var(--pink);text-decoration:underline}
+.tally{font:600 22px Fredoka,sans-serif;margin:4px 0 8px}
+.dance{font-size:clamp(60px,12vw,110px);line-height:1;margin:14px 0;display:flex;justify-content:center;gap:16px}
+.dance span{display:inline-block;animation:boogie .5s ease-in-out infinite alternate}
+.dance span:nth-child(2){animation-delay:.25s}.dance span:nth-child(3){animation-delay:.12s}
+@keyframes boogie{from{transform:rotate(-14deg) translateY(0)}to{transform:rotate(14deg) translateY(-14px)}}
+.dance.frozen span{animation-play-state:paused;filter:hue-rotate(180deg) saturate(.4)}
+.move{font:700 clamp(30px,6vw,46px) Fredoka,sans-serif;color:var(--c1);min-height:60px}
+.move.freeze{color:#3D6BC9}
+.stage{background:radial-gradient(ellipse at 50% 0,#fff6c9 0,#3a2b55 55%,#16213E 100%);color:#fff;border-radius:22px;padding:22px 26px;max-width:820px;margin:0 auto}
+.stage h2{color:var(--gold);font-size:32px;text-align:center}
+.tips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0 14px}
+.tips span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;font-size:16px}
+.script{background:#FFFDF8;color:var(--ink);border-radius:16px;padding:18px 22px;font-size:24px;line-height:1.7}
+.script .dir{color:#7a5a9e;font-style:italic}
+.stage .go{background:var(--gold);color:var(--night)}
 .back{background:none;border:0;color:var(--muted);font-size:16px;padding:8px 0;min-height:44px;text-decoration:underline}
 </style>
 </head>
@@ -351,10 +377,10 @@ function passport(){
 }
 
 /* ------------------------------------------------------------------ the route */
-function showRoute(){
+function showRoute(){stopMusic();try{speechSynthesis.cancel();}catch(e){}if(CH&&CH.iv)clearInterval(CH.iv);
   passport();
   var open=firstOpen();
-  var h='<div class="intro"><p><b>🌟 You are the headliner on a world tour!</b> Five cities. Four tour cards in each. Win a passport stamp in every city.</p>'+
+  var h='<div class="intro"><p><b>🌟 You are the headliner on a world tour!</b> Five cities. Each one opens with a stage challenge (spell to the band, a dance break, or a monologue), then four tour cards. Win a passport stamp in every city.</p>'+
     '<div class="how"><span style="background:#C2366F">🎯 Pick it</span><span style="background:#3D6BC9">🔎 Prove it</span><span style="background:#E8A317">⭐ First try = gold star</span><span style="background:#2F7A4F">🚆 Miss = reread &amp; retry</span></div></div>';
   if(open<0){setTimeout(function(){confetti(80);},200);}if(open<0)h+='<div class="show" style="margin-bottom:18px"><div class="big">\u{1F31F}</div><h2>Tour complete!</h2><p>Five cities, five stamps, '+allStars()+' gold stars. Take a bow.</p></div>';
   h+='<div class="route">'+STOPS.map(function(s,i){
@@ -386,71 +412,147 @@ function passageHtml(s){
   return h+'</section>';
 }
 
-/* ------------------------------------------------------------------ warm-up show: about 2.5 minutes of pure play
-   before each city's reading cards. Light-up pads: watch the pattern, tap it back, one more step each round. */
-var WARM_MS=150000,W=null,AC=null;
-var NOTES=[523.25,659.25,783.99,1046.5];
-function tone(i,bad){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();
-  o.type=bad?"sawtooth":"triangle";o.frequency.value=bad?150:NOTES[i];g.gain.setValueAtTime(.0001,AC.currentTime);
-  g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(bad?.45:.38));
-  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.5);}catch(e){}}
-function showWarm(si){
-  var s=STOPS[si],l=LOOK[s.id];
-  if(W&&W.iv)clearInterval(W.iv);
-  W={si:si,seq:[],pos:0,best:0,busy:true,end:Date.now()+WARM_MS,iv:null,done:false};
-  app.innerHTML='<div class="scene" style="'+vars(s)+'">'+pics(s)+'<div><small>WARM-UP SHOW \u00B7 STOP '+(si+1)+'</small><h2>'+esc(s.city)+'</h2></div></div>'+
-    '<div class="warm" style="'+vars(s)+'"><div class="wtop"><span id="wmsg">Watch the lights\u2026</span><span>\u{1F525} Best <b id="wbest">0</b></span></div>'+
-    '<div class="wbar"><i id="wtime"></i></div><div class="pads">'+
-    [0,1,2,3].map(function(i){return '<button class="pad p'+i+'" data-p="'+i+'" disabled aria-label="Pad '+(i+1)+'">'+l.pics[i]+'</button>';}).join("")+
-    '</div><p class="whint">Watch the pads light up. Then tap them back in the same order. Each round adds one more!</p></div>';
-  app.querySelectorAll(".pad").forEach(function(b){b.onclick=function(){tapPad(+b.dataset.p);};});
-  W.iv=setInterval(function(){var left=Math.max(0,W.end-Date.now()),t=document.getElementById("wtime");
-    if(!t){clearInterval(W.iv);return;}t.style.width=(left/WARM_MS*100)+"%";if(left<=0&&!W.busy)endWarm();},500);
-  window.scrollTo(0,0);setTimeout(addStep,900);
-}
-function padEls(){return app.querySelectorAll(".pad");}
-function lockPads(on){padEls().forEach(function(b){b.disabled=on;});}
-function flash(i,ms){var b=padEls()[i];if(!b)return;b.classList.add("lit");tone(i);setTimeout(function(){b.classList.remove("lit");},ms||420);}
-function msg(t){var m=document.getElementById("wmsg");if(m)m.textContent=t;}
-function addStep(){if(!document.getElementById("wtime"))return;W.seq.push(Math.floor(Math.random()*4));playSeq();}
-function playSeq(){
-  W.busy=true;W.pos=0;lockPads(true);msg("Watch the lights\u2026");
-  var gap=Math.max(380,620-W.seq.length*25);
-  W.seq.forEach(function(p,n){setTimeout(function(){flash(p,gap*.7);},400+n*gap);});
-  setTimeout(function(){if(!document.getElementById("wtime"))return;W.busy=false;lockPads(false);msg("Your turn!");
-    if(Date.now()>=W.end)endWarm();},400+W.seq.length*gap);
-}
-function tapPad(i){
-  if(W.busy||W.done)return;
-  if(i===W.seq[W.pos]){flash(i,220);W.pos++;
-    if(W.pos===W.seq.length){W.best=Math.max(W.best,W.seq.length);document.getElementById("wbest").textContent=W.best;
-      W.busy=true;lockPads(true);confetti(12+W.seq.length*2);
-      if(W.seq.length%3===0)cheer(CHEERS[Math.floor(Math.random()*CHEERS.length)]);else msg("Yes! One more\u2026");
-      if(Date.now()>=W.end){setTimeout(endWarm,700);return;}
-      setTimeout(addStep,900);}
-  }else{
-    tone(0,true);var b=padEls()[i];b.classList.add("bad");setTimeout(function(){b.classList.remove("bad");},400);
-    W.busy=true;lockPads(true);msg("Oops! Encore \u2014 watch again");
-    if(Date.now()>=W.end){setTimeout(endWarm,700);return;}
-    setTimeout(playSeq,1100);
-  }
-}
-function endWarm(){
-  if(W.done)return;W.done=true;clearInterval(W.iv);
-  var s=STOPS[W.si];P["warm:"+s.id]=1;save();
-  confetti(140);
-  app.innerHTML='<div class="show" style="background:linear-gradient(135deg,'+LOOK[s.id].c1+',#16213E 60%,'+LOOK[s.id].c2+')"><div class="big">\u{1F3A4}</div>'+
-    '<h2>What a warm-up!</h2><p>Your best pattern: <b>'+W.best+'</b> in a row.</p><p>The crowd is in their seats. Now the real show: four tour cards in '+esc(s.city)+'.</p>'+
-    '<button class="go" id="on">Start the show</button></div>';
-  document.getElementById("on").onclick=function(){S={si:W.si,qi:0};newCard();};
+/* ------------------------------------------------------------------ stage challenges
+   One short challenge opens each city, then the reading cards.
+   Spell: the band plays, she TYPES the word before the song ends (3 words = 3 tries). Words are her real
+   Language test-out spelling misses. Wrong = show the word with the tricky letters marked + one plain fact (no memory tricks).
+   Dance: 30-second freeze dance. Monologue: read a short original monologue aloud like an actor, then take a bow. */
+var CHAL={nola:{k:"spell",name:"Beat the Band",em:"🎺",music:"nola",words:["surprised","announce","necessary"]},
+  tokyo:{k:"dance",music:"tokyo"},
+  rio:{k:"spell",name:"Beat the Drums",em:"🥁",music:"rio",words:["definitely","acknowledge","principal"]},
+  london:{k:"mono"},
+  paris:{k:"dance",music:"paris",finale:true}};
+var WORDS={
+  surprised:{s:"The crowd was ___ when the curtain went up early.",mark:"sur",fact:"It starts s-u-r, then p-r-i-s-e-d."},
+  announce:{s:"The stage manager will ___ places in five minutes.",mark:"nn",fact:"Two n."},
+  necessary:{s:"A warm-up is ___ before a big dance.",mark:"c|ss",fact:"One c, two s."},
+  definitely:{s:"Tonight's show is ___ sold out.",mark:"ite",fact:"The middle is -ite-, then -ly."},
+  acknowledge:{s:"Take a bow to ___ the applause.",mark:"ck",fact:"It has c-k, then the word know: ac-know-ledge."},
+  principal:{s:"The school ___ came to watch the show.",mark:"pal",fact:"The school leader is a principal. It ends in -pal."}
+};
+var MOVES=["Jazz hands! 👐","Spin around! 🌀","Shoulder shimmy!","Strike a pose! 📸","Arms up high! 🙌","Step side to side!","Big finish pose! ⭐"];
+var MONO={who:"JUNE, the understudy",title:"Five Minutes",lines:[
+  ["d","(Alone on the empty stage, holding her script.)"],
+  ["t","Five minutes. That's all I get. Five minutes to go from the girl who sits backstage to the girl in the spotlight."],
+  ["d","(She looks out at the empty seats.)"],
+  ["t","Every night I've watched from the dark. I know every line, every step, every board on this floor that creaks. I even know where Priya takes a breath before the high note."],
+  ["d","(She laughs, a little shaky.)"],
+  ["t","But knowing it is not the same as doing it. My hands are cold. My heart is a drum. Here is what I learned from sitting in the dark, though: nobody is ever really ready. You just walk out anyway."],
+  ["d","(She stands tall and lifts her chin.)"],
+  ["t","So here I go."]]};
+
+/* ---------- little synth band (no recordings) ---------- */
+var AC=null,MUS=null,NOISE=null;
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}
+function noiseBuf(){if(NOISE)return NOISE;var c=ac(),b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NOISE=b;}
+var STYLES={
+  nola:{bpm:118,swing:.64,lead:"sawtooth",cut:1700,notes:[70,0,74,77,0,79,77,74,72,0,70,0,67,70,0,0],bass:[46,50,53,55,58,55,53,50],drums:"khshkhsh"},
+  tokyo:{bpm:124,lead:"triangle",cut:4000,notes:[76,79,81,0,79,76,74,0,72,74,76,79,76,0,0,0],bass:[45,45,0,45,52,0,50,0],drums:"khshkhsh"},
+  rio:{bpm:200,lead:"square",cut:2400,notes:[74,0,74,71,0,69,71,0,74,76,0,74,71,0,0,0],bass:[38,0,0,38,45,0,0,45],drums:"khhskhsh"},
+  paris:{bpm:170,lead:"square",cut:1300,notes:[72,0,76,79,0,76,74,0,77,81,0,77],bass:[48,0,0,43,0,0],drums:"khhkhh"}
+};
+function note(m,t,d,type,vol,cut){var c=ac(),o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+  o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);f.type="lowpass";f.frequency.value=cut;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(f);f.connect(g);g.connect(MUS.g);o.start(t);o.stop(t+d+.05);}
+function drum(kind,t){var c=ac(),g=c.createGain();g.connect(MUS.g);
+  if(kind==="k"){var o=c.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.14);
+    g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);o.start(t);o.stop(t+.2);return;}
+  var s=c.createBufferSource(),f=c.createBiquadFilter();s.buffer=noiseBuf();f.type="highpass";f.frequency.value=kind==="s"?1200:7000;
+  var len=kind==="s"?.13:.04;g.gain.setValueAtTime(kind==="s"?.35:.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  s.connect(f);f.connect(g);s.start(t);s.stop(t+len+.02);}
+function playMusic(name){stopMusic();var c=ac(),st=STYLES[name],g=c.createGain();g.gain.value=.45;g.connect(c.destination);
+  MUS={g:g,step:0,next:c.currentTime+.08,t:null};var e=60/st.bpm/2,me=MUS;
+  (function tick(){if(MUS!==me)return;
+    while(me.next<c.currentTime+.15){var i=me.step,t=me.next,n=st.notes[i%st.notes.length],b=st.bass[i%st.bass.length],d=st.drums[i%st.drums.length];
+      if(n)note(n,t,e*.9,st.lead,.13,st.cut);if(b)note(b,t,e*1.5,"triangle",.28,700);if(d==="k"||d==="s"||d==="h")drum(d,t);
+      me.next+=st.swing?e*2*(i%2?1-st.swing:st.swing):e;me.step++;}
+    me.t=setTimeout(tick,25);})();}
+function musicVol(v){if(MUS)MUS.g.gain.setTargetAtTime(v,ac().currentTime,.08);}
+function stopMusic(){if(!MUS)return;clearTimeout(MUS.t);try{MUS.g.gain.setTargetAtTime(0,ac().currentTime,.05);}catch(e){}MUS=null;}
+function applause(sec){try{var c=ac(),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;
+  var len=sec||2.5,b=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=b.getChannelData(0);
+  for(var i=0;i<d.length;i++){var clap=(Math.random()<.004)?1:0;d[i]=(Math.random()*2-1)*(.35+.65*clap)*Math.min(1,(d.length-i)/(c.sampleRate*.8));}
+  s.buffer=b;f.type="bandpass";f.frequency.value=1800;f.Q.value=.6;g.gain.value=.55;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t);}catch(e){}}
+function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=.9;musicVol(.12);u.onend=function(){musicVol(.45);};speechSynthesis.speak(u);}catch(e){}}
+
+/* ---------- challenge screens ---------- */
+var CH=null;
+function chalFrame(s,label,inner){return '<div class="scene" style="'+vars(s)+'">'+pics(s)+'<div><small>'+label+' · STOP '+(STOPS.indexOf(s)+1)+'</small><h2>'+esc(s.city)+'</h2></div></div>'+inner;}
+function endChallenge(si){stopMusic();try{speechSynthesis.cancel();}catch(e){}if(CH&&CH.iv)clearInterval(CH.iv);CH=null;
+  P["ch:"+STOPS[si].id]=1;save();S={si:si,qi:0};newCard();}
+function showChallenge(si){
+  var s=STOPS[si],c=CHAL[s.id];if(CH&&CH.iv)clearInterval(CH.iv);CH={si:si};
+  var intro,label;
+  if(c.k==="spell"){label="BAND CHALLENGE";intro='<div class="big">'+c.em+'</div><h2>'+c.name+'!</h2><p>The band starts playing. Listen to the word, then <b>type it before the song ends</b>.</p><p class="tally">3 words · 3 tries</p>';}
+  else if(c.k==="dance"){label=c.finale?"GRAND FINALE":"DANCE BREAK";intro='<div class="big">💃</div><h2>'+(c.finale?"Grand Finale Dance!":"Dance Break!")+'</h2><p><b>30 seconds.</b> Dance when the music plays. When the music stops: <b>FREEZE!</b></p>';}
+  else{label="MONOLOGUE";intro='<div class="big">🎭</div><h2>Monologue Time!</h2><p>You are June, the understudy. Read her speech <b>out loud, like an actor</b>. It takes about one minute. Then take a bow!</p>';}
+  app.innerHTML=chalFrame(s,label,'<div class="chal" style="'+vars(s)+'">'+intro+'<button class="go" id="cgo">Start!</button></div>');
+  document.getElementById("cgo").onclick=function(){ac();if(c.k==="spell")spellWord(si,0,0);else if(c.k==="dance")danceBreak(si);else monologue(si);};
   window.scrollTo(0,0);
+}
+function markWord(w,mark){var out=esc(w);mark.split("|").forEach(function(m){out=out.replace(m,"<b>"+m+"</b>");});return out;}
+function spellWord(si,n,right){
+  var s=STOPS[si],c=CHAL[s.id],w=c.words[n],info=WORDS[w],LIMIT=30000,end=Date.now()+LIMIT,over=false;
+  app.innerHTML=chalFrame(s,"BAND CHALLENGE",'<div class="chal" style="'+vars(s)+'"><p class="tally">'+c.em+' Word '+(n+1)+' of 3 · ⭐ '+right+'</p>'+
+    '<div class="wbar"><i id="ctime"></i></div><p class="blank">'+esc(info.s).replace("___","<u>&nbsp;</u>")+'</p>'+
+    '<button class="hear" id="hear">🔊 Hear the word</button><br><input class="spellin" id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word"><br>'+
+    '<button class="go" id="chk">Check my spelling</button><div id="res"></div></div>');
+  playMusic(c.music);var spoken=w+". "+info.s.replace("___",w)+" "+w+".";setTimeout(function(){say(spoken);},500);
+  var inp=document.getElementById("sp");inp.focus();
+  document.getElementById("hear").onclick=function(){say(w);};
+  CH.iv=setInterval(function(){var left=Math.max(0,end-Date.now()),t=document.getElementById("ctime");if(!t){clearInterval(CH.iv);return;}
+    t.style.width=(left/LIMIT*100)+"%";if(left<=0)done(false,true);},250);
+  function done(ok,timeUp){if(over)return;over=true;clearInterval(CH.iv);stopMusic();
+    if(ok){right++;applause(2);confetti(60);cheer(CHEERS[Math.floor(Math.random()*CHEERS.length)]);}
+    var last=n===2;
+    document.getElementById("res").innerHTML=(ok?'<div class="flash yes"><h3>⭐ Spelled it!</h3>The band takes a bow.</div>':
+      '<div class="flash no"><h3>'+(timeUp?'🎵 The song ended!':'So close!')+'</h3><div class="fact"><div class="w">'+markWord(w,info.mark)+'</div>'+esc(info.fact)+'</div></div>')+
+      '<button class="go" id="nx">'+(last?'On to the reading show':'Next word')+'</button>';
+    inp.disabled=true;document.getElementById("chk").style.display="none";document.getElementById("hear").style.display="none";
+    document.getElementById("nx").onclick=function(){if(last){spellDone(si,right);}else spellWord(si,n+1,right);};}
+  function check(){var v=inp.value.trim().toLowerCase();if(!v)return;done(v===w,false);}
+  document.getElementById("chk").onclick=check;inp.onkeydown=function(e){if(e.key==="Enter")check();};
+}
+function spellDone(si,right){var s=STOPS[si];applause(3);confetti(right*40+30);
+  app.innerHTML=chalFrame(s,"BAND CHALLENGE",'<div class="show" style="background:linear-gradient(135deg,'+LOOK[s.id].c1+',#16213E 60%,'+LOOK[s.id].c2+')"><div class="big">'+CHAL[s.id].em+'</div><h2>'+right+' of 3 spelled!</h2><p>The band is warmed up and so are you. Now the reading show: four tour cards.</p><button class="go" id="on">Start the show</button></div>');
+  document.getElementById("on").onclick=function(){endChallenge(si);};}
+function danceBreak(si){
+  var s=STOPS[si],c=CHAL[s.id],LEN=30000,t0=Date.now(),freezes=[9000+Math.random()*4000,20000+Math.random()*4000],frozenUntil=0,mi=0,lastMove=0;
+  app.innerHTML=chalFrame(s,c.finale?"GRAND FINALE":"DANCE BREAK",'<div class="chal" style="'+vars(s)+'"><div class="wbar"><i id="ctime"></i></div>'+
+    '<div class="dance" id="dz"><span>💃</span><span>🕺</span><span>'+LOOK[s.id].pics[0]+'</span></div><div class="move" id="mv">Dance!</div></div>');
+  playMusic(c.music);
+  CH.iv=setInterval(function(){var el=Date.now()-t0,t=document.getElementById("ctime"),mv=document.getElementById("mv"),dz=document.getElementById("dz");
+    if(!t){clearInterval(CH.iv);stopMusic();return;}
+    t.style.width=Math.max(0,(1-el/LEN)*100)+"%";
+    if(el>=LEN){clearInterval(CH.iv);stopMusic();applause(3);confetti(150);cheer("What moves!");
+      document.querySelector(".chal").innerHTML='<div class="big">🌟</div><h2>What moves!</h2><p>The crowd is on its feet. Catch your breath. Now the reading show: four tour cards.</p><button class="go" id="on">Start the show</button>';
+      document.getElementById("on").onclick=function(){endChallenge(si);};return;}
+    if(frozenUntil){if(Date.now()>=frozenUntil){frozenUntil=0;dz.classList.remove("frozen");mv.classList.remove("freeze");playMusic(c.music);mv.textContent="Go go go!";lastMove=el;}return;}
+    if(freezes.length&&el>=freezes[0]){freezes.shift();frozenUntil=Date.now()+2500;stopMusic();dz.classList.add("frozen");mv.classList.add("freeze");mv.textContent="❄️ FREEZE!";return;}
+    if(el-lastMove>=4000){lastMove=el;mv.textContent=MOVES[mi++%MOVES.length];}
+  },200);
+}
+function monologue(si){
+  var s=STOPS[si],t0=Date.now(),MIN=20000,LEN=60000;
+  app.innerHTML=chalFrame(s,"MONOLOGUE",'<div class="stage"><h2>🎭 '+esc(MONO.title)+'</h2><p style="text-align:center;margin:0">'+esc(MONO.who)+'</p>'+
+    '<div class="tips"><span>😬 Start nervous</span><span>🤫 Act the (stage directions), don\'t read them</span><span>⏸️ Pause at the dots and dashes</span><span>💪 End brave</span></div>'+
+    '<div class="wbar" style="background:rgba(255,255,255,.2)"><i id="ctime" style="width:0%"></i></div>'+
+    '<div class="script">'+MONO.lines.map(function(l){return '<p style="margin:0 0 10px"'+(l[0]==="d"?' class="dir"':'')+'>'+esc(l[1])+'</p>';}).join("")+'</div>'+
+    '<button class="go" id="bow" disabled>🙇 Take a bow</button></div>');
+  var bow=document.getElementById("bow");
+  CH.iv=setInterval(function(){var el=Date.now()-t0,t=document.getElementById("ctime");if(!t){clearInterval(CH.iv);return;}
+    t.style.width=Math.min(100,el/LEN*100)+"%";if(el>=MIN&&bow.disabled){bow.disabled=false;}},250);
+  bow.onclick=function(){clearInterval(CH.iv);applause(3.5);confetti(170);cheer("Bravo! Encore!");
+    document.querySelector(".stage").innerHTML='<div style="text-align:center"><div class="big" style="font-size:64px">🌹🌹🌹</div><h2>Standing ovation!</h2><p>Roses on the stage for June. Now the reading show: four tour cards.</p><button class="go" id="on">Start the show</button></div>';
+    document.getElementById("on").onclick=function(){endChallenge(si);};};
 }
 
 /* ------------------------------------------------------------------ a stop */
 var S=null; // {si, qi, pick, out:[], tries, proofPick, stage:"pick"|"prove"|"done", ok}
 function openStop(si){
   var s=STOPS[si];
-  /* warm-up off for now (8 Dec): Monique wants it redone as 3 tries */
+  if(CHAL[s.id]&&!P["ch:"+s.id]&&!s.qs.some(function(_,i){return P[qkey(s,i)];})){showChallenge(si);return;}
   var qi=s.qs.findIndex(function(_,i){return !P[qkey(s,i)];});if(qi<0)qi=0;
   S={si:si,qi:qi};newCard();
 }
