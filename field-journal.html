@@ -51,6 +51,7 @@ input[type=text]{font:inherit;font-size:1.5rem;padding:10px 14px;border-radius:1
 .new{font-family:var(--display);font-size:1.9rem;text-align:center;color:var(--accent)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 150px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.newtag{display:inline-block;background:#D9558A;color:#fff;font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -139,6 +140,72 @@ var LEARN = [
   {ic:"🗣️", n:"Personification", def:"Personification gives a thing or animal an action that <b>people</b> do.", ex:"The leaves danced in the wind.", mean:"The leaves moved and swirled around.", tip:"Can that thing really do that action? If only people can, it is personification."},
   {ic:"🎈", n:"Hyperbole", def:"Hyperbole is a <b>big exaggeration</b>. It is not really true. It shows how much.", ex:"I am so hungry I could eat a horse!", mean:"I am very, very hungry.", tip:"Could it really happen? If it is way too big to be true, it is hyperbole."}
 ];
+/* New stations, 8 Dec: the skills her Language tests keep flagging.
+   tap = several words, so she taps. type = one word, so she types. */
+var CAPR="Names of people, places, days, months, languages and nationalities get a capital. A title like Aunt, Grandpa or Dr. gets a capital when it is used as a name or comes right before a name.",
+    ITS="its (no apostrophe) means belongs to it. it's means it is. Try saying it is in the blank. If that makes sense, use it's.",
+    TOO="two is the number 2. too means also or very. to shows where something goes, or comes before a verb (to run).",
+    FRAG="A complete sentence needs a subject (who or what) and a verb (what they do), and it finishes a whole thought.",
+    CONJ="Put a comma before the joining word. Pick the word that fits: and adds more, but shows a difference, so shows what happened because of it, or gives a choice.",
+    CMP="Comparing two things: add -er. Comparing three or more: add -est. Short words that end in one vowel and one consonant double the last letter: hot, hotter, hottest.",
+    SV="Find the real subject. One subject: the verb gets an -s (the bird sings). Two subjects joined by and, or a plural subject: no -s (the birds sing).",
+    PL="Some nouns do not add -s. They change: mouse, mice; goose, geese; tooth, teeth; child, children. Some stay the same: one sheep, two sheep.",
+    ROOT="Find the parts of the word. Put the meanings of the parts together.",
+    ANT="Antonyms have opposite meanings, like hot and cold. Synonyms mean the same thing, like big and large.",
+    DICT="Read each meaning, then try it in the sentence. Pick the one that makes sense.",
+    PREP="A prepositional phrase starts with a word like in, on, under, over, behind or across, and ends with a noun: under the log.";
+var EXTRA = {
+  cap: {ic:"🏷️", t:"Capital Letters", d:"Names, places, languages and titles", kind:"tap", q:"Which sentence has the capital letters right?", pool:[
+    {o:["My aunt Rosa speaks spanish and english.","My Aunt Rosa speaks Spanish and English.","my Aunt Rosa speaks spanish and English."], a:"My Aunt Rosa speaks Spanish and English.", why:CAPR},
+    {o:["Can you help me, grandpa?","Can you help me, Grandpa?","can you help me, Grandpa?"], a:"Can you help me, Grandpa?", why:"When you talk to someone and use Grandpa as their name, it gets a capital. " + CAPR},
+    {o:["We hiked to Pine Lake on Saturday.","We hiked to pine lake on Saturday.","We hiked to Pine Lake on saturday."], a:"We hiked to Pine Lake on Saturday.", why:CAPR},
+    {o:["The vet, dr. Lee, checked the puppy.","The vet, Dr. Lee, checked the puppy.","The Vet, Dr. Lee, checked the puppy."], a:"The vet, Dr. Lee, checked the puppy.", why:"Dr. before a name gets a capital. vet by itself is not a name, so it stays small."},
+    {o:["My grandma made French toast.","My Grandma made french toast.","My grandma made french toast."], a:"My grandma made French toast.", why:"French is a nationality, so it gets a capital. grandma after my is not used as her name, so it stays small."},
+    {o:["Mom said we can visit the zoo in July.","mom said we can visit the Zoo in july.","Mom said we can visit the Zoo in July."], a:"Mom said we can visit the zoo in July.", why:"Mom is used as her name, so it gets a capital. Months get a capital. zoo is not a name, so it stays small."}
+  ]},
+  snd: {ic:"🔊", t:"Sound-Alikes", d:"its or it's? to, too or two?", kind:"type", pool:[
+    {s:"The owl turned ___ head all the way around.", c:["its","it's"], a:["its"], why:ITS},
+    {s:"___ going to rain, so bring the chicks inside.", c:["Its","It's"], a:["it's"], show:"It's", why:ITS},
+    {s:"The dog wagged ___ tail at the mail truck.", c:["its","it's"], a:["its"], why:ITS},
+    {s:"I think ___ time to feed the goats.", c:["its","it's"], a:["it's"], why:ITS},
+    {s:"We saw ___ baby foxes by the creek.", c:["to","too","two"], a:["two"], why:TOO},
+    {s:"The pond is ___ cold for the frogs today.", c:["to","too","two"], a:["too"], why:TOO},
+    {s:"Let's walk ___ the barn to see the calf.", c:["to","too","two"], a:["to"], why:TOO},
+    {s:"The puppy wants to come ___!", c:["to","too","two"], a:["too"], why:TOO}
+  ]},
+  sen: {ic:"🧱", t:"Sentence Builder", d:"Fragments and joining sentences", kind:"tap", pool:[
+    {q:"Which one is a complete sentence?", o:["Ran across the yard.","The puppy ran across the yard.","Across the yard after lunch."], a:"The puppy ran across the yard.", why:FRAG},
+    {q:"Which one is a fragment?", o:["The bees buzzed.","Because the hive was full.","The hive was full."], a:"Because the hive was full.", why:FRAG + " A word like because starts a thought but does not finish it."},
+    {s:"The big brown horse.", q:"This is a fragment. Which one fixes it?", o:["The big brown horse in the barn.","The big brown horse ate the hay.","The big, brown, horse."], a:"The big brown horse ate the hay.", why:FRAG},
+    {s:"The cat was hungry. It ate its food.", q:"Which one joins the two sentences the right way?", o:["The cat was hungry, so it ate its food.","The cat was hungry so, it ate its food.","The cat was hungry, but it ate its food."], a:"The cat was hungry, so it ate its food.", why:CONJ},
+    {s:"I wanted to swim. The pool was closed.", q:"Which one joins the two sentences the right way?", o:["I wanted to swim, so the pool was closed.","I wanted to swim, but the pool was closed.","I wanted to swim but, the pool was closed."], a:"I wanted to swim, but the pool was closed.", why:CONJ},
+    {s:"We can feed the ducks. We can feed the geese.", q:"Which one joins the two sentences the right way?", o:["We can feed the ducks, or we can feed the geese.","We can feed the ducks, so we can feed the geese.","We can feed the ducks or, we can feed the geese."], a:"We can feed the ducks, or we can feed the geese.", why:CONJ},
+    {q:"Which one is a compound sentence?", o:["The frog jumped, and the fish swam away.","The frog jumped into the pond.","The frog and the fish."], a:"The frog jumped, and the fish swam away.", why:"A compound sentence is two complete sentences joined by a comma and a joining word like and, but, or or so."}
+  ]},
+  gram: {ic:"⚖️", t:"Word Fit", d:"-er or -est, verb agreement, tricky plurals", kind:"type", pool:[
+    {s:"A horse is ___ than a pony.", c:["tall"], a:["taller"], why:CMP},
+    {s:"The cheetah is the ___ animal on land.", c:["fast"], a:["fastest"], why:CMP},
+    {s:"This is the ___ day of the whole summer!", c:["hot"], a:["hottest"], why:CMP},
+    {s:"My puppy is ___ than my kitten.", c:["big"], a:["bigger"], why:CMP},
+    {s:"The fox and the rabbit ___ across the field.", c:["run","runs"], a:["run"], why:SV},
+    {s:"The bird in the trees ___ every morning.", c:["sing","sings"], a:["sings"], why:SV + " In the trees is extra detail. The subject is the bird."},
+    {s:"My sisters ___ the chickens every day.", c:["feed","feeds"], a:["feed"], why:SV},
+    {s:"Three ___ hid under the barn.", c:["mouse"], a:["mice"], why:PL},
+    {s:"The farmer has five ___ in the pond.", c:["goose"], a:["geese"], why:PL},
+    {s:"Two ___ ate grass on the hill.", c:["sheep"], a:["sheep"], why:PL}
+  ]},
+  wrd: {ic:"📖", t:"Word Clues", d:"Roots, opposites, dictionary meanings, phrases", kind:"tap", pool:[
+    {s:"tele means far. scope means look at.", q:"What is a telescope?", o:["A tool to look at things far away","A tool to hear quiet sounds","A tool to write fast"], a:"A tool to look at things far away", why:ROOT},
+    {s:"bio means life. -ology means the study of.", q:"What is biology?", o:["The study of living things","The study of rocks","The study of numbers"], a:"The study of living things", why:ROOT},
+    {s:"auto means self. graph means write.", q:"What is an autograph?", o:["A name you write yourself","A picture of a car","A map of the sky"], a:"A name you write yourself", why:ROOT},
+    {q:"Which pair are antonyms?", o:["huge and giant","ancient and new","quiet and silent"], a:"ancient and new", why:ANT},
+    {s:"The kitten was timid around the big dog.", q:"Which sentence uses an antonym of timid?", o:["The kitten was brave around the big dog.","The kitten was shy around the big dog.","The kitten was scared around the big dog."], a:"The kitten was brave around the big dog.", why:ANT + " Timid means shy or easily scared."},
+    {s:"bat (noun): 1. a flying mammal that comes out at night  2. a wooden stick used to hit a ball", q:"\"A bat hung upside down in the barn.\" Which meaning is used?", o:["Meaning 1: a flying mammal","Meaning 2: a wooden stick","Neither one"], a:"Meaning 1: a flying mammal", why:DICT},
+    {s:"bark (noun): 1. the sound a dog makes  2. the hard outside of a tree", q:"\"The woodpecker tapped on the bark.\" Which meaning is used?", o:["Meaning 1: the sound a dog makes","Meaning 2: the outside of a tree","Neither one"], a:"Meaning 2: the outside of a tree", why:DICT},
+    {s:"The turtle hid under the log.", q:"Which words are the prepositional phrase?", o:["The turtle hid","under the log","hid under"], a:"under the log", why:PREP},
+    {s:"The squirrel ran across the fence.", q:"Which words are the prepositional phrase?", o:["across the fence","The squirrel ran","ran across"], a:"across the fence", why:PREP}
+  ]}
+};
 var CHECK = [
   {t:"end", item:{base:"shine", suf:"ing", s:"The sun was ___ on the pond."}},
   {t:"end", item:{base:"hope", suf:"ful", s:"The bird was ___ it would find a worm."}},
@@ -178,6 +245,7 @@ function home(){
       stationBtn("pre", "🔍", "Word Starts", "What does the prefix tell you?") +
       stationBtn("quo", "💬", "Talking Marks", "Where do the quotation marks go?") +
       stationBtn("fig", "🦉", "Figurative Language", "Learn it, then practice: similes, metaphors, idioms and more") +
+      Object.keys(EXTRA).map(function(k){ var x = EXTRA[k]; return stationBtn(k, x.ic, x.t + (st.done[k] ? "" : ' <span class="newtag">NEW</span>'), x.d); }).join("") +
     '</div></div>' +
     '<div class="card"><h2>📋 Ready Check</h2><p>Seven puzzles on your own, like a test. Try it when you feel ready.</p><button class="main" data-go="check">Start the Ready Check</button></div>' +
     '';
@@ -188,6 +256,7 @@ function journal(ask){
   app.innerHTML = '<div class="card"><div class="top"><h2>📔 My Journal</h2><button class="ghost" data-go="home">← Stations</button></div><p>You found ' + n + ' of ' + ANIMALS.length + ' animals. Tap a color to color an animal&#39;s card.</p></div>' + journalHtml() +
     '<div class="card">' + (ask ? '<p><b>Start over?</b> This clears every animal and color on this computer.</p><div class="row"><button class="main" data-go="wipe">Yes, start over</button><button data-go="journal">No, keep my journal</button></div>' : '<button class="ghost" data-go="askwipe">↺ Start over</button>') + '</div>';
 }
+/* t may hold the NEW tag markup, so it is not escaped (all titles are fixed text). */
 function stationBtn(k, ic, t, d){ return '<button class="station" data-go="' + k + '"><span class="ic">' + ic + '</span><span><b>' + t + '</b><br><span class="muted">' + d + '</span></span></button>'; }
 function journalHtml(){
   return '<div class="journal">' + ANIMALS.map(function(a, i){
@@ -200,7 +269,7 @@ function journalHtml(){
 
 /* One round = 3 puzzles. Each puzzle solved earns a card. */
 function startRound(k){
-  var pool = k === "end" ? ENDS : k === "pre" ? PRE : k === "fig" ? FIG : QUO;
+  var pool = EXTRA[k] ? EXTRA[k].pool : k === "end" ? ENDS : k === "pre" ? PRE : k === "fig" ? FIG : QUO;
   V = {screen:"round", k:k, items:shuffle(pool).slice(0, 3), i:0, tries:0, msg:null, got:-1};
   draw();
 }
@@ -224,7 +293,16 @@ function draw(){
 }
 function puzzleHtml(k, it){
   var h = "";
-  if(k === "end"){
+  if(EXTRA[k] && EXTRA[k].kind === "type"){
+    h += '<p>Type the word that fits.' + (it.c.length > 1 ? ' Choose from:' : ' Change this word:') + '</p><div class="eq">' + it.c.map(function(c){ return '<span class="chip">' + esc(c) + '</span>'; }).join(it.c.length > 1 ? " or " : "") + '</div>';
+    h += '<p class="sentence">' + esc(it.s).replace("___", '<span class="blank">' + (V.solved ? esc(it.show || it.a[0]) : "?") + '</span>') + '</p>';
+    if(!V.solved) h += '<form id="f" class="row"><input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word"><button class="main" type="submit">Check</button></form>';
+  } else if(EXTRA[k]){
+    if(it.s) h += '<p class="sentence">' + esc(it.s) + '</p>';
+    h += '<p>' + esc(it.q || EXTRA[k].q) + '</p>';
+    if(!V.solved) h += '<div class="opts">' + it.o.map(function(o, j){ return '<button data-pick="' + j + '"' + (k === "cap" || k === "sen" ? ' class="sentence" style="font-size:1.15rem"' : '') + '>' + esc(o) + '</button>'; }).join("") + '</div>';
+    else h += '<p class="sentence"><b>' + esc(it.a) + '</b></p>';
+  } else if(k === "end"){
     h += '<p>Add the ending. Type the new word.</p><div class="eq"><span class="chip">' + esc(it.base) + '</span>+<span class="chip">-' + esc(it.suf) + '</span></div>';
     h += '<p class="sentence">' + esc(it.s).replace("___", '<span class="blank">' + (V.solved ? esc(join(it.base, it.suf)) : "?") + '</span>') + '</p>';
     if(!V.solved) h += '<form id="f" class="row"><input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the new word"><button class="main" type="submit">Check</button></form>';
@@ -249,6 +327,8 @@ function puzzleHtml(k, it){
   return h;
 }
 function judge(k, it, val){
+  if(EXTRA[k] && EXTRA[k].kind === "type") return it.a.indexOf(val.trim().toLowerCase().replace(/[\u2018\u2019\u02bc]/g, "'")) >= 0;
+  if(EXTRA[k]) return it.o[+val] === it.a;
   if(k === "end") return val.trim().toLowerCase() === join(it.base, it.suf);
   if(k === "pre" || k === "fig") return it.o[+val] === it.a;
   return +val === it.a;
