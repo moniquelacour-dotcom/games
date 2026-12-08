@@ -2,7 +2,7 @@
    Two ways in:
    1. The coach's day link (?day=<code>): opens it for 90 minutes from the
       first time that link is used, on that calendar day only. Clicking the
-      same link again does not add time.
+      same link after the 90 minutes are up opens it for another 90.
    2. The hub: while the coach's hub page is live, the student hub writes
       Date.now() to localStorage "coach-gate.live" every few seconds. The game
       stays open while that is less than 5 minutes old.
@@ -26,7 +26,7 @@
       var t = today();
       if(given === code(t)){
         var old = null; try{ old = JSON.parse(read(PASS) || "null"); }catch(e){}
-        if(!old || old.day !== t){ try{ localStorage.setItem(PASS, JSON.stringify({day:t, until:Date.now() + DAY_MS})); }catch(e){} }
+        if(!old || old.day !== t || Date.now() >= old.until){ try{ localStorage.setItem(PASS, JSON.stringify({day:t, until:Date.now() + DAY_MS})); }catch(e){} }
       }
       q.delete("day");
       var s = q.toString();
