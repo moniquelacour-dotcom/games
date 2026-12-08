@@ -124,68 +124,86 @@ button:disabled{opacity:.45;cursor:default}
    Each passage: html with text features marked data-tf="title|heading|bold|picture|fact".
    Questions: {st:"before|during|after", s:stem, c:[choices], a:index}  or  {type:"order", items:[], answer:[...]}  or  {type:"type", answer:["word"]}
    r: the READ letter + strategy shown after a wrong try; w: why, shown after the right answer. */
-var RABBIT_SVG = '<svg viewBox="0 0 420 200" role="img" aria-label="Labeled drawing of a rabbit: eyes on the sides of the head, long ears, strong back legs"><g fill="#e9ddc9" stroke="#6e5d4c" stroke-width="3"><ellipse cx="200" cy="130" rx="95" ry="50"/><ellipse cx="300" cy="100" rx="42" ry="36"/><ellipse cx="285" cy="45" rx="12" ry="40" transform="rotate(-12 285 45)"/><ellipse cx="312" cy="45" rx="12" ry="40" transform="rotate(10 312 45)"/><ellipse cx="135" cy="168" rx="55" ry="16"/></g><circle cx="318" cy="96" r="6" fill="#2b2119"/><g fill="#2b2119" font-family="system-ui,sans-serif" font-size="15" font-weight="700"><line x1="318" y1="96" x2="372" y2="140" stroke="#b8445a" stroke-width="2"/><text x="340" y="160">eyes on the sides</text><line x1="298" y1="20" x2="240" y2="14" stroke="#b8445a" stroke-width="2"/><text x="140" y="18">ears that turn</text><line x1="110" y1="170" x2="60" y2="196" stroke="#b8445a" stroke-width="2"/><text x="6" y="196">strong back legs</text></g></svg>';
-var CHAIN_SVG = '<svg viewBox="0 0 420 130" role="img" aria-label="Food chain diagram: sun, then grass, then rabbit, then fox, with arrows showing where the energy goes"><g font-family="system-ui,sans-serif" font-size="16" font-weight="700" text-anchor="middle"><circle cx="40" cy="60" r="26" fill="#f8ecc9" stroke="#c99a2e" stroke-width="3"/><text x="40" y="66" fill="#2b2119">Sun</text><rect x="100" y="38" width="80" height="44" rx="10" fill="#e3eed9" stroke="#4f7a3a" stroke-width="3"/><text x="140" y="66" fill="#2b2119">Grass</text><rect x="210" y="38" width="80" height="44" rx="10" fill="#fbf4e6" stroke="#6e5d4c" stroke-width="3"/><text x="250" y="66" fill="#2b2119">Rabbit</text><rect x="320" y="38" width="80" height="44" rx="10" fill="#f7e0e4" stroke="#b8445a" stroke-width="3"/><text x="360" y="66" fill="#2b2119">Fox</text></g><g stroke="#2b2119" stroke-width="3" fill="#2b2119"><line x1="68" y1="60" x2="94" y2="60"/><polygon points="94,54 102,60 94,66"/><line x1="182" y1="60" x2="204" y2="60"/><polygon points="204,54 212,60 204,66"/><line x1="292" y1="60" x2="314" y2="60"/><polygon points="314,54 322,60 314,66"/></g><text x="210" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" fill="#6e5d4c">The arrows point to the living thing that gets the energy.</text></svg>';
+var SHIP_SVG = '<svg viewBox="0 0 420 210" role="img" aria-label="Labeled drawing of a Viking longship: keel along the bottom, planks on the sides, oars, mast, and a square sail"><g font-family="system-ui,sans-serif" font-size="14" fill="#2b2118">' +
+ '<path d="M40 120 Q70 165 210 168 Q350 165 380 120 L360 128 Q340 150 210 152 Q80 150 60 128 Z" fill="#c9a47a" stroke="#6e5d4c" stroke-width="3"/>' +
+ '<path d="M62 132 Q90 158 210 160 Q330 158 358 132" fill="none" stroke="#6e5d4c" stroke-width="2"/>' +
+ '<path d="M52 125 Q85 152 210 155 Q335 152 368 125" fill="none" stroke="#6e5d4c" stroke-width="2"/>' +
+ '<path d="M80 168 Q210 180 340 168" fill="none" stroke="#4a3b2c" stroke-width="6" stroke-linecap="round"/>' +
+ '<path d="M40 120 Q28 95 44 78" fill="none" stroke="#6e5d4c" stroke-width="4"/><path d="M380 120 Q392 95 376 78" fill="none" stroke="#6e5d4c" stroke-width="4"/>' +
+ '<line x1="210" y1="150" x2="210" y2="28" stroke="#6e5d4c" stroke-width="5"/>' +
+ '<rect x="150" y="38" width="120" height="78" fill="#e9ddc9" stroke="#6e5d4c" stroke-width="3"/><path d="M150 64 H270 M150 90 H270" stroke="#b5503b" stroke-width="8"/>' +
+ '<line x1="120" y1="150" x2="96" y2="196" stroke="#6e5d4c" stroke-width="3"/><line x1="160" y1="154" x2="142" y2="200" stroke="#6e5d4c" stroke-width="3"/><line x1="260" y1="154" x2="278" y2="200" stroke="#6e5d4c" stroke-width="3"/><line x1="300" y1="150" x2="324" y2="196" stroke="#6e5d4c" stroke-width="3"/>' +
+ '<text x="282" y="56">sail</text><text x="218" y="24">mast</text><text x="18" y="150">planks</text><text x="190" y="200">keel</text><text x="340" y="206">oars</text>' +
+ '</g></svg>';
 
 var FILES = [
- {id:"rabbits", em:"🐇", title:"How Rabbits Stay Safe", kind:"Informational",
+ {id:"longship", em:"⛵", title:"Building a Viking Longship", kind:"History · Skill: sequence (order of steps)",
   html:
-  '<div class="tf ttl" data-tf="title">How Rabbits Stay Safe</div>'+
-  '<p><span class="pn">1</span>A wild rabbit is small, soft, and quiet. Foxes, hawks, and owls all hunt rabbits. An animal that hunts other animals for food is called a <b class="bw tf" data-tf="bold">predator</b>. A rabbit cannot fight a predator, so it has other ways to stay safe.</p>'+
-  '<h3 class="tf" data-tf="heading">Eyes on the Sides</h3>'+
-  '<p><span class="pn">2</span>A rabbit\'s eyes are on the sides of its head, not the front. This lets a rabbit see almost all the way around its body without turning its head. It can spot a hawk above it or a fox behind it while it eats.</p>'+
-  '<h3>Ears That Turn</h3>'+
-  '<p><span class="pn">3</span>A rabbit\'s long ears can turn in different directions, one at a time. One ear can listen to the front while the other listens behind. When a rabbit hears danger, it freezes and stays very still so it is hard to see.</p>'+
-  '<figure class="tf" data-tf="picture">'+RABBIT_SVG+'<figcaption>A rabbit\'s body is built for spotting danger and running away fast.</figcaption></figure>'+
-  '<h3>The Thump Signal</h3>'+
-  '<p><span class="pn">4</span>If a rabbit sees danger, it may pound the ground with its strong back legs. This loud thump warns other rabbits nearby. Then the rabbit runs in a zigzag path back to its hiding place. Zigzagging makes it hard for a predator to follow.</p>'+
-  '<div class="fact tf" data-tf="fact"><b>Fast Facts</b><br>Some wild rabbits can run as fast as a car on a neighborhood street, up to about 25 miles per hour.<br>A rabbit\'s eyes are high on its head, so it can watch for danger while it eats.</div>',
+  '<div class="tf ttl" data-tf="title">Building a Viking Longship</div>'+
+  '<p><span class="pn">1</span>Long ago, the Vikings lived in the cold lands of the far north. Their most important tool was the longship. Building one took many workers and many weeks, and the steps had to happen in the right order.</p>'+
+  '<h3>Choosing the Trees</h3>'+
+  '<p><span class="pn">2</span>First, the builders walked into the forest to choose tall, straight oak trees. They cut the trees down with axes and dragged the logs to the shore.</p>'+
+  '<h3>The Backbone of the Ship</h3>'+
+  '<p><span class="pn">3</span>Next, they shaped the longest, strongest log into the <b class="bw">keel</b>. The keel is the long beam along the bottom of the ship. Everything else is built on top of it, so it had to come before anything else.</p>'+
+  '<h3>Planks, One by One</h3>'+
+  '<p><span class="pn">4</span>After that, workers split logs into thin boards called planks. They nailed the planks to the keel one at a time, starting at the bottom and working up. Each plank overlapped the one below it.</p>'+
+  '<h3>Keeping the Water Out</h3>'+
+  '<p><span class="pn">5</span>Then the builders pushed wool soaked in sticky tar into every crack between the planks. Without this step, water would leak in and the ship would sink.</p>'+
+  '<figure class="tf" data-tf="picture">'+SHIP_SVG+'<figcaption>The parts of a longship</figcaption></figure>'+
+  '<h3>Ready to Sail</h3>'+
+  '<p><span class="pn">6</span>Finally, they raised the tall mast, hung a big woolen sail, and set the oars in place. At last, the longship was ready to launch.</p>'+
+  '<div class="fact tf" data-tf="fact"><b>Did You Know?</b><br>A longship could float in water only about three feet deep. That let Vikings row right up rivers and land on beaches.</div>',
   q:[
-   {st:"before", s:"Look at the title and the headings. What will this selection mostly be about?", c:["How to take care of a pet rabbit","The ways a rabbit keeps itself safe","What rabbits like to eat","Where rabbits live in winter"], a:1, r:["R","Reread the title and headings: they tell you the topic before you read."], w:"The title says it: How Rabbits Stay Safe. The headings name three ways."},
-   {st:"during", s:"In paragraph 1, what does the word predator mean?", c:["An animal that hunts other animals for food","An animal that hides in a hole","A baby rabbit","An animal that eats only plants"], a:0, r:["E","Examine the words: bold words are explained right in the sentence."], w:"Paragraph 1 says it: an animal that hunts other animals for food is called a predator."},
-   {st:"during", s:"According to the selection, why are a rabbit's eyes on the sides of its head helpful?", c:["They help it see in the dark","They let it see almost all the way around without turning its head","They make it look bigger","They help it find food under the snow"], a:1, r:["D","Dig for evidence: find the section titled “Eyes on the Sides” and reread it."], w:"Paragraph 2: it can see almost all the way around its body without turning its head."},
-   {st:"during", s:"The drawing in the selection helps the reader understand —", c:["what color rabbits are","which body parts help a rabbit stay safe","how many babies a rabbit has","how a rabbit digs a burrow"], a:1, r:["A","Ask each answer: does the drawing really show this? Look at the labels."], w:"The labels point to the eyes, ears, and back legs, the parts that keep it safe."},
-   {st:"during", s:"What does a rabbit do right after it thumps the ground?", c:["It freezes and stays still","It eats more grass","It runs in a zigzag path to its hiding place","It turns its ears"], a:2, r:["D","Dig for evidence: find “thump” in paragraph 4, then read the very next sentence."], w:"Paragraph 4: it thumps, then it runs in a zigzag path back to its hiding place."},
-   {st:"after", s:"Which sentence best states the main idea of the selection?", c:["Foxes and hawks hunt rabbits.","Rabbits can run as fast as a car.","A rabbit's body and actions help it stay safe from predators.","A rabbit has long ears."], a:2, r:["A","Ask each answer: is it about the WHOLE selection, or just one part?"], w:"Every section shows one way a rabbit stays safe. The other choices are single details."}
+   {st:"before", k:"Sequence", s:"Look at the title and the headings. How is this selection most likely organized?", c:["It tells the steps of building a ship, in order","It compares two kinds of ships","It tells a story about one sailor","It lists facts about the ocean"], a:0, r:["R","Reread the headings from top to bottom. What do they walk you through?"], w:"The headings go from choosing trees to being ready to sail. That is steps in order: a sequence."},
+   {st:"during", k:"Sequence", s:"What did the builders do first?", c:["They shaped the keel","They raised the mast","They chose tall, straight oak trees","They sealed the cracks"], a:2, r:["D","Dig for evidence: find the time word “First” in the selection."], w:"Paragraph 2 starts with “First”: they chose tall, straight oak trees."},
+   {st:"during", k:"Word meaning", type:"type", s:"In paragraph 3, which word names the long beam along the bottom of the ship? Type the word.", answer:["keel"], r:["E","Examine the words: look for the bold word in paragraph 3."], w:"The keel is the ship’s backbone. Everything is built on top of it."},
+   {st:"during", k:"Sequence", type:"order", s:"Tap the steps in the order the builders did them.", items:["Seal the cracks","Add the planks","Shape the keel","Raise the mast"], answer:["Shape the keel","Add the planks","Seal the cracks","Raise the mast"], r:["D","Dig for evidence: find the time words Next, After that, Then, and Finally."], w:"Next the keel, after that the planks, then the cracks, finally the mast."},
+   {st:"during", k:"Sequence", s:"What would happen if the builders skipped the step in paragraph 5?", c:["The sail would tear","Water would leak in and the ship would sink","The oars would break","The ship would be too heavy to row"], a:1, r:["R","Reread paragraph 5. It tells you what happens “without this step.”"], w:"Paragraph 5 says without the wool and tar, water would leak in and the ship would sink."},
+   {st:"after", k:"Summary", s:"Which sentence best summarizes the selection?", c:["Vikings had big woolen sails.","Oak trees are tall and straight.","A longship could float in shallow water.","Vikings built a longship in order: they chose trees, shaped the keel, added planks, sealed the cracks, and then added the mast, sail, and oars."], a:3, r:["A","Ask each answer: does it tell the whole selection, or just one detail?"], w:"A summary tells all the main steps, in order, in a few words."}
   ]},
- {id:"backbone", em:"🦞", title:"Backbone or No Backbone?", kind:"Informational",
+ {id:"whysea", em:"🌊", title:"Why the Vikings Went to Sea", kind:"History · Skill: cause and effect",
   html:
-  '<div class="tf ttl" data-tf="title">Backbone or No Backbone?</div>'+
-  '<p><span class="pn">1</span>Scientists sort animals into groups to study them. One of the biggest ways to sort animals is to ask a simple question: Does this animal have a backbone?</p>'+
-  '<h3 class="tf" data-tf="heading">Animals With Backbones</h3>'+
-  '<p><span class="pn">2</span>An animal with a backbone is called a <b class="bw tf" data-tf="bold">vertebrate</b>. A backbone is a row of small bones down the middle of the back. Fish, frogs, snakes, birds, and rabbits are all vertebrates. You are a vertebrate too!</p>'+
-  '<h3>Animals Without Backbones</h3>'+
-  '<p><span class="pn">3</span>An animal without a backbone is called an <b class="bw">invertebrate</b>. Worms, snails, spiders, insects, and jellyfish are invertebrates. Most of the animals on Earth are invertebrates.</p>'+
-  '<p><span class="pn">4</span>Some invertebrates have a hard covering on the outside of their bodies instead of bones on the inside. This covering is called an <b class="bw">exoskeleton</b>. Crabs, lobsters, and beetles have exoskeletons. An exoskeleton protects the soft body inside, like a suit of armor. It cannot grow, so the animal must shed it and grow a new, bigger one.</p>'+
-  '<div class="tf" data-tf="picture"><table><caption class="small" style="caption-side:bottom;padding-top:6px">Chart: some animals in each group</caption><tr><th>Vertebrates</th><th>Invertebrates</th></tr><tr><td>fish</td><td>worm</td></tr><tr><td>frog</td><td>spider</td></tr><tr><td>bird</td><td>lobster</td></tr><tr><td>rabbit</td><td>snail</td></tr></table></div>'+
-  '<div class="fact tf" data-tf="fact"><b>Did You Know?</b><br>A lobster sheds its exoskeleton many times as it grows. Right after shedding, its new shell is soft, so it hides until the shell gets hard.</div>',
+  '<div class="tf ttl" data-tf="title">Why the Vikings Went to Sea</div>'+
+  '<p><span class="pn">1</span>About 1,200 years ago, many Vikings left their homes and sailed far away. Why would people leave the place where they grew up? Several things caused them to go.</p>'+
+  '<h3>Not Enough Good Land</h3>'+
+  '<p><span class="pn">2</span>The Viking lands had tall mountains, thick forests, and long, cold winters. Only a little of the land was good for farming. Families grew bigger, so there was not enough farmland for everyone. Because of this, some young Vikings sailed off to find new land.</p>'+
+  '<h3>Trading for Riches</h3>'+
+  '<p><span class="pn">3</span>Vikings also sailed to <b class="bw">trade</b>. To trade means to swap your goods for someone else’s goods. Vikings brought furs, walrus tusks, and iron. They swapped them for silver, silk, and spices. As a result, some Viking traders became very rich.</p>'+
+  '<h3>Raids by Surprise</h3>'+
+  '<p><span class="pn">4</span>Some Vikings sailed to raid towns along the coast and carry away treasure. Their longships could land right on a beach, so they often arrived before anyone saw them coming.</p>'+
+  '<div class="tf" data-tf="picture"><table><caption class="small" style="caption-side:bottom;padding-top:6px">Chart: why the Vikings went to sea</caption><tr><th>Cause</th><th>Effect</th></tr><tr><td>Not enough farmland</td><td>Sailed to find new land</td></tr><tr><td>Wanted silver, silk, and spices</td><td>Sailed to trade</td></tr><tr><td>Fast ships that could land on beaches</td><td>Raided towns by surprise</td></tr></table></div>'+
+  '<h3>New Homes Far Away</h3>'+
+  '<p><span class="pn">5</span>Over time, many Vikings decided to stay in the new places. They built farms in Iceland, England, and even Greenland. So the Viking world grew much bigger than their old homeland.</p>'+
+  '<div class="fact tf" data-tf="fact"><b>Clue Words</b><br>Words like <i>because</i>, <i>so</i>, and <i>as a result</i> point to a cause and its effect. The cause is why it happened. The effect is what happened.</div>',
   q:[
-   {st:"before", s:"Look at the title, the headings, and the chart. What will the reader most likely learn?", c:["How to catch a lobster","How animals are sorted by whether they have a backbone","Why rabbits run fast","How fish breathe underwater"], a:1, r:["R","Reread the title and headings: put them together to predict."], w:"The title asks the question, and the two headings and the chart sort animals into two groups."},
-   {st:"during", type:"type", s:"In paragraph 4, which word means a hard covering on the outside of an animal's body? Type the word.", answer:["exoskeleton"], r:["E","Examine the words: look for the bold word in paragraph 4."], w:"Paragraph 4 says the hard outside covering is called an exoskeleton."},
-   {st:"during", s:"According to the selection, which animal is a vertebrate?", c:["A spider","A snail","A frog","A worm"], a:2, r:["D","Dig for evidence: use the chart, or find the list in paragraph 2."], w:"Paragraph 2 and the chart both list the frog as a vertebrate."},
-   {st:"during", s:"Under which heading would a reader find information about worms and snails?", c:["Backbone or No Backbone?","Animals With Backbones","Animals Without Backbones","Did You Know?"], a:2, r:["R","Reread the question: it asks WHERE to look. Check what each heading is about."], w:"Worms and snails have no backbone, so they are under “Animals Without Backbones.”"},
-   {st:"during", s:"Why must a lobster shed its exoskeleton?", c:["Because it gets dirty","Because the exoskeleton cannot grow","Because predators break it","Because it is too heavy to swim"], a:1, r:["D","Dig for evidence: reread the last two sentences of paragraph 4."], w:"Paragraph 4: it cannot grow, so the animal must shed it and grow a bigger one."},
-   {st:"after", s:"Which is the best summary of the selection?", c:["Lobsters have hard shells that they shed.","Animals are sorted into vertebrates, which have backbones, and invertebrates, which do not. Some invertebrates have exoskeletons.","You are a vertebrate.","Scientists like to study animals."], a:1, r:["A","Ask each answer: a summary covers the important ideas from the beginning, middle, and end."], w:"It names both groups and the exoskeleton idea. The other choices are one detail each."}
+   {st:"before", k:"Cause and effect", s:"The title starts with “Why.” What will this selection most likely explain?", c:["How to sail a ship","What Vikings ate for dinner","The reasons the Vikings left home and went to sea","How tall the mountains were"], a:2, r:["R","Reread the title. A “why” title promises reasons."], w:"A “why” title tells you the selection will give causes: the reasons something happened."},
+   {st:"during", k:"Cause and effect", s:"According to paragraph 2, what caused some young Vikings to sail away?", c:["They were tired of the cold","Their ships were brand new","They wanted to see whales","There was not enough farmland for everyone"], a:3, r:["D","Dig for evidence: find “Because of this” in paragraph 2. What does “this” point back to?"], w:"Families grew bigger, so there was not enough farmland. That was the cause."},
+   {st:"during", k:"Word meaning", type:"type", s:"In paragraph 3, which word means to swap your goods for someone else’s goods? Type the word.", answer:["trade"], r:["E","Examine the words: look for the bold word in paragraph 3."], w:"To trade is to swap goods. Vikings traded furs for silver."},
+   {st:"during", k:"Cause and effect", s:"In paragraph 3, what was an effect of trading?", c:["Some traders became very rich","The winters got shorter","The mountains got smaller","The ships sank"], a:0, r:["E","Examine the words: find “As a result” in paragraph 3. The effect comes right after it."], w:"“As a result, some Viking traders became very rich.” Getting rich was the effect."},
+   {st:"during", k:"Cause and effect", type:"order", s:"Build the chain. Tap what happened, from the first cause to the last effect.", items:["Not enough farmland for everyone","Families grew bigger","Young Vikings sailed to find land","They built farms far away"], answer:["Families grew bigger","Not enough farmland for everyone","Young Vikings sailed to find land","They built farms far away"], r:["D","Dig for evidence: each effect causes the next thing. Start with what happened to the families in paragraph 2."], w:"Bigger families caused a land shortage, which caused sailing, which led to new farms."},
+   {st:"after", k:"Main idea", s:"Which sentence best explains why the Vikings went to sea?", c:["Vikings liked boats.","Vikings went to sea to find farmland, to trade, and to raid, and many stayed in the new places.","Vikings traded walrus tusks.","Viking winters were long."], a:1, r:["A","Ask each answer: does it give all the reasons, or only one?"], w:"The best answer names all the causes, not just one detail."}
   ]},
- {id:"chain", em:"🦊", title:"Who Eats Whom in the Meadow", kind:"Informational",
+ {id:"farm", em:"🌾", title:"Life on a Viking Farm", kind:"History · Skill: main idea and key details",
   html:
-  '<div class="tf ttl" data-tf="title">Who Eats Whom in the Meadow</div>'+
-  '<p><span class="pn">1</span>Every living thing needs energy to live and grow. In a meadow, energy passes from one living thing to the next when one eats another. This path of energy is called a food chain.</p>'+
-  '<h3 class="tf" data-tf="heading">Producers</h3>'+
-  '<p><span class="pn">2</span>A food chain starts with the sun. Plants like grass and clover use sunlight to make their own food. A living thing that makes its own food is called a <b class="bw tf" data-tf="bold">producer</b>.</p>'+
-  '<h3>Consumers</h3>'+
-  '<p><span class="pn">3</span>Animals cannot make their own food, so they eat other living things. An animal that eats is called a <b class="bw">consumer</b>. A rabbit is a consumer that eats grass and clover. A fox is a consumer that eats rabbits.</p>'+
-  '<figure class="tf" data-tf="picture">'+CHAIN_SVG+'<figcaption>A meadow food chain</figcaption></figure>'+
-  '<h3>Decomposers</h3>'+
-  '<p><span class="pn">4</span>When plants and animals die, <b class="bw">decomposers</b> such as mushrooms and worms break them down. This puts nutrients back into the soil. Then new grass can grow, and the chain begins again.</p>'+
-  '<div class="fact tf" data-tf="fact"><b>Think About It</b><br>If all the grass in a meadow disappeared, the rabbits would have less food. Then the foxes would have fewer rabbits to eat.</div>',
+  '<div class="tf ttl" data-tf="title">Life on a Viking Farm</div>'+
+  '<p><span class="pn">1</span>Most Vikings were not sailors or raiders. They were farmers. On a Viking farm, everyone worked hard all year long, even the children.</p>'+
+  '<h3>Work for Everyone</h3>'+
+  '<p><span class="pn">2</span>Men plowed the fields and planted barley and oats. They also fished and hunted. Women ran the house and the farm when the men were away. They made butter and cheese, and they wove cloth for clothes and sails on a tall <b class="bw">loom</b>, a wooden frame for weaving.</p>'+
+  '<h3>Children at Work</h3>'+
+  '<p><span class="pn">3</span>Viking children did not go to school. They learned by working. They fed the animals, collected eggs, and carried water. Older children learned to sail, to weave, and to fix tools.</p>'+
+  '<h3>Getting Ready for Winter</h3>'+
+  '<p><span class="pn">4</span>Summers were short, and winters were long and dark. In summer and fall, families dried fish, smoked meat, and stored hay for the animals. Without this food, they could go hungry before spring came.</p>'+
+  '<div class="tf" data-tf="picture"><table><caption class="small" style="caption-side:bottom;padding-top:6px">Chart: farm jobs in each season</caption><tr><th>Season</th><th>Jobs</th></tr><tr><td>Spring</td><td>Plow and plant</td></tr><tr><td>Summer</td><td>Fish and make hay</td></tr><tr><td>Fall</td><td>Harvest, dry and smoke food</td></tr><tr><td>Winter</td><td>Weave, fix tools, care for animals</td></tr></table></div>'+
+  '<h3>The Longhouse</h3>'+
+  '<p><span class="pn">5</span>The whole family lived together in a longhouse, one long room with a fire in the middle. In winter, some animals lived at one end to help keep everyone warm. In the evening, people sat by the fire and told stories.</p>'+
+  '<div class="fact tf" data-tf="fact"><b>Did You Know?</b><br>On long winter nights, Vikings played a board game called hnefatafl (say it: NEF-ah-tah-full). It is a little like chess.</div>',
   q:[
-   {st:"before", s:"Look at the headings: Producers, Consumers, Decomposers. How is this selection most likely organized?", c:["It tells a story about a fox","It explains the parts of a food chain, one section at a time","It compares two meadows","It gives steps for planting grass"], a:1, r:["R","Reread the headings in order: each one names a part."], w:"Each heading names one part of the food chain, so each section explains one part."},
-   {st:"during", s:"In paragraph 2, a producer is a living thing that —", c:["eats other animals","breaks down dead plants","makes its own food","lives in the soil"], a:2, r:["E","Examine the words: the bold word is explained in the same sentence."], w:"Paragraph 2: a living thing that makes its own food is called a producer."},
-   {st:"during", type:"order", s:"Use the diagram. Tap the living things in the order the energy moves, starting after the sun.", items:["Fox","Grass","Rabbit"], answer:["Grass","Rabbit","Fox"], r:["D","Dig for evidence: follow the arrows in the diagram from the sun."], w:"Sun → grass → rabbit → fox. The arrows point to who gets the energy."},
-   {st:"during", s:"The arrows in the diagram help the reader understand —", c:["how fast each animal runs","which way the energy moves in the food chain","how big each animal is","where the meadow is"], a:1, r:["R","Reread the caption and the note under the diagram."], w:"The note says the arrows point to the living thing that gets the energy."},
-   {st:"during", s:"Based on the box titled “Think About It,” what would most likely happen if all the grass disappeared?", c:["The foxes would have more food","The rabbits and then the foxes would have less food","The mushrooms would stop growing","Nothing would change"], a:1, r:["A","Ask each answer: test it against the box, one choice at a time."], w:"The box says the rabbits would have less food, and then the foxes would have fewer rabbits."},
-   {st:"after", s:"What is the selection mostly about?", c:["How foxes hunt","How energy moves from the sun through plants and animals in a food chain","Why mushrooms grow","How to find clover"], a:1, r:["A","Ask each answer: does it cover every section, not just one?"], w:"All four paragraphs explain how energy passes along the food chain."}
+   {st:"before", k:"Main idea", s:"Look at the headings and the chart. What will this selection mostly tell about?", c:["Viking ships and battles","How to play a board game","Why winter is cold","The work people did on a Viking farm all year"], a:3, r:["R","Reread the headings and the chart titles. What do most of them talk about?"], w:"The headings and the chart are about jobs and seasons on the farm."},
+   {st:"during", k:"Key details", s:"Which detail shows that children worked on the farm too?", c:["Children fed the animals, collected eggs, and carried water.","Men plowed the fields.","Summers were short.","The longhouse had a fire in the middle."], a:0, r:["R","Reread the question: it asks about children. Find the heading about children."], w:"Paragraph 3 lists the children’s jobs. That detail is the proof."},
+   {st:"during", k:"Word meaning", type:"type", s:"In paragraph 2, which word names a wooden frame for weaving cloth? Type the word.", answer:["loom"], r:["E","Examine the words: look for the bold word in paragraph 2."], w:"A loom is a wooden frame for weaving. Viking women wove sails on it."},
+   {st:"during", k:"Key details", s:"Why did families dry fish and store hay in summer and fall?", c:["To sell it at the market","Because fish tastes better dried","So people and animals would have food through the long winter","To make the longhouse warmer"], a:2, r:["D","Dig for evidence: reread the heading “Getting Ready for Winter” and the paragraph under it."], w:"Paragraph 4: without this food, they could go hungry before spring."},
+   {st:"during", k:"Key details", s:"Which detail does NOT support this main idea: “Everyone on a Viking farm worked hard all year”?", c:["Children carried water.","Women wove cloth for clothes and sails.","Vikings played a board game on winter nights.","Men fished and hunted."], a:2, r:["A","Ask each answer: does it show someone working? Cross out the ones that do."], w:"A board game is fun, not work. The other three are key details that support the main idea."},
+   {st:"after", k:"Main idea", s:"Which sentence best states the main idea of the selection?", c:["Vikings lived in longhouses.","On a Viking farm, everyone, even the children, worked hard all year to have what they needed.","Viking children did not go to school.","Winters were long and dark."], a:1, r:["A","Ask each answer: is it the big idea of the whole selection, or one detail?"], w:"The main idea is what the whole selection is about. The other choices are details."}
   ]}
 ];
 FILES.forEach(function(f){ f.q.forEach(function(q){ if(!q.type) q.type = "pick"; }); });
@@ -194,54 +212,54 @@ FILES.forEach(function(f){ f.q.forEach(function(q){ if(!q.type) q.type = "pick";
    Each right answer (any try) uncovers one clue: clue i belongs to question i.
    At the end the reader solves it in two taps: what happened, then the clue that proves it. */
 var CASES = {
- rabbits:{name:"The Case of the Early Warning",
-  intro:"At sunset, every rabbit in Meadow Warren dove underground. One minute later, a hawk swooped over the empty meadow. Somebody warned the whole warren in time. Who, and how?",
+ longship:{name:"The Case of the Leaky Boat",
+  intro:"The bunnies of Clover Hollow built their first boat, the Dandelion, using the Viking steps. On launch day it sank in the pond, right in front of everyone. The pages of the boat’s logbook blew all over the dock. What went wrong?",
   clues:[
-   {em:"📜", t:"Warren report: “We didn’t hear a squeak. We <b>felt</b> the warning come through the ground.”"},
-   {em:"🦅", t:"A hawk was circling high above the meadow at sunset, hunting for food."},
-   {em:"🌼", t:"Only one rabbit was outside: Juniper, eating clover at the meadow’s edge. She did not lift her head once."},
-   {em:"🐾", t:"At the meadow’s edge: two deep back-foot prints, side by side, pressed hard into the dirt."},
-   {em:"〰️", t:"From those prints, a zigzag trail of paw prints runs all the way to the burrow door."},
-   {em:"🕳️", t:"Clem was asleep deep in the burrow the whole evening. He woke up when everyone came tumbling in."}],
-  ask:"What happened?",
+   {em:"📜", t:"Captain Hazel’s note: “We built her in order, just like the Vikings. I think.”"},
+   {em:"🌿", t:"Logbook page: “First day: chose the straightest willow branches in the Hollow.”"},
+   {em:"🦴", t:"Logbook page: “Next: shaped the keel. Strong and straight.”"},
+   {em:"⛵", t:"Logbook page, written the <b>same day</b> as the planks: “Finally: mast up, sail on, oars in. Launch tomorrow!”"},
+   {em:"🪣", t:"Found on the dock: a full pot of sticky tar and a basket of wool. The lid has never been opened."},
+   {em:"🌊", t:"Diver’s report: water came in through thin cracks between the planks. The keel is not broken."}],
+  ask:"What went wrong with the Dandelion?",
   opts:[
-   {t:"Juniper spotted the hawk while she ate, thumped the ground to warn everyone, then zigzagged home", ok:true},
-   {t:"Clem heard the hawk and shouted a warning", no:"Clem was asleep deep in the burrow. And the warren says they did not hear a squeak."},
-   {t:"The wind banged a gate and scared everyone", no:"Wind does not leave back-foot prints, and it does not run in a zigzag."},
-   {t:"A badger digging nearby shook the ground", no:"Those are two back-foot prints side by side. That is a thump, not digging."}],
-  proof:[2,3,4], proofAsk:"Tap the clue that proves it was Juniper."},
- backbone:{name:"The Case of the Empty Shell",
-  intro:"Down at Clover Pond, the Bureau found a whole lobster shell lying on a rock. The lobster was not inside it. Was the lobster eaten? Or did something else happen?",
+   {t:"The keel was broken", no:"The diver says the keel is not broken. The water came in between the planks."},
+   {t:"They used the wrong branches", no:"The logbook says they chose the straightest branches, just like the Vikings chose straight trees."},
+   {t:"They skipped a step: they never sealed the cracks between the planks with wool and tar", ok:true},
+   {t:"The sail was too heavy and tipped the boat over", no:"The diver found water coming in through cracks. A tipped boat would not have that."}],
+  proof:[3,4], proofAsk:"Tap the clue that proves they skipped a step."},
+ whysea:{name:"The Case of the Empty Burrows",
+  intro:"This spring, half the burrows on Burrowby Hill were empty. Nobody was hurt and nothing was stolen. The bunnies who left even packed their good teacups. Why did so many families leave?",
   clues:[
-   {em:"🗂️", t:"Bureau rule: sort every animal at the scene. Backbone, or no backbone?"},
-   {em:"🦞", t:"The empty shell is an <b>exoskeleton</b>: the hard covering from the outside of a lobster’s body."},
-   {em:"🐸", t:"Witness: a frog sat on the bank all night. “No fighting. No splashing. Very quiet night.”"},
-   {em:"🐌", t:"Snail tracks lead past the rock. A snail has no claws and no teeth that could open a shell."},
-   {em:"🔍", t:"The shell is whole: not cracked, not chewed. It split open neatly along the back."},
-   {em:"🪨", t:"Under the next rock, a lobster is hiding. Its shell is soft, and it is a little <b>bigger</b> than the empty one."}],
-  ask:"What happened to the lobster?",
+   {em:"🗂️", t:"Bureau rule: every effect has a cause. The empty burrows are the effect. Find the cause."},
+   {em:"🐰", t:"Town count: Burrowby Hill had 12 bunny families three years ago. This year it had 30."},
+   {em:"🥕", t:"Farm report: the carrot field is the same size it has always been. It can feed only about 15 families."},
+   {em:"🦊", t:"Fox watch: no foxes were seen near Burrowby Hill all year."},
+   {em:"✉️", t:"A letter from Clover Meadow: “Lots of open land here! Come plant carrots with us.”"},
+   {em:"🧳", t:"Tracks: the families walked away calmly, side by side, toward Clover Meadow, pulling full carts."}],
+  ask:"Why did the families leave?",
   opts:[
-   {t:"It shed its exoskeleton to grow, and it is hiding until its new shell gets hard", ok:true},
-   {t:"A heron ate it and left the shell", no:"Then the shell would be cracked or chewed, and the lobster would be gone. It is whole, and a soft lobster is hiding nearby."},
-   {t:"The frog stole it in the night", no:"The frog says it was a quiet night with no splashing. And a lobster is right under the next rock."},
-   {t:"The snail broke the shell open", no:"A snail has no claws or teeth, and nothing about the shell is broken."}],
-  proof:[4,5], proofAsk:"Tap the clue that proves the lobster was not eaten."},
- chain:{name:"The Case of the Hungry Foxes",
-  intro:"The fox family on Clover Hill is hungry. This month there are far fewer rabbits in the meadow to hunt. Everyone in the Hollow is blaming someone. What really went wrong?",
+   {t:"Foxes chased them away", no:"Fox watch saw no foxes all year, and the tracks show the families walked away calmly."},
+   {t:"There were too many families for one carrot field, so some moved to Clover Meadow, where there was open land", ok:true},
+   {t:"Someone stole their carrots", no:"Nothing was stolen. The field is simply too small for 30 families."},
+   {t:"They went on a short vacation", no:"They pulled full carts, packed their good teacups, and were invited to come plant. That is moving, not a vacation."}],
+  proof:[1,2], proofAsk:"Tap the clue that shows the cause."},
+ farm:{name:"The Case of the Lazy Farm Rumor",
+  intro:"A traveler told the whole Hollow: “Nobody works at Thistle Farm in winter. They just sit by the fire!” The Thistle family is upset. The Bureau must find out: is the rumor true?",
   clues:[
-   {em:"🧭", t:"Inspector’s note: everything in this meadow is linked. Follow the energy."},
-   {em:"🌱", t:"Grass and clover are producers. They make their own food from sunlight."},
-   {em:"➡️", t:"The meadow’s food chain: sun → grass → rabbit → fox."},
-   {em:"📷", t:"Photo from the hill: the sun is shining, but the east meadow grass is chewed down to the dirt. Hoofprints everywhere."},
-   {em:"🐐", t:"Neighbor’s report: a herd of goats got loose in the meadow two weeks ago and ate for days."},
-   {em:"🍄", t:"Mushrooms are popping up on an old log. They only break down things that have already died."}],
-  ask:"Why are the foxes hungry?",
+   {em:"🗣️", t:"The traveler visited Thistle Farm once, for five minutes, on a snowy night, and only peeked in the window."},
+   {em:"🧵", t:"In the barn: a loom with half of a new sail on it. The wool is fresh."},
+   {em:"🔨", t:"In the shed: a plow and three rakes with brand-new handles, next to a pile of fresh wood shavings."},
+   {em:"🐔", t:"The hens are fed and today’s eggs are already collected. Little Pip Thistle signed the egg chart."},
+   {em:"🥕", t:"Root cellar: rows of dried carrots and stored hay, enough to last until spring. Packed in the fall."},
+   {em:"🔥", t:"That snowy night, the family <b>was</b> sitting by the fire, telling stories, after a long day."}],
+  ask:"Is the rumor true?",
   opts:[
-   {t:"The loose goats ate the grass, so the rabbits had less food and left, so the foxes have fewer rabbits", ok:true},
-   {t:"The mushrooms ate the rabbits", no:"Mushrooms are decomposers. They break down things that have already died."},
-   {t:"The sun stopped shining on the meadow", no:"The photo shows the sun shining. The grass was chewed, not dried up."},
-   {t:"The foxes forgot how to hunt", no:"The foxes are hunting. There are just fewer rabbits, because the rabbits lost their food."}],
-  proof:[3,4], proofAsk:"Tap the clue that shows what happened to the grass."}
+   {t:"Yes. They sit by the fire all winter", no:"Then who wove the new sail, fixed the tools, and collected today’s eggs?"},
+   {t:"Yes. The hens do all the work", no:"Hens lay eggs, but Pip Thistle collected them and signed the chart."},
+   {t:"No, because they moved away for the winter", no:"They are right there. The family was by the fire, and today’s eggs were collected."},
+   {t:"No. The Thistles work hard in winter too: weaving, fixing tools, and caring for the animals. The traveler only saw them resting one night", ok:true}],
+  proof:[1,2,3], proofAsk:"Tap a clue that proves the Thistles work in winter."}
 };
 function boardHtml(){
   var c = CASES[G.f.id], picking = G.phase === "proof";
@@ -287,7 +305,7 @@ function topBar(){
 function home(){
   G = null;
   $("app").innerHTML = '<h1>Field Notes for the Bureau</h1>' + topBar().replace('<button class="ghost" data-act="home">← Case files</button>', '<span></span>') +
-    '<section class="paper"><p><b>Every detective reads the case file first.</b> These files are nonfiction. Each one hides a mystery. <b>Every right answer uncovers a clue</b> on the case board. Use the clues to solve the case at the end. Bonus: every <b>3 right answers</b> earns a <b>case break</b>: a clue key and one clue in Clover Hollow.</p>' +
+    '<section class="paper"><p><b>Every detective reads the case file first.</b> These files are nonfiction, and each one trains one reading skill. Each one hides a mystery. <b>Every right answer uncovers a clue</b> on the case board. Use the clues to solve the case at the end. Bonus: every <b>3 right answers</b> earns a <b>case break</b>: a clue key and one clue in Clover Hollow.</p>' +
     '<div class="read4"><div><b>R</b>Reread the question</div><div><b>E</b>Examine the words</div><div><b>A</b>Ask each answer</div><div><b>D</b>Dig for evidence</div></div></section>' +
     '<section class="paper"><h2>Pick a case file</h2><div class="picks">' + FILES.map(function(f){
       var d = S.done[f.id], going = S.cur && S.cur.fid === f.id;
@@ -369,7 +387,7 @@ function draw(){
 }
 function qHtml(){
   var q = G.f.q[G.qi], stage = q.st === "before" ? "Before reading: predict" : (q.st === "after" ? "After reading" : "During reading");
-  var h = '<div class="ask"><span class="stage">' + stage + '</span><p class="stem">' + q.s + '</p>';
+  var h = '<div class="ask"><span class="stage">' + stage + (q.k ? ' · ' + q.k : '') + '</span><p class="stem">' + q.s + '</p>';
   if(q.type === "pick"){
     h += '<div class="choices">' + q.c.map(function(t, i){ return '<button data-ch="' + i + '">' + String.fromCharCode(65 + i) + '. ' + t + '</button>'; }).join("") + '</div>' +
       '<p class="small">Tap a choice. Long-press or right-click a choice to cross it out.</p>';
