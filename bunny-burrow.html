@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Baloo+2:wght@700;800&display=swap">
 <style>
-/* Bunny Burrow: read silly words as whole words. Grade 1. Played with a coach. Silent. No timer, no score. No names. */
-:root{--bg:#f6f1e8;--card:#fff;--ink:#2e2418;--muted:#6b5d4b;--line:#e6dccb;--dirt:#b98a5a;--dirt-dark:#8a6238;--tunnel:#5a3d22;--glow:#fff3b0;--ok:#2e8a5c;--ok-soft:#e0f3e8;
+/* Bunny Burrow: read a silly word, then pick the voice that read it the same way. Grade 1. No timer, no score. No names. */
+:root{--bg:#f6f1e8;--card:#fff;--ink:#2e2418;--muted:#6b5d4b;--line:#e6dccb;--dirt:#b98a5a;--dirt-dark:#8a6238;--tunnel:#5a3d22;--pick:#fff3b0;--ok:#2e8a5c;--ok-soft:#e0f3e8;
   --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--body:"Lexend","Segoe UI",Arial,sans-serif}
-@media (prefers-color-scheme: dark){:root{--bg:#18140f;--card:#231d16;--ink:#f3ece2;--muted:#b5a690;--line:#3a3127;--dirt:#6e5236;--dirt-dark:#4d3923;--tunnel:#2a1d10;--glow:#5a5020;--ok:#7fd6a8;--ok-soft:#1c3329;color-scheme:dark}}
+@media (prefers-color-scheme: dark){:root{--bg:#18140f;--card:#231d16;--ink:#f3ece2;--muted:#b5a690;--line:#3a3127;--dirt:#6e5236;--dirt-dark:#4d3923;--tunnel:#2a1d10;--pick:#4a4220;--ok:#7fd6a8;--ok-soft:#1c3329;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 56px}
 main{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
@@ -36,47 +36,70 @@ p{margin:0}.small{font-size:.9rem;color:var(--muted)}
 .word .l{display:inline-block;padding:0 2px;border-bottom:4px solid transparent}
 .word.slow .l{border-bottom-color:var(--line)}
 .btn{font:inherit;font-weight:800;font-size:1.25rem;border-radius:999px;padding:14px 28px;cursor:pointer;border:3px solid var(--ink);background:var(--ink);color:var(--card)}
+.btn:disabled{opacity:.35;cursor:default}
 .btn.ghost{background:none;color:var(--ink);font-size:1rem;padding:8px 16px;border-width:2px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
 .tip{text-align:center;font-weight:600;min-height:1.6em}
 .big{font-size:3rem;text-align:center;line-height:1.2}
+.ears{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.ear{font:inherit;font-weight:800;font-size:1.1rem;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ear span{font-size:2.4rem;line-height:1}
+.ear.on{border-color:var(--ink);background:var(--pick)}
+.ear.no{opacity:.35}
+.ear.yes{border-color:var(--ok);background:var(--ok-soft)}
 button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.bun{transition:none}}
-@media (max-width:480px){.word{font-size:3.6rem}}
+@media (max-width:480px){.word{font-size:3.6rem}.ear{font-size:.95rem}}
 </style>
 </head>
 <body>
 <main>
   <header style="display:flex;flex-direction:column;gap:6px">
     <h1>🐇 Bunny Burrow</h1>
-    <p>The bunny digs to the carrot cellar. Read each silly word out loud as one whole word, and the bunny digs.</p>
+    <p>Read the silly word first. Then listen to three bunnies read it, and pick the one that read it just like you. Pick the right one and your bunny digs.</p>
   </header>
   <section id="pane" aria-live="polite"></section>
 </main>
 <script>
 (function(){
 "use strict";
+/* Each word: [shown word, right reading, wrong reading, wrong reading]. Each reading is a recorded clip. */
 var TUNNELS=[
- {id:"t1",title:"Short Tunnel",icon:"🕳️",hint:"short vowels",w:["zav","pim","gub","fot","nek","jad","rif","mog","sut","hib"]},
- {id:"t2",title:"Twisty Tunnel",icon:"🌀",hint:"two letters up front",w:["frop","stog","plid","crub","snaf","trem","blon","drib","spov","glet"]},
- {id:"t3",title:"Root Tunnel",icon:"🌱",hint:"sh, th, ch",w:["shom","thip","chab","shug","chog","thaz","wesh","mich","voth","shib"]},
- {id:"t4",title:"Deep Tunnel",icon:"💎",hint:"silent e",w:["zome","vabe","nide","jope","fute","kade","pime","gope","sude","hime"]}
+ {id:"t1",title:"Short Tunnel",icon:"🕳️",hint:"short vowels",w:[
+  ["zav","zav","zave","zuv"],["pim","pim","pime","pam"],["gub","gub","gud","goob"],["fot","fot","fote","fut"],["nek","neck","neek","nick"],
+  ["jad","jad","jab","jade"],["rif","riff","rife","raff"],["mog","mog","mug","mohg"],["sut","sutt","sat","soot"],["hib","hib","hid","hibe"]]},
+ {id:"t2",title:"Twisty Tunnel",icon:"🌀",hint:"two letters up front",w:[
+  ["frop","frop","fop","forp"],["stog","stog","sog","stug"],["plid","plid","pid","plide"],["crub","crub","cub","crib"],["snaf","snaff","saff","snafe"],
+  ["trem","trem","tem","term"],["blon","blon","bon","blun"],["drib","drib","dib","drub"],["spov","spov","pov","spove"],["glet","glet","get","gleet"]]},
+ {id:"t3",title:"Root Tunnel",icon:"🌱",hint:"sh, th, ch",w:[
+  ["shom","shom","som","chom"],["thip","thip","tip","ship"],["chab","chab","cab","shab"],["shug","shug","sug","chug"],["chog","chog","cog","shog"],
+  ["thaz","thaz","taz","haz"],["wesh","wesh","wes","wetch"],["voth","voth","vot","vosh"],["shib","shib","sib","chib"]]},
+ {id:"t4",title:"Deep Tunnel",icon:"💎",hint:"silent e",w:[
+  ["zome","zome","zom","zum"],["vabe","vabe","vab","vay bee"],["nide","nide","nid","need"],["jope","jope","jop","jo pee"]]}
 ];
-var KEY="bunnyBurrow.v1";
+var KEY="bunnyBurrow.v2";
 function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!d||typeof d!=="object")d={};d.done=d.done||{};return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
-var D=load(),T=null,wi=0,slow=false;
+var D=load(),T=null,wi=0,slow=false,stage="read",order=[],pick=-1,crossed={};
 function $(id){return document.getElementById(id)}
 function open(i){return i===0||!!D.done[TUNNELS[i-1].id]}
 
+/* Voice: the coach's own recordings, one clip per reading (word-1 is the right one). */
+var clip=null;
+function say(w,k){try{if(clip)clip.pause();clip=new Audio("audio/bunny-burrow/"+w+"-"+k+".mp3");clip.play().catch(function(){})}catch(e){}}
+
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function newWord(){stage="read";slow=false;pick=-1;crossed={};order=shuffle([1,2,3])}
+
 function home(){
+  if(clip)clip.pause();
   var h='<div class="card"><h2>Pick a tunnel</h2><div class="tunnels">'+TUNNELS.map(function(t,i){
     return '<button type="button" class="tn" data-t="'+i+'"'+(open(i)?"":" disabled")+'><span>'+(open(i)?t.icon:"🪨")+'</span>'+t.title+'<i>'+t.hint+'</i><b class="c">'+(D.done[t.id]?"🥕":"")+'</b></button>'}).join("")+'</div>';
   h+='<p class="small">Each tunnel opens the next one. Every tunnel ends at a carrot.</p>';
   if(TUNNELS.every(function(t){return D.done[t.id]}))h+='<p class="big">🐇🥕🥕🥕🥕</p><p style="text-align:center;font-weight:700">All four tunnels dug. The carrot cellar is full!</p>';
   h+='</div>';$("pane").innerHTML=h;
   Array.prototype.forEach.call(document.querySelectorAll("[data-t]"),function(b){b.addEventListener("click",function(){
-    T=TUNNELS[+b.getAttribute("data-t")];wi=0;slow=false;dig(false)})});
+    T=TUNNELS[+b.getAttribute("data-t")];wi=0;newWord();dig(false)})});
 }
 function track(){var n=T.w.length,h='<div class="dig" id="dig">';
   for(var i=0;i<n;i++)h+='<span class="seg'+(i<wi?" open":"")+'" data-i="'+i+'"></span>';
@@ -85,20 +108,36 @@ function placeBun(hop){var d=$("dig"),b=$("bun");if(!d||!b)return;
   function at(i){var el=i<T.w.length?d.querySelector('[data-i="'+i+'"]'):d.querySelector(".end");return (el.offsetLeft+el.offsetWidth/2-b.offsetWidth/2)+"px"}
   if(hop&&wi>0){b.style.transition="none";b.style.left=at(wi-1);void b.offsetWidth;b.style.transition=""}
   b.style.left=at(wi)}
+var BUNS=["🐰","🐇","🐰"],NAMES=["Bunny 1","Bunny 2","Bunny 3"];
 function dig(hop){
   var h='<div class="card"><div class="row" style="justify-content:space-between"><h2>'+T.icon+' '+T.title+'</h2><button type="button" class="btn ghost" id="back">All tunnels</button></div>'+track();
   if(wi>=T.w.length){
     D.done[T.id]=1;save();
     h+='<p class="big">🐇🥕</p><p class="tip">The bunny dug all the way to the carrot!</p><div class="row"><button type="button" class="btn" id="more">Pick a tunnel</button></div></div>';
     $("pane").innerHTML=h;placeBun(hop);$("more").addEventListener("click",home);$("back").addEventListener("click",home);return}
-  var w=T.w[wi];
+  var item=T.w[wi],w=item[0];
   h+='<div class="word'+(slow?" slow":"")+'">'+w.split("").map(function(c){return '<span class="l">'+c+'</span>'}).join("")+'</div>';
-  h+='<p class="tip">'+(slow?"Say each sound, then say it fast as one word.":"Read it as one whole word.")+'</p>';
-  h+='<div class="row"><button type="button" class="btn" id="go">I read it! Dig 🐾</button><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
+  if(stage==="read"){
+    h+='<p class="tip">'+(slow?"Say each sound, then say it fast as one word.":"Read it as one whole word. Say it out loud or in your head.")+'</p>';
+    h+='<div class="row"><button type="button" class="btn" id="go">I read it! 🐾</button><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
+  }else{
+    var tip=stage==="right"?"Yes! That bunny read it just like you.":(Object.keys(crossed).length?"Not that one. Look at the word again and listen to the others.":"Tap each bunny to hear it. Which one read it like you?");
+    h+='<p class="tip">'+tip+'</p><div class="ears">'+order.map(function(k,i){
+      var cls="ear"+(crossed[k]?" no":"")+(stage==="right"&&k===1?" yes":"")+(stage!=="right"&&pick===k?" on":"");
+      return '<button type="button" class="'+cls+'" data-k="'+k+'"'+(crossed[k]||stage==="right"?" disabled":"")+'><span>'+(crossed[k]?"💤":BUNS[i])+'</span>🔊 '+NAMES[i]+'</button>'}).join("")+'</div>';
+    if(stage==="right")h+='<div class="row"><button type="button" class="btn" id="next">Dig! 🐾</button></div></div>';
+    else h+='<div class="row"><button type="button" class="btn" id="ok"'+(pick<0?" disabled":"")+'>That one read it like me</button><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
+  }
   $("pane").innerHTML=h;placeBun(hop);
   $("back").addEventListener("click",home);
-  $("sl").addEventListener("click",function(){slow=!slow;dig(false)});
-  $("go").addEventListener("click",function(){wi++;slow=false;dig(true)});
+  if($("sl"))$("sl").addEventListener("click",function(){slow=!slow;dig(false)});
+  if($("go"))$("go").addEventListener("click",function(){stage="pick";slow=false;dig(false)});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-k]"),function(b){b.addEventListener("click",function(){
+    var k=+b.getAttribute("data-k");pick=k;say(w,k);dig(false)})});
+  if($("ok"))$("ok").addEventListener("click",function(){
+    if(pick===1){stage="right";say(w,1)}else{crossed[pick]=1;pick=-1}
+    dig(false)});
+  if($("next"))$("next").addEventListener("click",function(){wi++;newWord();dig(true)});
 }
 window.addEventListener("resize",function(){if(T)placeBun(false)});
 home();
