@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pup Trail</title>
+<meta name="description" content="Take your pup up a snowy mountain trail. Stack pancakes, teach tricks, find the ball and paint the cabin. Four bones open the cabin.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐕</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --paper:#F4F8FB; --paper-2:#E3EEF5; --card:#FFFFFF;
+  --ink:#1F2A33; --ink-2:#55646F; --rule:#D3E0EA;
+  --berry:#B8365C; --berry-soft:#FBE3EB; --leaf:#2E7D5B; --leaf-soft:#DDF0E6;
+  --sun:#C9860E; --sun-soft:#FCEFD2; --sea:#2A6F94; --sea-soft:#DEEDF5;
+  --d:"Baloo 2",system-ui,sans-serif; --b:"Figtree",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#111A21; --paper-2:#1A2630; --card:#1A2630; --ink:#EEF4F8; --ink-2:#B3C2CC; --rule:#2D3E4A;
+    --berry:#F0819F; --berry-soft:#3A1A26; --leaf:#72C79D; --leaf-soft:#142D22;
+    --sun:#EBB859; --sun-soft:#33270F; --sea:#7CB8D6; --sea-soft:#132833; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--b);font-size:19px;line-height:1.5;min-height:100vh;
+  background-image:radial-gradient(120% 70% at 50% -10%, var(--paper-2) 0%, transparent 60%)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--sun);outline-offset:3px;border-radius:12px}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.top a{color:var(--ink-2);font-weight:600;text-decoration:none;font-size:16px}
+.bones{font-family:var(--d);font-size:22px;font-weight:700;display:flex;gap:4px;align-items:center}
+.bones span{opacity:.25}.bones span.got{opacity:1}
+.card{background:var(--card);border:2px solid var(--rule);border-radius:26px;padding:clamp(18px,4vw,32px);
+  display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;box-shadow:0 6px 0 var(--rule)}
+h1{font-family:var(--d);font-size:clamp(32px,6vw,46px);line-height:1.1}
+h2{font-family:var(--d);font-size:clamp(26px,5vw,36px);line-height:1.15}
+.say{font-size:21px;max-width:40ch;text-wrap:balance}
+.hint{font-size:16px;color:var(--ink-2);max-width:46ch;min-height:1.5em}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{border:0;border-radius:16px;padding:14px 26px;font-weight:700;font-size:20px;background:var(--sea-soft);color:var(--sea);box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.btn.go{background:var(--leaf);color:#fff}
+.btn.small{font-size:16px;padding:9px 16px}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.btn[disabled]{opacity:.45;cursor:default}
+.ghost{background:none;border:2px solid var(--rule);border-radius:12px;padding:6px 12px;font-size:15px;font-weight:600;color:var(--ink-2)}
+input.name{font:inherit;font-size:26px;font-family:var(--d);text-align:center;padding:10px 16px;border-radius:16px;border:3px solid var(--rule);background:var(--paper);color:var(--ink);width:min(320px,90%)}
+/* trail map */
+.trail{display:flex;flex-direction:column-reverse;gap:14px;width:100%;max-width:520px;position:relative}
+.stop{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:22px;border:3px solid var(--rule);background:var(--paper-2);text-align:left}
+.stop:nth-child(even){margin-left:14%}.stop:nth-child(odd){margin-right:14%}
+.stop .e{font-size:44px;line-height:1}
+.stop .w{font-family:var(--d);font-weight:700;font-size:24px;line-height:1.1}
+.stop .s{font-size:15px;color:var(--ink-2)}
+.stop .ok{margin-left:auto;font-size:34px}
+.stop.done{border-color:var(--leaf);background:var(--leaf-soft)}
+.stop.cabin{border-color:var(--sun);background:var(--sun-soft);margin:0}
+.stop.locked{opacity:.6;cursor:default}
+/* pancakes */
+.pan-area{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-end;width:100%}
+.stack{display:flex;flex-direction:column-reverse;align-items:center;min-width:150px;min-height:240px;padding:12px 16px 8px;border-radius:20px;background:var(--paper-2);position:relative}
+.stack .layer{font-size:42px;line-height:.85}
+.stack .plate{font-size:15px;font-weight:700;color:var(--ink-2);margin-top:6px}
+.stack.order{background:var(--sun-soft);border:3px dashed var(--sun)}
+.stack .lbl{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:10px;padding:0 10px;font-size:15px;font-weight:700;white-space:nowrap}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;width:100%}
+.pick{background:var(--paper-2);border:3px solid transparent;border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pick .e{font-size:40px;line-height:1}
+.pick .w{font-weight:700;font-size:16px}
+.wiggle{animation:wig .4s}
+@keyframes wig{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* tricks */
+.pupbox{width:180px;height:160px;display:grid;place-items:center;border-radius:24px;background:var(--paper-2);position:relative}
+.pupbox .pup{font-size:90px;line-height:1;display:inline-block;transition:transform .5s}
+.pupbox .ic{position:absolute;top:8px;right:12px;font-size:34px}
+.t-sit .pup{transform:scaleY(.72) translateY(18px)}
+.t-down .pup{transform:scaleY(.55) scaleX(1.15) translateY(40px)}
+.t-roll .pup{animation:roll 1s infinite}
+.t-spin .pup{animation:spin 1s infinite}
+.t-jump .pup{animation:jump .8s infinite}
+.t-paw .pup{transform:rotate(-14deg)}
+.t-bow .pup{transform:rotate(18deg) translateY(10px)}
+@keyframes roll{to{transform:rotate(360deg)}}
+@keyframes spin{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes jump{0%,100%{transform:translateY(10px)}50%{transform:translateY(-30px)}}
+@media (prefers-reduced-motion:reduce){.pupbox .pup{animation:none!important}}
+.dots{display:flex;gap:8px;justify-content:center}
+.dots span{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:26px;background:var(--paper-2);border:2px solid var(--rule)}
+.dots span.fill{background:var(--leaf-soft);border-color:var(--leaf)}
+/* ball hunt */
+.field{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:460px}
+.pile{aspect-ratio:1;border-radius:50% 50% 18px 18px;border:0;background:linear-gradient(#fff,#DCE9F2);box-shadow:inset 0 -6px 0 #C3D6E4,0 3px 0 rgba(0,0,0,.08);font-size:36px;display:grid;place-items:center}
+.pile.dug{box-shadow:none}
+.pile.near{background:#FFD9C7}.pile.mid{background:#FCEFD2}.pile.far{background:#D6E8F7}
+.key{display:flex;gap:16px;justify-content:center;font-size:16px;font-weight:600;flex-wrap:wrap}
+.key i{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-3px;margin-right:5px}
+.sniffs{font-size:26px;letter-spacing:2px}
+/* paint */
+.canvas{width:100%;max-width:520px;border-radius:20px;overflow:hidden;border:3px solid var(--rule);background:#fff}
+.canvas svg{display:block;width:100%;height:auto}
+.canvas [data-part]{cursor:pointer;stroke:#3a3a3a;stroke-width:2}
+.pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sw{width:46px;height:46px;border-radius:50%;border:4px solid transparent;box-shadow:0 0 0 2px var(--rule)}
+.sw.on{border-color:var(--ink)}
+/* cabin */
+.cabin-scene{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
+.frame{width:220px;border:8px solid #8A5A2B;border-radius:6px;background:#fff}
+.frame svg{display:block;width:100%;height:auto}
+.shelf{width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px}
+.shelf a{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:var(--paper-2);text-decoration:none;color:var(--ink);font-weight:700;font-size:19px}
+.shelf a .e{font-size:34px}
+.party{font-size:60px;letter-spacing:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="./">← All games</a>
+    <div class="bones" id="bones" aria-label="Bones"></div>
+    <div class="row" style="gap:8px">
+      <button class="ghost" id="mapBtn">🗺️ Trail</button>
+      <button class="ghost" id="restart">↺ Start over</button>
+    </div>
+  </div>
+  <div class="card" id="app" aria-live="polite"></div>
+</div>
+<script>
+/* Pup Trail. Silent, no timer, no score. Wrong moves have a small, funny cost and never a mark.
+   SHELF: links to this player's reading games go here later. An empty list shows nothing. */
+const SHELF = [];
+
+const KEY = "pupTrail.v1";
+const STOPS = [
+  {id:"pancake", e:"🥞", w:"Pancake Hut", s:"Stack the order"},
+  {id:"trick",   e:"🎾", w:"Trick Meadow", s:"Teach your pup"},
+  {id:"ball",    e:"❄️", w:"Snowy Field", s:"Find the ball"},
+  {id:"paint",   e:"🎨", w:"Paint Rock",   s:"Paint the view"},
+];
+const fresh = () => ({pup:"", day:1, bones:{}, paint:{}, tricksKnown:["sit","down","paw"], learned:[]});
+let S = load();
+let V = {screen:"map"};      // what's on screen right now (not saved)
+
+function load(){ try{ return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY))||{}); }catch(e){ return fresh(); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const esc = t => String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pupName = () => S.pup ? esc(S.pup) : "your pup";
+const nBones = () => STOPS.filter(s=>S.bones[s.id]).length;
+function wiggle(el){ el.classList.remove("wiggle"); void el.offsetWidth; el.classList.add("wiggle"); }
+
+function topBar(){
+  $("#bones").innerHTML = STOPS.map(s=>`<span class="${S.bones[s.id]?"got":""}">🦴</span>`).join("");
+  $("#mapBtn").style.visibility = (V.screen==="map"||!S.pup) ? "hidden" : "visible";
+}
+$("#mapBtn").onclick = () => { V={screen:"map"}; render(); };
+let clearArmed = false;
+$("#restart").onclick = e => {
+  if(!clearArmed){ clearArmed=true; e.target.textContent="Tap again to clear"; setTimeout(()=>{clearArmed=false;e.target.textContent="↺ Start over";},3000); return; }
+  clearArmed=false; e.target.textContent="↺ Start over";
+  S=fresh(); save(); V={screen:"map"}; render();
+};
+
+function render(){
+  topBar();
+  if(!S.pup) return nameScreen();
+  ({map:mapScreen, pancake:pancakeScreen, trick:trickScreen, ball:ballScreen, paint:paintScreen, cabin:cabinScreen, bone:boneScreen})[V.screen]();
+}
+
+/* ---------- start: name the pup (one word, she types) ---------- */
+function nameScreen(){
+  app.innerHTML = `
+    <div style="font-size:84px;line-height:1">🐕</div>
+    <h1>Pup Trail</h1>
+    <p class="say">A pup and a snowy mountain. Earn a 🦴 at each stop. Four bones open the cabin at the top.</p>
+    <label class="say" for="nm"><b>What is your pup's name?</b></label>
+    <input class="name" id="nm" maxlength="16" autocomplete="off" spellcheck="false">
+    <button class="btn go" id="go">Start the trail</button>`;
+  const nm=$("#nm"); nm.focus();
+  const go=()=>{ const v=nm.value.trim(); if(!v){ wiggle(nm); nm.focus(); return; } S.pup=v; save(); render(); };
+  $("#go").onclick=go; nm.onkeydown=e=>{ if(e.key==="Enter") go(); };
+}
+
+/* ---------- the trail map ---------- */
+function mapScreen(){
+  const all = nBones()===STOPS.length;
+  app.innerHTML = `
+    <h2>${pupName()}'s trail · Day ${S.day}</h2>
+    <p class="say">Pick any stop. Each one gives a 🦴.</p>
+    <div class="trail">
+      ${STOPS.map(s=>`
+        <button class="stop ${S.bones[s.id]?"done":""}" data-go="${s.id}">
+          <span class="e">${s.e}</span>
+          <span><span class="w">${s.w}</span><br><span class="s">${s.s}</span></span>
+          <span class="ok">${S.bones[s.id]?"🦴":""}</span>
+        </button>`).join("")}
+      <button class="stop cabin ${all?"":"locked"}" data-go="cabin" ${all?"":"aria-disabled=\"true\""}>
+        <span class="e">${all?"🏡":"🔒"}</span>
+        <span><span class="w">The Cabin</span><br><span class="s">${all?"It's open! Go in.":`${nBones()} of 4 bones`}</span></span>
+      </button>
+    </div>`;
+  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.go;
+    if(id==="cabin" && !all){ wiggle(b); return; }
+    V={screen:id}; render();
+  });
+}
+
+function earn(id, line){
+  S.bones[id]=true; save();
+  V={screen:"bone", line}; render();
+}
+function boneScreen(){
+  const all = nBones()===STOPS.length;
+  app.innerHTML = `
+    <div style="font-size:90px;line-height:1">🦴</div>
+    <h2>You earned a bone!</h2>
+    <p class="say">${V.line}</p>
+    <p class="say"><b>${nBones()} of 4</b> ${all?"— the cabin is open!":""}</p>
+    <button class="btn go" id="back">${all?"Go to the cabin":"Back to the trail"}</button>`;
+  $("#back").onclick=()=>{ V={screen: all?"cabin":"map"}; render(); };
+}
+
+/* ---------- Pancake Hut: build the stack from the bottom up ---------- */
+const TOPS = [
+  {k:"pan", e:"🥞", w:"Pancake"}, {k:"blue", e:"🫐", w:"Berries"}, {k:"straw", e:"🍓", w:"Strawberry"},
+  {k:"nana", e:"🍌", w:"Banana"}, {k:"butter", e:"🧈", w:"Butter"}, {k:"choc", e:"🍫", w:"Chocolate"}, {k:"syrup", e:"🍯", w:"Syrup"},
+];
+const topping = k => TOPS.find(t=>t.k===k);
+function makeOrder(len){
+  const o=["pan"];
+  while(o.length<len-1){ o.push(o.length%2 ? pick(["blue","straw","nana","choc","butter"]) : "pan"); }
+  o.push(pick(["syrup","butter","straw","blue"]));
+  return o;
+}
+function pancakeScreen(){
+  if(!V.order){ V.round=0; newPanOrder(); }
+  const o=V.order, built=V.built;
+  app.innerHTML = `
+    <h2>🥞 Pancake Hut</h2>
+    <p class="say">Make the stack on the card. Start at the bottom.</p>
+    <div class="dots">${[0,1,2].map(i=>`<span class="${i<V.round?"fill":""}">${i<V.round?"🥞":""}</span>`).join("")}</div>
+    <div class="pan-area">
+      <div class="stack order"><span class="lbl">The order</span>
+        <span class="plate">🍽️</span>${o.map(k=>`<span class="layer">${topping(k).e}</span>`).join("")}</div>
+      <div class="stack" id="mine"><span class="lbl">Your plate</span>
+        <span class="plate">🍽️</span>${built.map(k=>`<span class="layer">${topping(k).e}</span>`).join("")}</div>
+    </div>
+    <p class="hint" id="h">${V.msg||""}</p>
+    <div class="picks">${TOPS.map(t=>`<button class="pick" data-k="${t.k}"><span class="e">${t.e}</span><span class="w">${t.w}</span></button>`).join("")}</div>`;
+  app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+    const want=o[built.length];
+    if(b.dataset.k===want){
+      built.push(want); V.msg="";
+      if(built.length===o.length){
+        V.round++;
+        if(V.round>=3){ const r=V; V={}; return earn("pancake", `Three stacks made. ${pupName()} got the crumbs. 🐕`); }
+        V.msg="Order up! Here comes the next one."; newPanOrder(true);
+      }
+      render();
+    } else {
+      V.msg = `${pupName()} ate the ${topping(b.dataset.k).w.toLowerCase()}! 🐕 Look at the card again.`;
+      render(); wiggle($("#mine"));
+    }
+  });
+}
+function newPanOrder(keepMsg){
+  const len = Math.min(3 + V.round + (S.day-1), 7);
+  V.order = makeOrder(len); V.built=[]; if(!keepMsg) V.msg="";
+}
+
+/* ---------- Trick Meadow: watch the tricks, then call them in order ---------- */
+const TRICKS = {
+  sit:{w:"Sit", ic:"⬇️"}, down:{w:"Down", ic:"🛏️"}, paw:{w:"Paw", ic:"🐾"}, roll:{w:"Roll", ic:"🔄"},
+  spin:{w:"Spin", ic:"🌀"}, jump:{w:"Jump", ic:"⤴️"}, bow:{w:"Bow", ic:"🙇"},
+};
+function pupCard(k, size){ return `<div class="pupbox t-${k||"none"}" ${size?`style="width:${size}px;height:${size*.9}px"`:""}><span class="pup">🐕</span>${k?`<span class="ic">${TRICKS[k].ic}</span>`:""}</div>`; }
+function trickScreen(){
+  if(!V.seq){ V.round=0; newTrickSeq(); }
+  const known=S.tricksKnown;
+  if(V.phase==="watch"){
+    const k=V.seq[V.i];
+    app.innerHTML = `
+      <h2>🎾 Trick Meadow</h2>
+      <p class="say">Watch what ${pupName()} does. Remember the order.</p>
+      <div class="dots">${V.seq.map((_,j)=>`<span class="${j<=V.i?"fill":""}">${j<=V.i?j+1:""}</span>`).join("")}</div>
+      ${pupCard(k)}
+      <h2>${TRICKS[k].w}</h2>
+      <button class="btn go" id="nx">${V.i<V.seq.length-1?"Next trick":"My turn"}</button>`;
+    $("#nx").onclick=()=>{ if(V.i<V.seq.length-1){V.i++;} else {V.phase="do"; V.got=0; V.msg="";} render(); };
+    return;
+  }
+  app.innerHTML = `
+    <h2>🎾 Your turn</h2>
+    <p class="say">Tap the tricks in the same order.</p>
+    <div class="dots">${V.seq.map((k,j)=>`<span class="${j<V.got?"fill":""}">${j<V.got?TRICKS[k].ic:j+1}</span>`).join("")}</div>
+    <div id="pb">${pupCard(V.last||null)}</div>
+    <p class="hint">${V.msg||""}</p>
+    <div class="picks">${known.map(k=>`<button class="pick" data-t="${k}"><span class="e">${TRICKS[k].ic}</span><span class="w">${TRICKS[k].w}</span></button>`).join("")}</div>
+    <button class="btn small" id="again">👀 Show me again</button>`;
+  $("#again").onclick=()=>{ V.phase="watch"; V.i=0; V.last=null; V.msg=""; render(); };
+  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.t; V.last=k;
+    if(k===V.seq[V.got]){
+      V.got++; V.msg="";
+      if(V.got===V.seq.length){
+        V.round++;
+        if(V.round>=3){ V={}; return earn("trick", `${pupName()} did every trick in order. Good pup! 🐕`); }
+        newTrickSeq(); V.msg="";
+      }
+      render();
+    } else {
+      V.msg=`${pupName()} did a ${TRICKS[k].w.toLowerCase()} and looks puzzled. Try again, or tap "Show me again."`;
+      render(); wiggle($("#pb"));
+    }
+  });
+}
+function newTrickSeq(){
+  const len=Math.min(2+V.round+(S.day-1),6);
+  const pool=S.tricksKnown; const seq=[];
+  while(seq.length<len){ const k=pick(pool); if(seq[seq.length-1]!==k || pool.length<2) seq.push(k); }
+  V.seq=seq; V.phase="watch"; V.i=0; V.got=0; V.last=null;
+}
+
+/* ---------- Snowy Field: dig for the ball, colors say close or far ---------- */
+const COLS=4, ROWS=3;
+function ballScreen(){
+  if(V.ball==null){ V.found=V.found||0; newHunt(); }
+  const max=6;
+  const left=Math.max(0,max-V.dug.filter(i=>i!==V.ball).length);
+  app.innerHTML = `
+    <h2>❄️ Snowy Field</h2>
+    <p class="say">The ball is under one snow pile. Tap to dig.</p>
+    <div class="dots">${[0,1,2].map(i=>`<span class="${i<V.found?"fill":""}">${i<V.found?"🎾":""}</span>`).join("")}</div>
+    <div class="key"><span><i style="background:#FFD9C7"></i>Hot: very close</span><span><i style="background:#FCEFD2"></i>Warm</span><span><i style="background:#D6E8F7"></i>Cold: far</span></div>
+    <div class="sniffs" aria-label="Sniffs left">${"🐾".repeat(left)}<span style="opacity:.2">${"🐾".repeat(max-left)}</span></div>
+    <div class="field">${Array.from({length:COLS*ROWS},(_,i)=>{
+      const d=V.dug.includes(i);
+      if(!d) return `<button class="pile" data-i="${i}" aria-label="Snow pile"></button>`;
+      const dist=Math.abs(i%COLS-V.ball%COLS)+Math.abs(Math.floor(i/COLS)-Math.floor(V.ball/COLS));
+      const c = i===V.ball ? "" : dist===1?"near":dist===2?"mid":"far";
+      return `<button class="pile dug ${c}" disabled>${i===V.ball?"🎾":""}</button>`;
+    }).join("")}</div>
+    <p class="hint">${V.msg||"Each dig uses one sniff 🐾."}</p>
+    ${V.done?`<button class="btn go" id="nx">${V.found>=3?"Get my bone":"Hide it again"}</button>`:""}`;
+  app.querySelectorAll(".pile[data-i]").forEach(b=>b.onclick=()=>{
+    if(V.done) return;
+    const i=+b.dataset.i; V.dug.push(i);
+    if(i===V.ball){ V.found++; V.done=true; V.msg=`Found it! ${pupName()} wants to play again.`; }
+    else if(V.dug.length>=max){ V.done=true; V.msg=`Out of sniffs. ${pupName()} took a nap. 💤 Let's hide it again.`; V.dug.push(V.ball); }
+    else V.msg="";
+    render();
+  });
+  const nx=$("#nx"); if(nx) nx.onclick=()=>{ if(V.found>=3){ V={}; return earn("ball", `Three balls found in the snow. ${pupName()} is very muddy. 🐕`); } newHunt(); render(); };
+}
+function newHunt(){ V.ball=Math.floor(Math.random()*COLS*ROWS); V.dug=[]; V.done=false; V.msg=""; }
+
+/* ---------- Paint Rock: color the mountain view ---------- */
+const COLORS=["#E63946","#F4A261","#F6D55C","#7BC67E","#2E7D5B","#7CC4EA","#2A6F94","#9B6BD3","#F49AC1","#8A5A2B","#FFFFFF","#3A3A3A"];
+const PARTS={sky:"#E9F2F8",sun:"#FFFFFF",far:"#FFFFFF",mtn:"#FFFFFF",cap:"#FFFFFF",snow:"#FFFFFF",tree1:"#FFFFFF",tree2:"#FFFFFF",wall:"#FFFFFF",roof:"#FFFFFF",door:"#FFFFFF",win:"#FFFFFF",smoke:"#FFFFFF"};
+function scene(fills, live){
+  const f=k=>fills[k]||PARTS[k];
+  const p=k=>live?`data-part="${k}"`:"";
+  return `<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mountain cabin picture">
+    <rect ${p("sky")} x="0" y="0" width="400" height="260" fill="${f("sky")}"/>
+    <circle ${p("sun")} cx="340" cy="52" r="28" fill="${f("sun")}"/>
+    <polygon ${p("far")} points="0,190 70,95 140,190" fill="${f("far")}"/>
+    <polygon ${p("mtn")} points="80,200 210,40 340,200" fill="${f("mtn")}"/>
+    <polygon ${p("cap")} points="178,80 210,40 242,80 226,72 210,86 194,72" fill="${f("cap")}"/>
+    <rect ${p("snow")} x="0" y="196" width="400" height="64" fill="${f("snow")}"/>
+    <polygon ${p("tree1")} points="40,226 62,160 84,226" fill="${f("tree1")}"/>
+    <polygon ${p("tree2")} points="350,232 370,176 390,232" fill="${f("tree2")}"/>
+    <path ${p("smoke")} d="M292 128 q-12 -14 0 -26 q12 -12 0 -26 q-8 -10 4 -18 l10 6 q-10 8 -2 16 q12 14 0 28 q-10 12 2 22 z" fill="${f("smoke")}"/>
+    <rect ${p("wall")} x="230" y="170" width="100" height="62" fill="${f("wall")}"/>
+    <polygon ${p("roof")} points="218,172 280,128 342,172" fill="${f("roof")}"/>
+    <rect ${p("door")} x="268" y="196" width="24" height="36" fill="${f("door")}"/>
+    <rect ${p("win")} x="242" y="184" width="18" height="18" fill="${f("win")}"/>
+    <rect ${p("win")} x="300" y="184" width="18" height="18" fill="${f("win")}"/>
+    <text x="150" y="246" font-size="34">🐕</text>
+  </svg>`;
+}
+function paintScreen(){
+  if(!V.fills){ V.fills=Object.assign({},S.paint); V.color=V.color||COLORS[0]; }
+  const painted=Object.keys(V.fills).length;
+  app.innerHTML = `
+    <h2>🎨 Paint Rock</h2>
+    <p class="say">Pick a color. Tap a part of the picture to paint it.</p>
+    <div class="pal">${COLORS.map(c=>`<button class="sw ${c===V.color?"on":""}" data-c="${c}" style="background:${c}" aria-label="color"></button>`).join("")}</div>
+    <div class="canvas">${scene(V.fills,true)}</div>
+    <p class="hint">${painted<5?`Paint at least 5 parts. (${painted} so far)`:"Looks great. Keep painting, or hang it up."}</p>
+    <button class="btn go" id="done" ${painted<5?"disabled":""}>Hang it in the cabin</button>`;
+  app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ V.color=b.dataset.c; render(); });
+  app.querySelectorAll("[data-part]").forEach(el=>el.onclick=()=>{ V.fills[el.dataset.part]=V.color; render(); });
+  $("#done").onclick=()=>{ if(painted<5) return; S.paint=V.fills; V={}; earn("paint", "Your painting is hanging in the cabin now. 🖼️"); };
+}
+
+/* ---------- The Cabin: the win ---------- */
+const NEW_TRICKS=["roll","spin","jump","bow"];
+function cabinScreen(){
+  const canLearn = NEW_TRICKS.filter(k=>!S.tricksKnown.includes(k));
+  app.innerHTML = `
+    <div class="party">🏡🔥🐕</div>
+    <h1>You made it to the cabin!</h1>
+    <p class="say">${pupName()} is warm by the fire. Your painting is on the wall.</p>
+    <div class="cabin-scene">
+      <div class="frame">${scene(S.paint,false)}</div>
+      <div style="font-size:64px;line-height:1">🥞<br>☕</div>
+    </div>
+    ${canLearn.length && !V.taught ? `
+      <h2>Teach ${pupName()} a new trick</h2>
+      <p class="say">Pick one. It joins Trick Meadow next time.</p>
+      <div class="picks">${canLearn.map(k=>`<button class="pick" data-n="${k}"><span class="e">${TRICKS[k].ic}</span><span class="w">${TRICKS[k].w}</span></button>`).join("")}</div>`
+    : V.taught ? `<p class="say">${pupName()} learned <b>${TRICKS[V.taught].w}</b>! 🎉</p>` : `<p class="say">${pupName()} knows every trick!</p>`}
+    ${SHELF.length?`<h2>📚 Your shelf</h2><div class="shelf">${SHELF.map(s=>`<a href="${esc(s.href)}"><span class="e">${s.e||"📖"}</span>${esc(s.w)}</a>`).join("")}</div>`:""}
+    <button class="btn go" id="newday">🌄 New day on the trail</button>
+    <p class="hint">A new day makes each stop a little bigger.</p>`;
+  app.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ S.tricksKnown.push(b.dataset.n); save(); V.taught=b.dataset.n; render(); });
+  $("#newday").onclick=()=>{ S.day++; S.bones={}; save(); V={screen:"map"}; render(); };
+}
+
+render();
+</script>
+</body>
+</html>
