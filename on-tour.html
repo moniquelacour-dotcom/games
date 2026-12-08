@@ -354,7 +354,7 @@ function passport(){
 function showRoute(){
   passport();
   var open=firstOpen();
-  var h='<div class="intro"><p><b>🌟 You are the headliner on a world tour!</b> Five cities. Every city starts with a warm-up show game, then four tour cards. Win a passport stamp in every city.</p>'+
+  var h='<div class="intro"><p><b>🌟 You are the headliner on a world tour!</b> Five cities. Four tour cards in each. Win a passport stamp in every city.</p>'+
     '<div class="how"><span style="background:#C2366F">🎯 Pick it</span><span style="background:#3D6BC9">🔎 Prove it</span><span style="background:#E8A317">⭐ First try = gold star</span><span style="background:#2F7A4F">🚆 Miss = reread &amp; retry</span></div></div>';
   if(open<0){setTimeout(function(){confetti(80);},200);}if(open<0)h+='<div class="show" style="margin-bottom:18px"><div class="big">\u{1F31F}</div><h2>Tour complete!</h2><p>Five cities, five stamps, '+allStars()+' gold stars. Take a bow.</p></div>';
   h+='<div class="route">'+STOPS.map(function(s,i){
@@ -450,7 +450,7 @@ function endWarm(){
 var S=null; // {si, qi, pick, out:[], tries, proofPick, stage:"pick"|"prove"|"done", ok}
 function openStop(si){
   var s=STOPS[si];
-  if(!P["warm:"+s.id]&&!s.qs.some(function(_,i){return P[qkey(s,i)];})){showWarm(si);return;}
+  /* warm-up off for now (8 Dec): Monique wants it redone as 3 tries */
   var qi=s.qs.findIndex(function(_,i){return !P[qkey(s,i)];});if(qi<0)qi=0;
   S={si:si,qi:qi};newCard();
 }
