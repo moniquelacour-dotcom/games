@@ -42,10 +42,19 @@ p{margin:0}.small{font-size:.9rem;color:var(--muted)}
 .tip{text-align:center;font-weight:600;min-height:1.6em}
 .big{font-size:3rem;text-align:center;line-height:1.2}
 .ears{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.ear{font:inherit;font-weight:800;font-size:1.1rem;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
-.ear span{font-size:2.4rem;line-height:1}
-.ear.on{border-color:var(--ink);background:var(--pick)}
-.ear.no{opacity:.35}
+.ear{font-size:1.05rem;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ear .pic{font-size:2.4rem;line-height:1}
+.ear i{font-style:normal;font-weight:700;color:var(--muted)}
+.ear.no{opacity:.55;background:var(--bg)}
+.lis,.pk{font:inherit;font-weight:800;font-size:1rem;border-radius:999px;padding:8px 10px;cursor:pointer;width:100%;border:2px solid var(--ink)}
+.lis{background:var(--card);color:var(--ink)}
+.pk{background:var(--ink);color:var(--card)}
+.msg{text-align:center;font-weight:700;font-size:1.15rem;border-radius:16px;padding:10px 14px;background:var(--bg)}
+.msg.try{background:var(--pick)}
+.msg.good{background:var(--ok-soft);color:var(--ok)}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion: reduce){.shake{animation:none}}
 .ear.yes{border-color:var(--ok);background:var(--ok-soft)}
 button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.bun{transition:none}}
@@ -80,7 +89,7 @@ var TUNNELS=[
 var KEY="bunnyBurrow.v2";
 function load(){var d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!d||typeof d!=="object")d={};d.done=d.done||{};return d}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
-var nudge=false,D=load(),T=null,wi=0,slow=false,stage="read",order=[],pick=-1,crossed={};
+var lastWrong=0,D=load(),T=null,wi=0,slow=false,stage="read",order=[],crossed={};
 function $(id){return document.getElementById(id)}
 function open(i){return i===0||!!D.done[TUNNELS[i-1].id]}
 
@@ -89,7 +98,7 @@ var clip=null;
 function say(w,k){try{if(clip)clip.pause();clip=new Audio("audio/bunny-burrow/"+w+"-"+k+".mp3");clip.play().catch(function(){})}catch(e){}}
 
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function newWord(){stage="read";slow=false;pick=-1;crossed={};order=shuffle([1,2,3])}
+function newWord(){lastWrong=0;stage="read";slow=false;crossed={};order=shuffle([1,2,3])}
 
 function home(){
   if(clip)clip.pause();
@@ -121,24 +130,28 @@ function dig(hop){
     h+='<p class="tip">'+(slow?"Say each sound, then say it fast as one word.":"Read it as one whole word. Say it out loud or in your head.")+'</p>';
     h+='<div class="row"><button type="button" class="btn" id="go">I read it! 🐾</button><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
   }else{
-    var left=order.map(function(k,i){return crossed[k]?null:NAMES[i]}).filter(Boolean);
-    var tip=stage==="right"?"Yes! That bunny read it just like you.":nudge?"First tap a bunny to hear it.":(Object.keys(crossed).length?(pick<0?"Not that one. Look at the word again, then tap "+left.join(" or ")+" to listen.":"Is that how you read it? Tap the big button if it is."):(pick<0?"Tap each bunny to hear it. Which one read it like you?":"Is that how you read it? Tap the big button if it is, or listen to another bunny."));
-    nudge=false;
-    h+='<p class="tip">'+tip+'</p><div class="ears">'+order.map(function(k,i){
-      var cls="ear"+(crossed[k]?" no":"")+(stage==="right"&&k===1?" yes":"")+(stage!=="right"&&pick===k?" on":"");
-      return '<button type="button" class="'+cls+'" data-k="'+k+'"'+(crossed[k]||stage==="right"?" disabled":"")+'><span>'+(crossed[k]?"💤":BUNS[i])+'</span>🔊 '+NAMES[i]+'</button>'}).join("")+'</div>';
+    var msg="",mcls="";
+    if(stage==="right"){msg="Yes! That bunny read it just like you! 🎉";mcls="good"}
+    else if(lastWrong){msg="Not that one. Look at the word again and try another bunny.";mcls="try"}
+    else msg="Tap 🔊 to hear each bunny. Then tap the one that read it like you.";
+    h+='<p class="msg '+mcls+'">'+msg+'</p><div class="ears">'+order.map(function(k,i){
+      var gone=crossed[k],win=stage==="right"&&k===1;
+      var cls="ear"+(gone?" no":"")+(win?" yes":"")+(gone&&k===lastWrong?" shake":"");
+      var inner='<span class="pic">'+(gone?"💤":win?"⭐":BUNS[i])+'</span><b>'+NAMES[i]+'</b>';
+      if(gone)inner+='<i>Not this one</i>';
+      else if(stage!=="right")inner+='<button type="button" class="lis" data-k="'+k+'">🔊 Listen</button><button type="button" class="pk" data-p="'+k+'">This one!</button>';
+      return '<div class="'+cls+'">'+inner+'</div>'}).join("")+'</div>';
     if(stage==="right")h+='<div class="row"><button type="button" class="btn" id="next">Dig! 🐾</button></div></div>';
-    else h+='<div class="row"><button type="button" class="btn" id="ok">That one read it like me</button><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
+    else h+='<div class="row"><button type="button" class="btn ghost" id="sl">'+(slow?"Back to one word":"Stretch it out")+'</button></div></div>';
   }
   $("pane").innerHTML=h;placeBun(hop);
   $("back").addEventListener("click",home);
   if($("sl"))$("sl").addEventListener("click",function(){slow=!slow;dig(false)});
   if($("go"))$("go").addEventListener("click",function(){stage="pick";slow=false;dig(false)});
-  Array.prototype.forEach.call(document.querySelectorAll("[data-k]"),function(b){b.addEventListener("click",function(){
-    var k=+b.getAttribute("data-k");pick=k;say(w,k);dig(false)})});
-  if($("ok"))$("ok").addEventListener("click",function(){
-    if(pick<0){nudge=true}else if(pick===1){stage="right";say(w,1)}else{crossed[pick]=1;pick=-1}
-    dig(false)});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-k]"),function(b){b.addEventListener("click",function(){say(w,+b.getAttribute("data-k"))})});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-p]"),function(b){b.addEventListener("click",function(){
+    var k=+b.getAttribute("data-p");if(k===1){stage="right";lastWrong=0;say(w,1)}else{crossed[k]=1;lastWrong=k}
+    dig(false)})});
   if($("next"))$("next").addEventListener("click",function(){wi++;newWord();dig(true)});
 }
 window.addEventListener("resize",function(){if(T)placeBun(false)});
