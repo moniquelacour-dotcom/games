@@ -46,14 +46,67 @@ button{font:inherit;cursor:pointer;color:inherit}
 .pick b{display:block;font-size:19px;line-height:1.2}
 .pick.did{border-color:var(--mint)}
 /* the walk */
-.walk{position:relative;height:96px;border-radius:18px;background:linear-gradient(#bfe6ff 0 55%,var(--grass) 55%);overflow:hidden}
+.walk{position:relative;height:150px;border-radius:18px;background:linear-gradient(#bfe6ff 0 58%,var(--grass) 58%);overflow:hidden}
+/* one scene per story */
+.walk.th-pancakes{background:linear-gradient(#ffe7b0 0 58%,#9fd474 58%)}
+.walk.th-biggame{background:linear-gradient(#a9dcff 0 50%,#5fbf4a 50%)}
+.walk.th-hill{background:linear-gradient(#cfe9ff 0 40%,#b7d98f 40% 58%,#9cc46f 58%)}
+.walk.th-showtime{background:linear-gradient(#3b2a6b 0 58%,#8a3b5c 58%)}
+.walk.th-tacos{background:linear-gradient(#ffb36b 0 30%,#ffd59a 30% 58%,#c9b07a 58%)}
+.walk.th-creek{background:linear-gradient(#bfe6ff 0 52%,#7cc4e8 52% 62%,#6fb84c 62%)}
+.walk .deco{position:absolute;bottom:64px;font-size:34px;transform:translateX(-50%);opacity:.9}
+.walk .thing{position:absolute;bottom:26px;font-size:30px;transform:translateX(-50%);z-index:1}
+.walk .thing.met{animation:met 1s ease forwards}
+.walk .thing.gone{opacity:.3}
+@keyframes met{35%{transform:translate(-50%,-34px) scale(1.4)}100%{transform:translate(-50%,0) scale(1);opacity:.3}}
+.walk .ew{position:absolute;bottom:2px;width:118px;transform:translateX(-50%);transition:left .9s ease;z-index:2}
+.walk .ew.hop{animation:hop .45s ease 2}
+.walk .echo{width:100%;height:auto;display:block;overflow:visible}
+.bub{position:absolute;bottom:88%;left:62%;background:#fff;color:var(--ink);border-radius:14px;padding:2px 12px;font-weight:800;font-size:20px;box-shadow:0 3px 0 #0002;white-space:nowrap;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.bub.on{opacity:1;transform:none}
+/* Echo (same drawing as Echo's Trick School) */
+.echo .tail{transform-origin:62px 112px;animation:wag .5s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(18deg)}}
+.echo .bod{transform-origin:160px 190px;transition:transform .45s ease}
+.echo .legs-back,.echo .legs-front,.echo .head{transition:transform .45s ease}
+.echo .legs-back{transform-origin:95px 150px}.echo .legs-front{transform-origin:200px 150px}.echo .head{transform-origin:215px 110px}
+.echo .paw{transform-origin:208px 150px;transition:transform .3s ease}
+.echo .ball,.echo .zzz,.echo .shut,.echo .tongue{opacity:0;transition:opacity .2s}
+.echo.happy .tongue{opacity:1}
+.echo.proud .open{opacity:0}.echo.proud .shut{opacity:1}.echo.proud .tongue{opacity:1}
+.echo.sleepy .open{opacity:0}.echo.sleepy .shut,.echo.sleepy .zzz{opacity:1}.echo.sleepy .tail{animation:none}
+.echo.sleepy .bod{transform:translateY(34px)}.echo.sleepy .legs-back,.echo.sleepy .legs-front{transform:scaleY(.15)}.echo.sleepy .head{transform:rotate(18deg)}
+.echo.sit .bod{transform:rotate(-14deg) translateY(10px)}.echo.sit .legs-back{transform:scaleY(.45)}
+.echo.down .bod{transform:translateY(34px)}.echo.down .legs-back,.echo.down .legs-front{transform:scaleY(.15)}
+.echo.shake .bod{transform:rotate(-14deg) translateY(10px)}.echo.shake .legs-back{transform:scaleY(.45)}.echo.shake .paw{transform:rotate(-70deg)}
+.echo.spin .bod{animation:spin .9s ease-in-out}
+.echo.jump .bod{animation:jump .8s ease-in-out}
+.echo.roll .bod{animation:roll 1.1s ease-in-out}
+.echo.fetch .bod{animation:fetch 1.8s ease-in-out}.echo.fetch .ball{opacity:1;animation:ballf 1.8s ease-in-out}
+.echo.dance .bod{animation:dance .9s ease-in-out 2}
+.echo.tilt .head{transform:rotate(-22deg)}
+.echo.zoom .bod{animation:spin .6s ease-in-out,jump .8s ease-in-out}
+@keyframes dance{25%{transform:translateY(-24px) rotate(-10deg)}50%{transform:none}75%{transform:translateY(-24px) rotate(10deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes jump{40%{transform:translateY(-90px)}60%{transform:translateY(-90px)}}
+@keyframes roll{0%{transform:translateY(34px) rotate(0)}100%{transform:translateY(34px) rotate(360deg)}}
+@keyframes fetch{35%{transform:translateX(220px) scaleX(1)}50%{transform:translateX(220px) scaleX(-1)}85%{transform:translateX(0) scaleX(-1)}100%{transform:none}}
+@keyframes ballf{0%{transform:translate(0,0)}30%{transform:translate(210px,-40px)}100%{transform:translate(0,0)}}
+/* home: Echo and his finds */
+.homeecho{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+.homeecho .echo{width:min(220px,60vw)}
+.homeecho .hi{font-weight:800;font-size:22px;max-width:320px}
+.finds{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:34px}
+.finds span{width:54px;height:54px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.finds span.no{opacity:.35;font-size:22px}
+.prize{font-size:64px;animation:met2 1s ease}
+@keyframes met2{40%{transform:scale(1.5) rotate(-10deg)}}
+@media (prefers-reduced-motion:reduce){.echo *,.walk .thing,.prize{animation:none!important;transition:none!important}.walk .ew{transition:none}.walk .ew.hop{animation:none}}
 .walk .path{position:absolute;left:0;right:0;bottom:12px;height:20px;background:var(--path);border-radius:10px}
 .walk .step{position:absolute;bottom:18px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#c9a46a}
 .walk .step.done{background:var(--accent2)}
 .walk .goal{position:absolute;right:6px;bottom:22px;font-size:34px}
-.walk .dog{position:absolute;bottom:22px;font-size:44px;line-height:1;transform:translateX(-50%) scaleX(-1);transition:left .9s ease}
-.walk .dog.hop{animation:hop .45s ease 2}
-@keyframes hop{50%{bottom:40px}}
+@keyframes hop{50%{bottom:20px}}
 /* sentences and scoops */
 .big{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px;font-size:clamp(26px,6.5vw,36px);font-weight:700;padding:20px 10px;border-radius:20px;background:var(--soft);line-height:1.3}
 .scoop{white-space:nowrap;padding:0 6px 10px;border-bottom:4px solid var(--accent);border-radius:0 0 50% 50% / 0 0 18px 18px}
@@ -88,19 +141,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .tell{background:#eaf6ff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;width:100%}
 .tell .msg{background:#fff;border:2px dashed #3d7be0;border-radius:12px;padding:10px 14px;font-size:18px;user-select:all}
 .brk .word{font-size:44px;font-weight:800;color:var(--accent2);letter-spacing:.04em;margin:0}
-.bigdog{font-size:90px;line-height:1;transform:scaleX(-1);display:inline-block}
 .trick{font-size:24px;padding:12px 26px}
-.fx-sit{animation:fsit .6s ease forwards}.fx-spin{animation:fspin .9s ease}.fx-jump{animation:fjump .8s ease 2}
-.fx-fetch{animation:ffetch 1.6s ease}.fx-roll{animation:froll 1s ease}.fx-shake{animation:fshake .5s ease 3}.fx-tilt{animation:ftilt .6s ease}
-@keyframes fsit{to{transform:scaleX(-1) scaleY(.75) translateY(14px)}}
-@keyframes fspin{to{transform:scaleX(-1) rotate(360deg)}}
-@keyframes fjump{50%{transform:scaleX(-1) translateY(-50px)}}
-@keyframes ffetch{40%{transform:scaleX(-1) translateX(-160px)}60%{transform:scaleX(1) translateX(160px)}100%{transform:scaleX(-1)}}
-@keyframes froll{to{transform:scaleX(-1) rotate(-360deg)}}
-@keyframes fshake{50%{transform:scaleX(-1) rotate(-12deg)}}
-@keyframes ftilt{50%{transform:scaleX(-1) rotate(18deg)}}
-@media (prefers-reduced-motion:reduce){[class*="fx-"]{animation:none!important}}
-@media (prefers-reduced-motion:reduce){.walk .dog{transition:none}.walk .dog.hop,.fly{animation:none}}
+@media (prefers-reduced-motion:reduce){.fly{animation:none}}
 </style>
 </head>
 <body>
@@ -180,8 +222,8 @@ function readEcho(){ try{ var s = JSON.parse(localStorage.getItem(ECHO_KEY) || "
 function writeEcho(s){ try{ localStorage.setItem(ECHO_KEY, JSON.stringify(s)); return true; }catch(e){ return false; } }
 function addTreats(n){ var s = readEcho(); s.treats = (+s.treats || 0) + n; writeEcho(s); return s.treats; }
 function setEchoPlace(p){ var s = readEcho(); s.place = p; writeEcho(s); }
-var mine = {did:[]};
-try{ var m = JSON.parse(localStorage.getItem(MY_KEY) || "null"); if(m && Array.isArray(m.did)) mine.did = m.did; }catch(e){}
+var mine = {did:[], last:0};
+try{ var m = JSON.parse(localStorage.getItem(MY_KEY) || "null"); if(m && Array.isArray(m.did)) mine.did = m.did; if(m && m.last) mine.last = +m.last; }catch(e){}
 function saveMine(){ try{ localStorage.setItem(MY_KEY, JSON.stringify(mine)); }catch(e){} }
 
 /* ---- Coach's voice (only when a button is tapped) ---- */
@@ -239,30 +281,95 @@ var G = {p:null, i:0, phase:"say", marks:{}, steps:0, paid:false};
 function home(){
   stopSound(); stopMe();
   var t = +readEcho().treats || 0;
+  /* Echo naps if nobody has walked him in 2 days. Tapping him wakes him up. */
+  var sleepy = mine.last && (Date.now() - mine.last > 2 * 864e5);
+  var finds = P.map(function(p){ var th = theme(p.id); return mine.did.indexOf(p.id) >= 0 ? '<span title="' + esc(th.name) + '">' + th.prize + '</span>' : '<span class="no">?</span>'; }).join("");
   $("app").innerHTML =
     '<h1>Echo\'s Scoop Walk</h1>' +
-    '<section class="card"><p>Echo wants to go for a walk! Read in <b>scoops</b>: the words in a scoop go together, with no stops in between. Finish a story and Echo earns treats for <b>Trick School</b>.</p>' +
+    '<section class="card"><div class="homeecho"><button data-act="pet" id="homedog" aria-label="Pet Echo" style="padding:0;border:none;background:none">' + echoSvg(sleepy ? "sleepy" : "happy") + '</button>' +
+    '<p class="hi" id="hi">' + (sleepy ? "Echo is asleep. Tap to wake him!" : "Tap Echo to say hi!") + '</p></div>' +
+    '<p class="small" style="text-align:center;margin:0">Echo\'s finds</p><div class="finds">' + finds + '</div></section>' +
+    '<section class="card"><p style="text-align:center;font-weight:800;margin:0">Read in scoops. Echo earns treats! 🦴</p>' +
     '<div class="steps3"><span>👀 See it</span><span>🗣 Read it</span><span>✏️ Find it</span></div>' +
     '<div class="row"><span class="chip">🦴 Echo has ' + t + ' treat' + (t === 1 ? '' : 's') + '</span></div></section>' +
     (justOpened ? '<section class="card unlocked"><b>🔓 New story unlocked: ' + esc((P.filter(function(p){ return p.id === justOpened; })[0] || {title:"a new story"}).title) + '!</b></section>' : '') +
     '<section class="card"><h2>Pick a story</h2><div class="picks">' + P.map(function(p){
       var did = mine.did.indexOf(p.id) >= 0, open = isOpen(p.id);
-      if(!open) return '<button class="pick locked" disabled aria-disabled="true"><span class="ic" aria-hidden="true">🔒</span><span><b>' + esc(p.title) + '</b><span class="small">Coach unlocks this one with you</span></span></button>';
+      if(!open) return '<button class="pick locked" disabled aria-disabled="true"><span class="ic" aria-hidden="true">🔒</span><span><b>' + esc(p.title) + '</b><span class="small">🔒 Coach opens this</span></span></button>';
       return '<button class="pick' + (did ? ' did' : '') + '" data-pick="' + p.id + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><b>' + esc(p.title) + '</b><span class="small">' + p.u.length + ' sentences' + (did ? ' · walked ✓' : '') + '</span></span></button>';
     }).join("") + '</div></section>' +
-    '<div class="row"><a class="btn ghost" href="echo-tricks.html" style="text-decoration:none">🐶 Go to Echo\'s Trick School</a></div>' +
-    '<p class="small" style="text-align:center">No timer. Anything you record stays on this device.</p>';
+    '<div class="row"><a class="btn ghost" href="echo-tricks-one.html" style="text-decoration:none">🐶 Do a trick with Echo</a></div>' +
+    '';
 }
 
+/* ---- Echo: the same drawing as Echo's Trick School, with faces ---- */
+function echoSvg(mood){
+  return '<svg class="echo' + (mood ? ' ' + mood : '') + '" viewBox="0 0 330 210" aria-hidden="true"><g class="bod">' +
+    '<path class="tail" d="M66 112 C40 98 34 74 46 60" stroke="#8a5528" stroke-width="12" fill="none" stroke-linecap="round"/>' +
+    '<g class="legs-back"><rect x="82" y="128" width="20" height="58" rx="9" fill="#9a6232"/><rect x="108" y="128" width="20" height="58" rx="9" fill="#a8703c"/></g>' +
+    '<g class="legs-front"><rect x="178" y="128" width="20" height="58" rx="9" fill="#a8703c"/><g class="paw"><rect x="200" y="128" width="20" height="58" rx="9" fill="#9a6232"/></g></g>' +
+    '<ellipse cx="148" cy="122" rx="82" ry="40" fill="#b77a41"/><ellipse cx="150" cy="134" rx="50" ry="18" fill="#e6c49a"/>' +
+    '<g class="head"><ellipse cx="236" cy="86" rx="40" ry="36" fill="#b77a41"/>' +
+      '<path d="M210 60 C196 70 194 102 206 112 C216 96 218 74 210 60Z" fill="#7a4720"/>' +
+      '<ellipse cx="268" cy="98" rx="22" ry="16" fill="#e6c49a"/>' +
+      '<g class="open"><circle cx="248" cy="78" r="6" fill="#22303c"/><circle cx="250" cy="76" r="2" fill="#fff"/></g>' +
+      '<path class="shut" d="M241 80 Q248 71 255 80" stroke="#22303c" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="284" cy="92" rx="8" ry="6" fill="#22303c"/>' +
+      '<path class="tongue" d="M272 108 Q275 124 283 108Z" fill="#ff7a8a"/>' +
+      '<path d="M268 106 Q276 114 286 106" stroke="#22303c" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<rect x="214" y="112" width="40" height="9" rx="4" fill="#3d7be0"/>' +
+      '<text class="zzz" x="270" y="40" font-size="26" font-weight="800" fill="#22303c">z z</text></g>' +
+    '<circle class="ball" cx="300" cy="150" r="12" fill="#c7ea46" stroke="#8bb31d" stroke-width="3"/></g></svg>';
+}
+/* Each story walks somewhere different. Echo passes 3 things on the path and brings one prize home. */
+var THEMES = {
+  pancakes: {deco:["🏠","🌳","🏡"], things:["🐦","🥚","🐓"], prize:"🥞", name:"a pancake"},
+  biggame:  {deco:["🥅","🚩","🥅"], things:["🧢","🥤","📣"], prize:"⚽", name:"a soccer ball"},
+  hill:     {deco:["🌲","⛰️","🌲"], things:["🐦","🦎","🪵"], prize:"🪶", name:"a feather"},
+  showtime: {deco:["⭐","🎪","⭐"], things:["🎵","🎤","🌹"], prize:"🌟", name:"a gold star"},
+  tacos:    {deco:["🌵","🏠","🌵"], things:["🥬","🧀","🌶️"], prize:"🌮", name:"a taco"},
+  creek:    {deco:["🌳","🌳","🌲"], things:["🍂","🐸","🦆"], prize:"🪨", name:"a smooth creek stone"}
+};
+var PLAIN = {deco:["🌳","🏡","🌳"], things:["🦋","🎾","🐿️"], prize:"🦴", name:"a bone"};
+function theme(id){ return THEMES[id] || PLAIN; }
+function thingAt(k){ var n = G.p.s.length; return Math.max(1, Math.round(n * (k + 1) / 4)); }
+function pctAt(k){ return 6 + (k / G.p.s.length) * 82; }
 function walkHtml(){
-  var n = G.p.s.length, pct = function(k){ return 6 + (k / n) * 82; };
-  var dots = ""; for(var k = 1; k <= n; k++) dots += '<span class="step' + (k <= G.steps ? ' done' : '') + '" style="left:' + pct(k) + '%"></span>';
-  return '<div class="walk" aria-label="Echo has walked ' + G.steps + ' of ' + n + ' steps"><div class="path"></div>' + dots +
-    '<span class="goal" aria-hidden="true">🦴</span><span class="dog" id="dog" style="left:' + pct(G.steps) + '%" aria-hidden="true">🐕</span></div>';
+  var n = G.p.s.length, th = theme(G.p.id);
+  var dots = ""; for(var k = 1; k <= n; k++) dots += '<span class="step' + (k <= G.steps ? ' done' : '') + '" style="left:' + pctAt(k) + '%"></span>';
+  var deco = th.deco.map(function(d, k){ return '<span class="deco" style="left:' + (18 + k * 30) + '%">' + d + '</span>'; }).join("");
+  var things = th.things.map(function(t, k){ var at = thingAt(k); return '<span class="thing' + (G.steps >= at ? ' gone' : '') + '" data-at="' + at + '" style="left:' + (pctAt(at) + 4) + '%">' + t + '</span>'; }).join("");
+  return '<div class="walk th-' + G.p.id + '" aria-label="Echo has walked ' + G.steps + ' of ' + n + ' steps">' + deco + '<div class="path"></div>' + dots + things +
+    '<span class="goal" aria-hidden="true">' + th.prize + '</span>' +
+    '<div class="ew" id="ew" style="left:' + pctAt(G.steps) + '%"><span class="bub" id="bub"></span>' + echoSvg() + '</div></div>';
+}
+var echoT = null, bubT = null;
+/* Echo does a move (a Trick School move or a face) for a moment, then goes back to walking. */
+function echoDo(cls, ms){
+  var e = document.querySelector("#ew .echo"); if(!e) return;
+  clearTimeout(echoT); e.setAttribute("class", "echo"); void e.getBoundingClientRect(); e.setAttribute("class", "echo " + cls);
+  echoT = setTimeout(function(){ e.setAttribute("class", "echo"); }, ms || 1200);
+}
+function bark(t, ms){
+  var b = $("bub"); if(!b) return; clearTimeout(bubT); b.textContent = t; b.classList.add("on");
+  bubT = setTimeout(function(){ b.classList.remove("on"); }, ms || 1300);
+}
+function bones(n){
+  var w = $("ew"); if(!w) return; var r = w.getBoundingClientRect();
+  for(var i = 0; i < n; i++){ var s = document.createElement("span"); s.className = "fly"; s.textContent = "🦴";
+    s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + 10) + "px";
+    var a = -Math.PI / 2 + (Math.random() - .5) * 2.2, d = 60 + Math.random() * 70; s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+    document.body.appendChild(s); setTimeout(function(x){ return function(){ x.remove(); }; }(s), 1400); }
 }
 function moveDog(){
-  var d = $("dog"); if(!d) return; var n = G.p.s.length;
-  d.style.left = (6 + (G.steps / n) * 82) + "%"; d.classList.remove("hop"); void d.offsetWidth; d.classList.add("hop");
+  var d = $("ew"); if(!d) return;
+  document.querySelectorAll(".walk .step").forEach(function(x, k){ x.classList.toggle("done", k + 1 <= G.steps); });
+  d.style.left = pctAt(G.steps) + "%"; d.classList.remove("hop"); void d.offsetWidth; d.classList.add("hop");
+  setTimeout(function(){
+    document.querySelectorAll(".walk .thing:not(.gone):not(.met)").forEach(function(t){
+      if(G.steps >= +t.dataset.at){ t.classList.add("met"); bark(t.textContent + "!", 1000); }
+    });
+  }, 700);
 }
 function words(i){
   var w = [], br = {};
@@ -278,12 +385,18 @@ function groups(w, br){
 function arcs(w, br){
   return groups(w, br).map(function(g, k){ return '<span class="scoop" id="sc' + k + '">' + esc(g) + '</span>'; }).join("");
 }
+function show(card){
+  var tb = $("topbar");
+  if(tb && tb.dataset.story === G.p.id) $("cardbox").innerHTML = card;
+  else $("app").innerHTML = '<div id="topbar" data-story="' + G.p.id + '" style="display:flex;flex-direction:column;gap:14px">' + top() + '</div><div id="cardbox">' + card + '</div>';
+}
 function top(){
   return '<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="home">← Stories</button><span class="chip">' + G.p.ic + ' ' + esc(G.p.title) + '</span></div>' + walkHtml();
 }
 function start(id){
   if(!isOpen(id)) return;
   G = {p:P.filter(function(x){ return x.id === id; })[0], i:0, phase:"", marks:{}, steps:0, paid:false};
+  mine.last = Date.now(); saveMine();
   sentence();
 }
 function sentence(){
@@ -322,8 +435,8 @@ function draw(){
       btns = '<button class="btn mint" data-act="next">Keep walking →</button>';
     }
   }
-  $("app").innerHTML = top() + '<section class="card">' + head + extra + body +
-    (prompt ? '<p class="prompt">' + prompt + '</p>' : '') + '<div class="row">' + btns + '</div><p class="status" id="status"></p></section>';
+  show('<section class="card">' + head + extra + body +
+    (prompt ? '<p class="prompt">' + prompt + '</p>' : '') + '<div class="row">' + btns + '</div><p class="status" id="status"></p></section>');
 }
 function watch(){
   stopMe();
@@ -332,31 +445,29 @@ function watch(){
 }
 function whole(){
   stopSound(); stopMe(); me.blob = null;
-  $("app").innerHTML = top() + '<section class="card"><span class="small">The whole story</span>' +
+  show('<section class="card"><span class="small">The whole story</span>' +
     '<p class="prompt">📖 Now read the whole story to Echo, in scoops.</p>' +
     '<div class="whole">' + G.p.s.map(function(x, j){ return '<span class="scoop" id="wh' + j + '">' + esc(x) + '</span>'; }).join("") + '</div>' +
     '<div class="row"><button class="btn blue" data-act="listenall">🔊 Watch and listen to it all</button>' +
-    '<button class="btn mint" data-act="done">🗣 I read it all out loud ✓</button></div><p class="status" id="status"></p></section>';
+    '<button class="btn mint" data-act="done">🗣 I read it all out loud ✓</button></div><p class="status" id="status"></p></section>');
 }
 /* ---- game break: Echo stops on the walk and wants a trick (every 2 sentences) ---- */
-var TRICKS = [{w:"sit",fx:"sit",line:"Echo sat down!"},{w:"spin",fx:"spin",line:"Echo did a spin!"},{w:"jump",fx:"jump",line:"Echo jumped up high!"},{w:"fetch",fx:"fetch",line:"Echo ran and got the ball!"},{w:"roll over",fx:"roll",line:"Echo rolled over!"},{w:"shake",fx:"shake",line:"Echo shook your hand!"},{w:"dance",fx:"jump",line:"Echo danced on his back legs!"},{w:"down",fx:"sit",line:"Echo lay down!"}];
-var FINDS = ["Echo found a ball on the path!","Echo sees a squirrel!","Echo wants to play!","Echo stopped by a big tree!","Echo found a stick!"];
+var TRICKS = [{w:"sit",fx:"sit",line:"Echo sat down!"},{w:"spin",fx:"spin",line:"Echo did a spin!"},{w:"jump",fx:"jump",line:"Echo jumped up high!"},{w:"fetch",fx:"fetch",line:"Echo ran and got the ball!"},{w:"roll over",fx:"roll",line:"Echo rolled over!"},{w:"shake",fx:"shake",line:"Echo shook your hand!"},{w:"dance",fx:"dance",line:"Echo danced on his back legs!"},{w:"down",fx:"down",line:"Echo lay down!"}];
 function gameBreak(){
-  stopSound();
+  stopSound(); bark("🎾?", 1400);
   var pool = TRICKS.slice().sort(function(){ return Math.random() - .5; }).slice(0, 3);
   G.brk = {want: pool[Math.floor(Math.random() * 3)], opts: pool, tries: 0};
-  $("app").innerHTML = top() + '<section class="card brk"><p class="small">🎾 Game break</p>' +
-    '<p class="prompt">' + FINDS[Math.floor(Math.random() * FINDS.length)] + ' Tell Echo:</p>' +
+  show('<section class="card brk"><p class="small">🎾 Game break</p>' +
+    '<p class="prompt">Echo stopped on the path. He wants to do a trick! Tell Echo:</p>' +
     '<p class="word">' + esc(G.brk.want.w) + '</p>' +
-    '<div class="bigdog" id="bigdog" aria-hidden="true">🐕</div>' +
     '<div class="row">' + G.brk.opts.map(function(t){ return '<button class="btn ghost trick" data-trick="' + esc(t.w) + '">' + esc(t.w) + '</button>'; }).join("") + '</div>' +
-    '<p class="status" id="status"></p></section>';
+    '<p class="status" id="status"></p></section>');
 }
 function breakPick(b){
-  var w = b.dataset.trick, d = $("bigdog");
+  var w = b.dataset.trick;
   if(w === G.brk.want.w){
     document.querySelectorAll("[data-trick]").forEach(function(x){ x.disabled = true; });
-    d.className = "bigdog fx-" + G.brk.want.fx;
+    echoDo(G.brk.want.fx + " happy", G.brk.want.fx === "fetch" ? 1900 : 1300); setTimeout(function(){ bones(4); bark("🦴!", 1000); }, 500);
     var t = addTreats(1);
     setStatus(G.brk.want.line + " +1 treat 🦴 (" + t + " now)");
     var row = document.createElement("div"); row.className = "row";
@@ -364,7 +475,7 @@ function breakPick(b){
     setTimeout(function(){ b.closest(".card").appendChild(row); }, 700);
   } else {
     G.brk.tries++;
-    d.className = "bigdog fx-tilt";
+    echoDo("tilt", 900); bark("?", 900);
     setStatus("Echo tilts his head. That says “" + w + ".” Find “" + G.brk.want.w + ".”");
   }
 }
@@ -378,10 +489,12 @@ function reward(){
   stopSound(); stopMe();
   var total = G.paid ? (+readEcho().treats || 0) : addTreats(TREATS_PER_STORY);
   G.paid = true;
-  if(mine.did.indexOf(G.p.id) < 0){ mine.did.push(G.p.id); saveMine(); }
+  var isNew = mine.did.indexOf(G.p.id) < 0, th = theme(G.p.id);
+  if(isNew){ mine.did.push(G.p.id); saveMine(); }
   $("app").innerHTML = '<h1>Walk done!</h1><section class="card reward" id="rw">' +
     '<div class="bones" aria-hidden="true">' + "🦴".repeat(TREATS_PER_STORY) + '</div>' +
     '<p class="earned">Echo earned ' + TREATS_PER_STORY + ' treats!</p>' +
+    '<div class="prize" aria-hidden="true">' + th.prize + '</div><p><b>Echo found ' + esc(th.name) + ' on the walk!</b> ' + (isNew ? 'It goes on his shelf.' : 'He already has one on his shelf.') + '</p>' +
     '<p>He has <b>' + total + '</b> treats for Trick School now. Where do you want to train him?</p>' +
     '<div class="row"><button class="btn" data-go="yard">🏡 Train Echo in the backyard</button><button class="btn mint" data-go="park">🌳 Train Echo at the dog park</button></div>' +
     '<div class="tell"><p><b>📣 Finished? Tell Coach you are ready for the next story.</b></p>' +
@@ -399,16 +512,22 @@ function reward(){
 $("app").addEventListener("click", function(ev){
   var b = ev.target.closest("button"); if(!b) return;
   if(b.dataset.pick){ start(b.dataset.pick); return; }
-  if(b.dataset.go){ setEchoPlace(b.dataset.go); location.href = "echo-tricks.html"; return; }
+  if(b.dataset.go){ setEchoPlace(b.dataset.go); location.href = "echo-tricks-one.html"; return; }
   if(b.dataset.gap !== undefined){ var g = b.dataset.gap; G.marks[g] = !G.marks[g]; b.classList.toggle("on", G.marks[g]); b.setAttribute("aria-pressed", G.marks[g]); return; }
   var a = b.dataset.act;
   if(a === "home") home();
+  else if(a === "pet"){ var hd = document.querySelector("#homedog .echo"); if(hd){ hd.setAttribute("class", "echo happy dance"); setTimeout(function(){ hd.setAttribute("class", "echo happy"); }, 1900); } var hi = $("hi"); if(hi) hi.textContent = "Let's go for a walk!"; }
   else if(a === "watch"){ watch(); }
   else if(a === "listenall"){ stopMe(); play(G.p.id, "all", null, lightsFor("wh", G.p.s)); }
-  else if(a === "check"){ stopSound(); G.phase = "after"; draw(); }
+  else if(a === "check"){
+    stopSound(); G.phase = "after"; draw();
+    var sw = words(G.i), all = Object.keys(sw.br).every(function(k){ return G.marks[k]; }) && !Object.keys(G.marks).some(function(k){ return G.marks[k] && !sw.br[k]; });
+    if(all){ echoDo("zoom proud", 1100); bark("WOW! 🌟", 1400); bones(5); }
+    else { echoDo("tilt happy", 1000); bark("Good look! 👀", 1300); }
+  }
   else if(a === "rec"){ if(recording()) stopMe(); else startMe(b); }
   else if(a === "hearme") hearMe();
-  else if(a === "said"){ stopSound(); stopMe(); G.steps += G.p.u[G.i].length; moveDog(); b.disabled = true; setTimeout(function(){ G.phase = "find"; draw(); }, 900); }
+  else if(a === "said"){ stopSound(); stopMe(); G.steps += G.p.u[G.i].length; moveDog(); echoDo("jump happy", 900); bark("Woof! 🐾", 900); b.disabled = true; setTimeout(function(){ G.phase = "find"; draw(); }, 1000); }
   else if(a === "next"){ G.i++; if(G.i % 2 === 0 && G.i < G.p.u.length) gameBreak(); else sentence(); }
   else if(b.dataset.trick){ breakPick(b); }
   else if(a === "goon"){ sentence(); }
