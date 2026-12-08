@@ -73,6 +73,12 @@ p{margin:0}.small{font-size:.9rem;color:var(--muted)}
 .view .tab{font-size:.85rem;padding:4px 12px}
 button:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
 @media (max-width:480px){.choices{grid-template-columns:1fr}.pickline{font-size:1.4rem}.story{font-size:1.25rem}}
+.rescue{position:fixed;inset:0;z-index:50;background:rgba(20,10,30,.6);display:flex;align-items:center;justify-content:center;padding:12px}
+.rescue .box{background:var(--card);border-radius:24px;width:min(1000px,100%);height:min(94vh,900px);display:flex;flex-direction:column;overflow:hidden;border:5px solid var(--ok)}
+.rescue .won{text-align:center;padding:16px 16px 10px;font-weight:900;font-size:clamp(1.8rem,5vw,3rem);line-height:1.15;background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffd60a,#38b000,#00b4d8,#7b2cbf);color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.rescue .won small{display:block;font-size:.45em;font-weight:700;margin-top:4px}
+.rescue iframe{flex:1;border:0;width:100%;background:#f4f1e8}
+.rescue .bar{display:flex;justify-content:center;padding:10px}
 </style>
 </head>
 <body>
@@ -136,6 +142,20 @@ var TOOLS_KEY="rescue-tools.v1", TOOL_MAX=5, earnedNow=false;
 function readTools(){ var k=null; try{ k=JSON.parse(localStorage.getItem(TOOLS_KEY)||"null"); }catch(e){} if(!k||typeof k!=="object") k={}; k.earned=+k.earned||0; k.signs=(k.signs===undefined?+k.rights||0:+k.signs||0); return k; }
 function addRight(){ var k=readTools(); if(k.earned>=TOOL_MAX) return false; k.signs++; var got=false; if(k.signs%3===0){ k.earned++; got=true; } try{ localStorage.setItem(TOOLS_KEY,JSON.stringify(k)); }catch(e){} return got; }
 function toolLine(){ var k=readTools(); if(k.earned>=TOOL_MAX) return "🎒 Rescue tools: "+k.earned+" (your pack is full!)"; return "🎒 Rescue tools: "+k.earned+" · next one in "+(3-k.signs%3)+" more right on the first try"; }
+/* Earned a tool: the rescue game opens right here. Closing it goes back to practice. */
+function showRescue(){
+  if($("rescue")) return;
+  var d=document.createElement("div"); d.className="rescue"; d.id="rescue"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","You earned a rescue tool");
+  d.innerHTML='<div class="box"><div class="won">🎒 You earned a rescue tool! 🎉<small>Go use it in Grandma and Grandpa&#39;s Land Rescue</small></div>'+
+    '<iframe src="rescue-farm.html?auto=1" title="Grandma and Grandpa&#39;s Land Rescue"></iframe>'+
+    '<div class="bar"><button class="btn" type="button" id="rescueclose">← Back to Read the Signs</button></div></div>';
+  document.body.appendChild(d);
+  $("rescueclose").addEventListener("click",closeRescue);
+}
+function closeRescue(){ var d=$("rescue"); if(d) d.remove(); }
+document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeRescue(); });
+/* The rescue game says when play time is up: close it and go back to reading. */
+window.addEventListener("message", function(e){ if(e.origin === location.origin && e.data === "rescue-play-done") closeRescue(); });
 function newPick(){ pickOrder=shuffle(DATA.PICKS); pi=0; pickStars=0; picked=null; }
 function pick(){
   if(pi>=pickOrder.length){
@@ -149,13 +169,15 @@ function pick(){
       return '<button type="button" class="choice '+S.k+'" data-c="'+ch+'"'+(right?" disabled":"")+'><span>'+S.icon+'</span>'+ch+' '+S.name.split(" ")[0]+'</button>'; }).join("")+'</div>';
   h+='<p class="small">'+toolLine()+'</p>';
   h+='<p class="fb'+(right?" good":"")+'" id="fb">'+(right?"✅ Yes! Now read it out loud. "+SIGN[P.a].say:(picked?"Hmm, try another sign.":""))+'</p>';
-  if(right&&earnedNow) h+='<p class="fb good">🎒 You earned a new rescue tool! <a href="rescue-farm.html">Grandma and Grandpa\x27s Land Rescue</a></p>';
+  if(right&&earnedNow) h+='<p class="fb good">🎒 You earned a new rescue tool! <button type="button" class="btn" id="openrescue" style="padding:4px 12px;font-size:.9rem">🐾 Open the rescue game</button></p>';
   if(right) h+='<div class="row"><button type="button" class="btn" id="next">Next sentence ▶</button></div>';
   h+='</div>';
   $("pane").innerHTML=h;
   Array.prototype.forEach.call(document.querySelectorAll("[data-c]"),function(b){ b.addEventListener("click",function(){
     var c=b.getAttribute("data-c"); earnedNow=false; if(c===P.a && picked!==P.a && picked===null){ pickStars++; earnedNow=addRight(); } picked=c; pick(); }); });
   var n=$("next"); if(n) n.addEventListener("click",function(){ pi++; picked=null; pick(); });
+  var orx=$("openrescue"); if(orx) orx.addEventListener("click",showRescue);
+  if(right&&earnedNow) showRescue();
 }
 
 function storyPane(){
