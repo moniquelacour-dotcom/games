@@ -156,7 +156,8 @@ table.feat th{background:var(--gold-soft);width:38%}
    All passages are written for this game. */
 var TY={
   central:{label:"Central idea",tip:"The central idea is what the WHOLE passage is about. Cross out answers that are only one detail."},
-  summary:{label:"Best summary",tip:"Postcard rule: a summary has to fit on a postcard. Main idea plus the most important points. Cross out choices stuffed with small details, choices about only one part, and choices with the writer's opinion."},
+  summary:{label:"Best summary",tip:"Postcard rule: a summary has to fit on a postcard. Main idea plus the most important points. Cross out choices stuffed with small details, choices with the writer's opinion, and choices that STOP EARLY. The best one goes all the way: the problem, the turn, and how it ends."},
+  pov:{label:"Author's point of view",tip:"Point of view is what the author thinks. Look for judging words like good, depends, should, only. Cross out answers the author never hints at."},
   feature:{label:"Text feature",tip:"Look at the feature again. Ask: what does it show me that the words don't?"},
   word:{label:"Word meaning",tip:"Put each answer in place of the word and reread the sentence. Keep the one that still makes sense."},
   theme:{label:"Theme",tip:"A theme is a lesson for anyone, not just this character. Cross out answers that only retell what happened."},
@@ -190,8 +191,8 @@ var STOPS=[
    ch:["are pulled along and join in without planning to","clean the street after the parade","are pushed away from the parade","watch the parade from far away"],a:0,
    proof:["swept into the crowd"],why:"The sentence lists people joining in: neighbors step off porches, children dance. Visitors get carried into it too, without planning to."},
   {ty:"summary",q:"Which is the best summary of the passage?",post:true,
-   ch:["A second line is a New Orleans street parade led by a brass band and a club, and anyone can dance behind them. It began with clubs that helped Black residents, and it still celebrates community and history.","Brass bands play trumpets, trombones, tubas, and drums. People twirl umbrellas and wave handkerchiefs. Some members sew fans and sashes, and parades can last four hours.","Social aid and pleasure clubs were started more than one hundred years ago to help members pay for doctors and funerals.","Second lines are the most fun parades in the world, and every visitor to New Orleans should go to one."],a:0,
-   proof:null,why:"It fits on the postcard: what a second line is, how it began, and why it matters. The second choice is all small details. The third is only one paragraph. The fourth is an opinion."}
+   ch:["A second line is a New Orleans street parade led by a brass band and a club, and anyone can dance behind them. It began with clubs that helped Black residents, and it still celebrates community and history.","Brass bands play trumpets, trombones, tubas, and drums. People twirl umbrellas and wave handkerchiefs. Some members sew fans and sashes, and parades can last four hours.","A second line is a New Orleans street parade led by a brass band and a club. Second lines began more than one hundred years ago with clubs that helped Black residents.","Second lines are the most fun parades in the world, and every visitor to New Orleans should go to one."],a:0,
+   proof:null,why:"It fits on the postcard: what a second line is, how it began, and why it matters. The second choice is all small details. The third is true but STOPS EARLY: it never says why second lines still matter. The fourth is an opinion."}
  ]},
 {id:"tokyo",city:"Tokyo",place:"Japan",em:"\u{1FAAD}",kind:"Fiction",title:"The Silver Fan",
  paras:[
@@ -210,9 +211,9 @@ var STOPS=[
   {ty:"infer",q:"Why does Mei wait before asking Ms. Okada for help?",
    ch:["She believes Ms. Okada does not like the younger dancers.","She is afraid Ms. Okada took her fan.","She does not want to miss the start of the show.","She thinks Ms. Okada is too busy stretching."],a:0,
    proof:["too loud"],why:"Mei “had always guessed she thought they were too loud.” That guess is why asking feels so hard."},
-  {ty:"fig",q:"The sentence “Asking her for anything felt like walking onto the stage without music” shows that —",
-   ch:["asking felt scary and uncomfortable to Mei","Mei does not know how to dance without music","Ms. Okada is in charge of the music","Mei wants to dance a solo"],a:0,
-   proof:["without music"],why:"For a dancer, stepping on stage with no music would be awful. The simile shows how scary asking feels to her."},
+  {ty:"summary",q:"Which is the best summary of the story?",post:true,
+   ch:["Before a big show, Mei loses her fan and nervously asks Ms. Okada, an older dancer she thinks dislikes her, for help. Ms. Okada lends her a special fan and kind advice, and the two become friends.","Mei is about to perform in Tokyo when she finds that her red fan is missing. She searches backstage but cannot find it, and there are only twelve minutes until the curtain.","Mei rides a bus, checks her sash and shoes, looks under the costume racks, and snaps a silver fan open on the last beat.","Mei should have packed her fan more carefully, and Tokyo is the best city on the whole tour."],a:0,
+   proof:null,why:"It goes all the way: the problem (lost fan), the turn (she asks), and how it ends (a new friend). The second choice is true but STOPS EARLY, before the turn. The third is small details. The fourth is opinion."},
   {ty:"theme",q:"Which sentence best states a theme of the story?",
    ch:["Asking for help can show you that someone is kinder than you thought.","Dancers should always pack an extra fan.","Tokyo is an exciting city to see at night.","Older people do not like loud children."],a:0,
    proof:["Ms. Okada was smiling","stories about forty years"],why:"It's a lesson for anyone: Mei asked, and the dancer she feared became a friend. Packing a spare fan is advice, not a theme."},
@@ -290,9 +291,9 @@ var STOPS=[
   {ty:"purpose",q:"Why does the author of “A Palace for Music” include the detail about the underground water?",
    ch:["To show a surprising problem the builders solved, and how it inspired a famous story","To explain how the opera house is cleaned","To warn visitors not to go underground","To prove that the opera house was badly built"],a:0,
    proof:["giant tank"],why:"The water was a problem, the tank solved it, and it later inspired The Phantom of the Opera. It's there to surprise and interest the reader."},
-  {ty:"word",q:"In “Theater in the Park,” what does the word “outsmarts” mean?",
-   ch:["wins by being more clever","runs faster than","becomes friends with","dresses better than"],a:0,
-   proof:["outsmarts"],why:"Guignol is described as clever right before it. Out + smarts: he beats them by being smarter."}
+  {ty:"pov",q:"What is the author's point of view about the puppet shows in \u201CTheater in the Park\u201D?",
+   ch:["They are lively shows where the children's part matters as much as the puppets.","They are too noisy for young children.","They are less important than shows at the opera house.","They are mostly for visitors to Paris."],a:0,
+   proof:["Without the audience","depends on this noise"],why:"The author says a good show \u201Cdepends on this noise\u201D and can't be told without the audience. The author never calls it too noisy or less important."}
  ]}
 ];
 
