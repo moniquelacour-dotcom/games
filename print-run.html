@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print Run</title>
+<meta name="description" content="Mark the article, then answer from your marks. Alpha Read style practice.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128424;</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#F4F1EC; --bg2:#E8E3DA; --card:#FFFFFF; --panel:#FBFAF8;
+  --ink:#1E1B22; --ink2:#55505E; --ink3:#8C8695;
+  --rule:#DAD4CA; --rule2:#C3BBAE;
+  --hot:#2F5FD0; --hot-s:#E2EAFB;
+  --good:#1F7A52; --good-s:#DFF0E7;
+  --warn:#8E6212; --warn-s:#FAEFD6;
+  --b:"Figtree",system-ui,-apple-system,sans-serif;
+  --m:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141317; --bg2:#1C1A21; --card:#1F1D25; --panel:#262430;
+  --ink:#F2EFF5; --ink2:#BDB7C6; --ink3:#8E8899;
+  --rule:#36333F; --rule2:#4A4557;
+  --hot:#7FA4FF; --hot-s:#18223D;
+  --good:#5FC793; --good-s:#122E22;
+  --warn:#E5B454; --warn-s:#33280F;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--b);font-size:17px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;background-image:linear-gradient(180deg,var(--bg2),transparent 320px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap{max-width:780px;margin:0 auto;padding:22px 16px 80px}
+header{margin-bottom:18px}
+.kick{font-family:var(--m);font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--hot)}
+h1{font-size:clamp(28px,6.5vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:2px}
+.sub{color:var(--ink2);margin-top:6px;font-size:16px;max-width:52ch}
+.card{background:var(--card);border:2px solid var(--rule);border-radius:18px;padding:clamp(16px,4vw,24px);margin-bottom:16px}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.art{background:var(--card);border:2px solid var(--rule);border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.art:hover{border-color:var(--hot);transform:translateY(-2px)}
+.art .nm{font-weight:800;font-size:18px;line-height:1.25}
+.art .ds{font-size:14.5px;color:var(--ink2);line-height:1.4}
+.art .st{font-family:var(--m);font-size:11.5px;font-weight:700;color:var(--ink3);letter-spacing:.06em;margin-top:4px}
+.art .st.won{color:var(--good)}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--m);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ink3)}
+.meta .ty{color:var(--hot)}
+.strat{background:var(--hot-s);border-left:4px solid var(--hot);border-radius:0 12px 12px 0;padding:10px 13px;margin:12px 0 14px;font-size:15px;color:var(--ink2)}
+.strat b{color:var(--ink)}
+.q{font-size:clamp(18px,3.9vw,21px);font-weight:600;line-height:1.45;margin-top:6px}
+.choice{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid var(--rule);
+  border-radius:14px;padding:13px 16px;margin-top:10px;font-size:16.5px;font-weight:600;line-height:1.4}
+.choice:hover:not(:disabled){border-color:var(--hot)}
+.choice.on{border-color:var(--hot);background:var(--hot-s)}
+.choice.right{border-color:var(--good);background:var(--good-s)}
+.choice.wrong{border-color:var(--warn);background:var(--warn-s)}
+.choice:disabled{opacity:1;cursor:default}
+.big{display:inline-flex;align-items:center;gap:9px;background:var(--hot);color:#fff;border-radius:999px;padding:12px 24px;font-weight:800;font-size:17px}
+.big:hover:not(:disabled){filter:brightness(1.08)}
+.big.ghost{background:none;color:var(--ink2);border:2px solid var(--rule2);padding:10px 22px;font-weight:700;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.flash{border-radius:12px;padding:12px 15px;margin-top:14px;font-size:15.5px;line-height:1.55}
+.flash.no{background:var(--warn-s);border:2px solid var(--warn)}
+.flash.yes{background:var(--good-s);border:2px solid var(--good)}
+.ask{font-size:16.5px;color:var(--ink2);margin-bottom:10px}
+.ask b{color:var(--ink)}
+.hint{font-size:14.5px;color:var(--ink3);margin:8px 0}
+.pens{display:flex;flex-wrap:wrap;gap:8px}
+.pens button{border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;border:3px solid transparent}
+.pens button.sel{border-color:var(--ink);transform:scale(1.05)}
+.pass{background:var(--panel);border:2px solid var(--rule);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:17.5px;line-height:1.75}
+.pass h3{font-size:18px;font-weight:800;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pass p+p{margin-top:10px}
+.pass+.pass{margin-top:12px}
+.sent{cursor:pointer;border-radius:6px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sent:hover{outline:2px dashed var(--rule2)}
+.lock .sent{cursor:default}
+.lock .sent:hover{outline:none}
+.sent.miss{outline:3px dashed var(--ink2);outline-offset:1px}
+.sent.bad{text-decoration:line-through;opacity:.7}
+.sent.ev{box-shadow:0 0 0 3px #ffb27a}
+.tag{font-style:normal;font-family:var(--m);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 7px;margin-right:5px;vertical-align:2px}
+.label{font-family:var(--m);font-size:11.5px;font-weight:700;letter-spacing:.04em;border:2px solid var(--hot);color:var(--hot);border-radius:8px;padding:2px 8px}
+.look{display:inline-block;font-family:var(--m);font-size:12px;font-weight:700;background:var(--hot-s);color:var(--hot);border-radius:8px;padding:3px 9px;margin:6px 6px 0 0}
+.shoes{font-size:22px;letter-spacing:2px;margin-top:6px}
+.bar{position:relative;height:12px;background:var(--rule);border-radius:999px;overflow:visible;margin:14px 0 4px}
+.bar i{display:block;height:100%;background:var(--hot);border-radius:999px;transition:width .3s}
+.bar b{position:absolute;left:80%;top:-5px;bottom:-5px;width:3px;background:var(--good);border-radius:2px}
+.barl{display:flex;justify-content:space-between;font-family:var(--m);font-size:11.5px;font-weight:700;color:var(--ink3)}
+.big-score{font-size:clamp(44px,11vw,70px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.ribbon{display:inline-block;background:var(--good);color:#fff;font-weight:800;border-radius:999px;padding:8px 18px;margin-top:12px}
+details.peek summary{cursor:pointer;font-weight:700;color:var(--hot);font-size:15px;margin-bottom:6px}
+footer{margin-top:28px;border-top:2px solid var(--rule);padding-top:16px;color:var(--ink3);font-size:14px;text-align:center}
+.danger{color:var(--ink3);font-size:13px;font-weight:700;border:2px solid var(--rule);border-radius:999px;padding:6px 13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kick">Alpha Read practice &middot; mark it, then print</p>
+    <h1>Print Run</h1>
+    <p class="sub">Alpha Read gives XP at 8 out of 10. Here you practice the trick that gets you there: mark the article as you read, then answer from your marks.</p>
+  </header>
+  <main id="main" aria-live="polite"></main>
+  <footer>
+    <p>Your progress saves on <b>your own computer</b>. Same link, same print.</p>
+    <button class="danger" id="reset">Start over</button>
+  </footer>
+</div>
+<script>
+/* Print Run articles (Maddie, Grade 10 Alpha Read shape). Original text.
+   Marks: "b" = Big idea, "d" = Key detail, "" = leave it. Third item 1 = new paragraph.
+   Every choice list: the right answer is FIRST (the game shuffles). Each choice is [text, why]. proof = sentence indexes in that section.
+   Traps used on purpose, from her real G10 items: a true detail from another section, a long answer with one bad half, and words that go too far (all, always, fully, only). */
+const ARTICLES = [
+{
+ id: "rumor",
+ title: "How a Rumor Becomes a Fact",
+ blurb: "A children's game, a 1940s experiment, and why false stories travel faster than true ones.",
+ secs: [
+  { h: "The Telephone Game, Scaled Up",
+    s: [
+     ["In the children's game of telephone, a sentence whispered down a line of ten people almost never arrives intact.", ""],
+     ["Adults tend to treat the game as a joke about careless listening.", ""],
+     ["Yet researchers who study rumors see it as a small model of something serious: every retelling quietly edits the story.", "b"],
+     ["The surprise is not that rumors change, but that they change in predictable directions.", "d"]],
+    lab: ["Every retelling edits a story", "Repetition makes claims feel true", "Children are careless listeners"],
+    gq: { q: "As used in the first sentence, what does \"intact\" most nearly mean?",
+      c: [["complete and unchanged", "Right. The message \"almost never arrives intact\" because it changes along the way, so intact means whole and unchanged."],
+          ["quiet and private", "Whispering is quiet, but \"arrives intact\" is about whether the message survives, not how loud it is."],
+          ["delivered quickly", "Nothing in the sentence is about speed. The next sentences are about the story changing."],
+          ["carefully written down on paper", "The game is spoken, not written. Intact is about the message staying whole."]],
+      proof: [0] } },
+  { h: "Leveling and Sharpening",
+    s: [
+     ["In the 1940s, psychologists Gordon Allport and Leo Postman showed people a detailed picture and asked each one to describe it to the next person in a chain.", "d"],
+     ["By the sixth retelling, most of the details had disappeared.", "d"],
+     ["The researchers called this \"leveling\": a story grows shorter and simpler as it travels.", ""],
+     ["The few details that survived, however, grew sharper and more dramatic, a process they called \"sharpening.\"", ""],
+     ["A rumor, in other words, loses most of what happened and exaggerates what is left.", "b"]],
+    lab: ["Stories shrink and exaggerate what's left", "Every retelling edits a story", "The study used a picture"],
+    gq: { q: "According to the section, what happens to the details that SURVIVE a retelling?",
+      c: [["They become sharper and more dramatic.", "Right. \"The few details that survived... grew sharper and more dramatic.\""],
+          ["They disappear by the sixth retelling.", "True, but about the details that did NOT survive. Read which details the question asks about."],
+          ["They change to match what the listener expected.", "True idea, wrong section. Matching expectations is the next section."],
+          ["They are replaced with brand-new facts.", "The section says details are lost or sharpened, not replaced with new facts."]],
+      proof: [3] } },
+  { h: "Filling the Gaps With What We Expect",
+    s: [
+     ["Listeners also bend a story toward what they already believe.", "b", 1],
+     ["When a detail does not fit their expectations, they quietly swap it for one that does.", ""],
+     ["In one version of the experiment, an object held by one figure in the picture had moved to a different figure by the end of the chain, one who better matched the listeners' assumptions.", "d"],
+     ["No one in the chain was lying; each person was simply making the story make sense.", "d"]],
+    lab: ["Listeners reshape stories to fit beliefs", "Stories shrink and exaggerate what's left", "Some listeners were lying"],
+    gq: { q: "What is the author's main purpose in pointing out that \"no one in the chain was lying\"?",
+      c: [["To show that a story can be distorted even when everyone is honest", "Right. It rules out the easy explanation (lying) so the real one stands: normal minds reshape stories."],
+          ["To argue that the experiment was poorly designed and should be repeated", "The author never criticizes the experiment. The sentence is about the people in it."],
+          ["To prove that most rumors are harmless", "\"Most rumors are harmless\" goes further than anything in the text. Watch for answers that go too far."],
+          ["To suggest that liars are easy to catch", "Catching liars is not in the article. The point is that nobody was lying."]],
+      proof: [3] } },
+  { h: "Why Repetition Feels Like Proof",
+    s: [
+     ["Once a rumor has been simplified and shaped, repetition does the rest.", "b", 1],
+     ["Studies of the \"illusory truth effect\" find that people rate a statement as more believable simply because they have heard it before, even when they once knew it was false.", "d"],
+     ["Familiar sentences are easier for the brain to process, and that ease is mistaken for accuracy.", ""],
+     ["Hearing a claim from many people feels like independent confirmation, even when every one of them heard it from the same source.", "d"]],
+    lab: ["Hearing it often makes it feel true", "Social media removed the pauses", "The brain treats all sentences alike"],
+    gq: { q: "As used in the section, what does \"illusory\" most nearly mean?",
+      c: [["based on a false appearance", "Right. The truth only seems true: people believe things they knew were false because ease \"is mistaken for accuracy.\""],
+          ["proven true by careful scientific research", "The effect is studied by research, but \"illusory\" describes the truth, which only looks real."],
+          ["shared by many people", "Many voices come up in the last sentence, but that is not what illusory means."],
+          ["happening very slowly", "Nothing in the section is about speed."]],
+      proof: [1, 2] } },
+  { h: "Faster Chains, and How to Break Them",
+    s: [
+     ["Social media did not invent rumors, but it removed the pauses that once slowed them down.", "d", 1],
+     ["A 2018 study of Twitter found that false news stories spread farther and faster than true ones, largely because they were more surprising.", "d"],
+     ["None of this means people are foolish; the same habits that distort rumors help us make quick sense of a confusing world.", "", 1],
+     ["The defense is not suspicion of everything, which would leave us unable to trust anyone.", ""],
+     ["It is a small pause: asking where a story began, and whether the many voices repeating it are really one voice echoed.", "b"],
+     ["A rumor needs every link in the chain to pass it along, and any link can choose to stop.", ""]],
+    lab: ["A short pause can stop a rumor", "Hearing it often makes it feel true", "People who believe rumors are foolish"],
+    gq: { q: "According to the section, why did false news spread faster in the 2018 study?",
+      c: [["It was more surprising.", "Right. The study says false news spread faster \"largely because they were more surprising.\""],
+          ["It was repeated more often.", "Repetition is the last section's idea. This section gives a different reason."],
+          ["It was shared by more famous accounts.", "Famous accounts are never mentioned."],
+          ["It was easier to prove.", "False news can't be proved. The reason given is surprise."]],
+      proof: [1] } }
+ ],
+ qs: [
+  { q: "Which statement best expresses the central idea developed across the article?",
+    c: [["Rumors change in predictable ways as they are retold and repeated, so a careful pause before passing one on can stop the distortion.", "Right. It covers the whole article: how rumors change (start) and what to do (end)."],
+        ["Social media has made rumors impossible to control, so readers should distrust every single story and every source they see online.", "\"Impossible\" and \"every\" go too far, and the last section says suspicion of everything is the wrong answer."],
+        ["Allport and Postman proved that everyone who spreads a rumor is lying.", "This reverses the text: \"No one in the chain was lying.\""],
+        ["Rumors are harmless games that adults take too seriously.", "The opening says researchers see the game as a model of something serious."]], sec: [0, 4] },
+  { q: "Which statement best describes how the article's argument progresses?",
+    c: [["It moves from a children's game, to how retelling and repetition distort stories, to social media, and ends with a way to slow rumors down.", "Right. That's your margin notes read top to bottom."],
+        ["It begins with social media, traces rumors back to the 1940s experiments, and concludes that false rumors have now fully disappeared from public life.", "The article starts with the game, not social media, and \"fully disappeared\" is never claimed."],
+        ["It compares honest and dishonest people, then proves that only liars spread rumors.", "\"Only\" goes too far, and the article says the people in the chain were honest."],
+        ["It lists rumor studies and ranks each one by accuracy before recommending the best one.", "The article never ranks studies. It uses them to explain how rumors change."]], sec: [0, 1, 2, 3, 4] },
+  { q: "Taken together, how do the moved object in the picture and the illusory truth effect support the author's argument?",
+    c: [["They show that stories get distorted through normal mental habits, not just through lying.", "Right. One is filling gaps with expectations, the other is trusting what feels familiar. Both are honest minds getting it wrong."],
+        ["They show that people deliberately change stories to fool others.", "This contradicts \"No one in the chain was lying.\""],
+        ["They show that anyone who hears a claim twice will always believe it.", "\"Always\" goes too far. The text says people rate it as more believable, not that they always believe it."],
+        ["They show that pictures get distorted as they are passed along, but spoken claims stay exactly the same.", "The repetition example is about spoken claims, so this half is wrong."]], sec: [2, 3] },
+  { q: "The author says hearing a claim from many people \"feels like independent confirmation.\" Why can that feeling mislead, and what does the author suggest doing?",
+    c: [["The voices may all trace back to one source; the reader should ask where the story began.", "Right. Both halves match: the Repetition section gives the problem, the last section gives the fix."],
+        ["The voices may all trace back to one source; the reader should stop trusting anyone at all.", "First half right, second half wrong. The author says suspicion of everything is NOT the answer. One bad half sinks it."],
+        ["The voices are usually lying on purpose; the reader should ignore all of them.", "Nothing says the voices are lying, and \"ignore all\" goes too far."],
+        ["The voices always mean a story is false; the reader should believe the opposite.", "\"Always\" goes too far. Many voices can repeat a true story too."]], sec: [3, 4] },
+  { q: "The author ends the Repetition section with many voices that are really one source. How does that idea connect to the advice in the last section?",
+    c: [["The advice to ask whether many voices are \"one voice echoed\" answers the exact problem the Repetition section described.", "Right. The last section picks up the same image, so the advice fixes that specific problem."],
+        ["The last section drops that idea completely and turns to a separate problem: people who are too foolish to check what they hear.", "The last section says people are NOT foolish, and it keeps the many-voices idea."],
+        ["The last section shows that repetition was never a real problem.", "It treats repetition as real and gives a way to handle it."],
+        ["The last section proves that social media invented the many-voices problem.", "The text says social media did not invent rumors. It removed the pauses."]], sec: [3, 4] }
+ ]
+}
+];
+
+const PENS={b:{name:"Big idea",color:"#c9a7ff",ink:"#26094d"},d:{name:"Key detail",color:"#7cc4ff",ink:"#06263f"}};
+const EV={name:"Evidence",color:"#ffb27a",ink:"#3f1a00"};
+const KEY="print-run.v1";
+const blank=()=>({best:{},cur:null});
+let S=blank();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const M=document.getElementById("main");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=n=>{const a=[...Array(n).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
+const art=()=>ARTICLES.find(a=>a.id===S.cur.id);
+/* S.cur = {id, sec, step, pen, marks:{sec:{i:k}}, labels:{sec:k}, score, results:[], sel, done, order, proof:{} , qi} */
+function start(id){
+  const old=S.cur&&S.cur.id===id?S.cur:null;
+  S.cur=old||{id,sec:0,step:"mark",pen:"",marks:{},labels:{},results:[],sel:null,done:false,order:null,proof:{},qi:0,lsel:null};
+  save();render();window.scrollTo({top:0,behavior:"smooth"});
+}
+const go=step=>{Object.assign(S.cur,{step,sel:null,done:false,order:null,lsel:null});save();render();window.scrollTo({top:0,behavior:"smooth"});};
+
+function secHtml(a,si,mode){
+  /* mode: "mark" tap to mark | "check" show answer key | "show" student's marks (key-corrected) | "proof" tap evidence */
+  const sec=a.secs[si],mk=S.cur.marks[si]||{},pr=S.cur.proof[si];
+  const lab=S.cur.labels[si]!=null?`<span class="label">${esc(sec.lab[0])}</span>`:"";
+  let h=`<div class="pass ${mode==="mark"||mode==="proof"?"":"lock"}"><h3>${si+1}. ${esc(sec.h)} ${mode==="mark"?"":lab}</h3><p>`;
+  sec.s.forEach((s,i)=>{
+    if(s[2]&&i>0)h+=`</p><p>`;
+    let k=mode==="check"||mode==="show"||mode==="proof"?(mode==="check"?mk[i]:(s[1]||"")):mk[i];
+    if(mode==="check"&&s[1]&&mk[i]!==s[1])k=s[1];
+    const p=k&&PENS[k];let st=p?` style="background:${p.color};color:${p.ink}"`:"",cls="sent",tag="";
+    if(mode==="check"){
+      if(s[1]&&mk[i]!==s[1])cls+=" miss";else if(!s[1]&&mk[i])cls+=" bad";
+      const t=s[1]||mk[i];if(t)tag=`<span class="tag" style="background:${PENS[t].color};color:${PENS[t].ink}">${esc(s[1]?PENS[t].name:"not "+PENS[t].name)}</span>`;
+    }
+    if(mode==="proof"&&pr&&pr.pick===i)cls+=" ev";
+    if(pr&&pr.shown&&sec.gq.proof.indexOf(i)>-1)cls+=" ev";
+    h+=`<span class="${cls}" data-i="${i}"${st}>${tag}${esc(s[0])}</span> `;
+  });
+  return h+`</p></div>`;
+}
+function bar(){const n=S.cur.results.filter(Boolean).length,t=S.cur.results.length;
+  return `<div class="bar"><i style="width:${n*10}%"></i><b title="8 of 10"></b></div><div class="barl"><span>${n} right so far (${t} of 10 answered)</span><span style="color:var(--good)">8 = XP line</span></div>`;}
+
+function viewSection(){
+  const a=art(),c=S.cur,si=c.sec,sec=a.secs[si],N=a.secs.length;
+  const stepName={mark:"Mark it",check:"Check your marks",label:"Name this section",q:"Guiding question",proof:"Prove it"}[c.step];
+  let h=`<div class="card"><div class="meta"><span class="ty">${esc(a.title)}</span><span>Section ${si+1} of ${N} &middot; ${stepName}</span></div>${bar()}`;
+  if(c.step==="mark"){
+    h+=`<div class="strat"><p><b>Big idea</b> = the one sentence the whole section is about. <b>Key details</b> = the facts that back it up. Fun facts and hooks get no mark.</p></div>
+      <p class="ask">Mark <b>1 Big idea</b> and the <b>Key details</b>. Leave the rest.</p>
+      <div class="pens">${Object.keys(PENS).map(k=>`<button data-pen="${k}" class="${c.pen===k?"sel":""}" style="background:${PENS[k].color};color:${PENS[k].ink}">${PENS[k].name}</button>`).join("")}</div>
+      <p class="hint" id="hint">${c.pen?"Tap a sentence to mark it. Tap again to undo.":"Pick a marker, then tap a sentence."}</p>
+      ${secHtml(a,si,"mark")}
+      <div class="row"><button class="big" id="doneMark" ${Object.keys(c.marks[si]||{}).length?"":"disabled"}>Done marking</button>
+      <button class="big ghost" id="say">&#128266; Read it to me</button><button class="big ghost" id="home">Back</button></div>`;
+  }else if(c.step==="check"){
+    const mk=c.marks[si]||{},need=sec.s.filter(s=>s[1]).length,found=sec.s.filter((s,i)=>s[1]&&mk[i]===s[1]).length,extra=sec.s.filter((s,i)=>!s[1]&&mk[i]).length;
+    h+=secHtml(a,si,"check")+`<div class="flash ${found===need&&!extra?"yes":"no"}">You found <b>${found} of ${need}</b>.${found<need?" Dashed = ones you missed.":""}${extra?" Crossed out = no mark needed.":""}${found===need&&!extra?" &#127881;":""} Marks don't cost points. They're your map for the questions.</div>
+      <div class="row"><button class="big" id="toLabel">Next: name this section</button></div>`;
+  }else if(c.step==="label"){
+    if(!c.order)c.order=shuffle(3);
+    h+=secHtml(a,si,"show")+`<p class="q">Write a margin note: what is this section about?</p>
+      <p class="hint">Look at your Big idea mark. The note goes next to the section heading.</p>`+
+      c.order.map(k=>{let cl="choice";if(c.done){if(k===0)cl+=" right";else if(c.lsel===k)cl+=" wrong";}else if(c.lsel===k)cl+=" on";
+        return `<button class="${cl}" data-l="${k}" ${c.done?"disabled":""}>${esc(sec.lab[k])}</button>`;}).join("");
+    if(c.done)h+=`<div class="flash ${c.lsel===0?"yes":"no"}">${c.lsel===0?"<b>Yes.</b> That's the Big idea in a few words.":"<b>Close, but no.</b> "+(()=>{const j=a.secs.findIndex((x,j)=>j!==si&&x.lab[0]===sec.lab[c.lsel]);return j>-1?"That note belongs to section "+(j+1)+". On the quiz, that mix-up is the trap.":"That's one detail, not what the whole section is about.";})()+" The note is <b>"+esc(sec.lab[0])+"</b>."}</div>
+      <div class="row"><button class="big" id="toQ">Next: the guiding question</button></div>`;
+    else h+=`<div class="row"><button class="big" id="chkL" ${c.lsel===null?"disabled":""}>Check</button></div>`;
+  }else if(c.step==="q"){
+    h+=secHtml(a,si,"show")+qHtml(sec.gq,`<p class="hint">Answer from <b>this section</b>. A true fact from another section is still the wrong answer.</p>`);
+  }else if(c.step==="proof"){
+    const pr=c.proof[si]||{};
+    h+=`<div class="strat"><p><b>Prove it.</b> Tap the sentence that proves the right answer: <b>${esc(sec.gq.c[0][0])}</b></p></div>`+secHtml(a,si,"proof");
+    if(pr.shown){const ok=sec.gq.proof.indexOf(pr.pick)>-1;
+      h+=`<div class="flash ${ok?"yes":"no"}">${ok?"<b>Found it.</b> That's your evidence.":"<b>Not that one.</b> The evidence is outlined in orange."}</div>
+      <div class="row"><button class="big" id="nextSec">${si+1<N?"Next section":"On to the article quiz"}</button></div>`;}
+    else h+=`<div class="row"><button class="big" id="chkP" ${pr.pick==null?"disabled":""}>Check</button></div>`;
+  }
+  return h+`</div>`;
+}
+function qHtml(q,hint){
+  const c=S.cur;if(!c.order)c.order=shuffle(q.c.length);
+  let h=`<p class="q">${esc(q.q)}</p>${hint||""}`+c.order.map(k=>{let cl="choice";
+    if(c.done){if(k===0)cl+=" right";else if(c.sel===k)cl+=" wrong";}else if(c.sel===k)cl+=" on";
+    return `<button class="${cl}" data-k="${k}" ${c.done?"disabled":""}>${esc(q.c[k][0])}</button>`;}).join("");
+  if(c.done)h+=`<div class="flash ${c.sel===0?"yes":"no"}"><b>${c.sel===0?"Yes! &#127881;":"Not this one."}</b> ${esc(q.c[c.sel][1])}${c.sel===0?"":"<br><b>Right answer:</b> "+esc(q.c[0][0])}</div>
+    <div class="row"><button class="big" id="afterQ">Next</button></div>`;
+  else h+=`<div class="row"><button class="big" id="chk" ${c.sel===null?"disabled":""}>Check</button></div>`;
+  return h;
+}
+function viewQuiz(){
+  const a=art(),c=S.cur,q=a.qs[c.qi];
+  let h=`<div class="card"><div class="meta"><span class="ty">${esc(a.title)}</span><span>Article quiz &middot; ${c.qi+1} of ${a.qs.length}</span></div>${bar()}
+    <div class="strat"><p><b>These questions mix sections.</b> Use your margin notes to find the right spot. Most wrong answers are a true detail from the wrong section, or two halves swapped.</p></div>
+    <details class="peek"><summary>Open the article with your marks</summary>${a.secs.map((_,i)=>secHtml(a,i,"show")).join("")}</details>
+    ${qHtml(q)}`;
+  if(c.done)h=h.replace(`<div class="row"><button class="big" id="afterQ">`,`<p class="hint">Look in: ${q.sec.map(i=>`<span class="look">${i+1}. ${esc(a.secs[i].lab[0])}</span>`).join("")}</p><div class="row"><button class="big" id="afterQ">`);
+  return h+`</div>`;
+}
+function viewEnd(){
+  const a=art(),n=S.cur.results.filter(Boolean).length,won=n>=8;
+  const shoes=S.cur.results.map(r=>r?"&#129001;":"&#9675;").join("");
+  return `<div class="card" style="text-align:center"><p class="kick">${esc(a.title)} &middot; done</p>
+    <p class="big-score" style="margin-top:8px">${n} / 10</p>
+    <p class="shoes">${shoes}</p>
+    ${won?`<p class="ribbon">&#127894; Over the XP line. That would earn XP in Alpha Read.</p>`:`<p style="color:var(--ink2);margin-top:10px">${8-n} more would cross the XP line. Run it again: your marks are the map.</p>`}
+    <div class="row" style="justify-content:center"><button class="big" id="again">Print this one again</button><button class="big ghost" id="home2">All articles</button></div></div>`;
+}
+function viewHome(){
+  return `<div class="card"><p class="kick">How it works</p><p style="color:var(--ink2);margin-top:6px;font-size:15.5px">Each article has 5 sections. In each one: <b>mark it</b>, <b>name it</b>, answer the <b>guiding question</b>, and <b>prove it</b>. Then 5 quiz questions that mix sections, just like Alpha Read. 10 questions, first try counts. <b>8 = the XP line.</b></p></div>
+    <div class="arts">${ARTICLES.map(a=>{const b=S.best[a.id],mid=S.cur&&S.cur.id===a.id&&S.cur.step!=="end";
+      return `<button class="art" data-a="${a.id}"><span class="nm">&#128424;&#65039; ${esc(a.title)}</span><span class="ds">${esc(a.blurb)}</span>
+      <span class="st ${b>=8?"won":""}">${mid?"IN PROGRESS &middot; TAP TO KEEP GOING":b!=null?"BEST "+b+"/10"+(b>=8?" &middot; OVER THE XP LINE":""):"NEW &middot; READY TO PRINT"}</span></button>`;}).join("")}</div>`;
+}
+function render(){
+  const c=S.cur;
+  if(!c||c.view==="home"){M.innerHTML=viewHome();}
+  else if(c.step==="quiz")M.innerHTML=viewQuiz();
+  else if(c.step==="end")M.innerHTML=viewEnd();
+  else M.innerHTML=viewSection();
+  wire();
+}
+function wire(){
+  const g=id=>document.getElementById(id),c=S.cur;
+  M.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(S.cur)S.cur.view=null;start(b.dataset.a);});
+  if(!c)return;
+  const a=ARTICLES.find(x=>x.id===c.id),si=c.sec;
+  M.querySelectorAll("[data-pen]").forEach(b=>b.onclick=()=>{c.pen=b.dataset.pen;render();});
+  if(c.step==="mark")M.querySelectorAll(".sent").forEach(sp=>sp.onclick=()=>{
+    if(!c.pen){g("hint").textContent="Pick a marker first.";return;}
+    const i=+sp.dataset.i,mk=c.marks[si]=c.marks[si]||{};if(mk[i]===c.pen)delete mk[i];else mk[i]=c.pen;save();render();});
+  if(c.step==="proof"&&!(c.proof[si]&&c.proof[si].shown))M.querySelectorAll(".sent").forEach(sp=>sp.onclick=()=>{c.proof[si]={pick:+sp.dataset.i};save();render();});
+  if(g("say"))g("say").onclick=()=>speak(a.secs[si].h+". "+a.secs[si].s.map(s=>s[0]).join(" "));
+  if(g("home"))g("home").onclick=()=>{c.view="home";save();render();};
+  if(g("home2"))g("home2").onclick=()=>{S.cur=null;save();render();};
+  if(g("again"))g("again").onclick=()=>{const id=c.id;S.cur=null;start(id);};
+  if(g("doneMark"))g("doneMark").onclick=()=>go("check");
+  if(g("toLabel"))g("toLabel").onclick=()=>go("label");
+  M.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(c.done)return;c.lsel=+b.dataset.l;render();});
+  if(g("chkL"))g("chkL").onclick=()=>{c.done=true;c.labels[si]=c.lsel;save();render();};
+  if(g("toQ"))g("toQ").onclick=()=>go("q");
+  M.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(c.done)return;c.sel=+b.dataset.k;render();});
+  if(g("chk"))g("chk").onclick=()=>{c.done=true;c.results.push(c.sel===0);save();render();};
+  if(g("afterQ"))g("afterQ").onclick=()=>{
+    if(c.step==="q")go("proof");
+    else{c.qi++;if(c.qi>=a.qs.length){const n=c.results.filter(Boolean).length;S.best[c.id]=Math.max(S.best[c.id]||0,n);go("end");}else go("quiz");}};
+  if(g("chkP"))g("chkP").onclick=()=>{c.proof[si].shown=true;save();render();};
+  if(g("nextSec"))g("nextSec").onclick=()=>{if(si+1<a.secs.length){c.sec++;go("mark");}else{c.qi=0;go("quiz");}};
+}
+let armed=false;
+document.getElementById("reset").onclick=function(){
+  if(!armed){armed=true;this.textContent="Tap again to start over";setTimeout(()=>{armed=false;this.textContent="Start over";},4000);return;}
+  S=blank();save();armed=false;this.textContent="Start over";render();};
+if(S.cur)S.cur.view="home";
+render();
+</script>
+</body>
+</html>
