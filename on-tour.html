@@ -507,10 +507,17 @@ function spellWord(si,n,right){
     if(ok){right++;applause(2);confetti(60);cheer(CHEERS[Math.floor(Math.random()*CHEERS.length)]);}
     var last=n===2;
     document.getElementById("res").innerHTML=(ok?'<div class="flash yes"><h3>⭐ Spelled it!</h3>The band takes a bow.</div>':
-      '<div class="flash no"><h3>'+(timeUp?'🎵 The song ended!':'So close!')+'</h3><div class="fact"><div class="w">'+markWord(w,info.mark)+'</div>'+esc(info.fact)+'</div></div>')+
-      '<button class="go" id="nx">'+(last?'On to the reading show':'Next word')+'</button>';
+      '<div class="flash no"><h3>'+(timeUp?'🎵 The song ended!':'So close!')+'</h3><div class="fact"><div class="w">'+markWord(w,info.mark)+'</div>'+esc(info.fact)+'</div></div>'+
+      '<p><b>Now copy it correctly:</b></p><input class="spellin" id="fix" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Copy the word correctly"><div id="fixmsg"></div>')+
+      '<button class="go" id="nx"'+(ok?'':' hidden')+'>'+(last?'On to the reading show':'Next word')+'</button>';
     inp.disabled=true;document.getElementById("chk").style.display="none";document.getElementById("hear").style.display="none";
-    document.getElementById("nx").onclick=function(){if(last){spellDone(si,right);}else spellWord(si,n+1,right);};}
+    document.getElementById("nx").onclick=function(){if(last){spellDone(si,right);}else spellWord(si,n+1,right);};
+    if(!ok){var fx=document.getElementById("fix");fx.focus();
+      fx.oninput=function(){var v=fx.value.trim().toLowerCase();
+        if(v===w){fx.disabled=true;document.getElementById("fixmsg").innerHTML='<div class="flash yes"><h3>✅ Copied it right!</h3></div>';
+          var b=document.getElementById("nx");b.hidden=false;b.focus();}
+        else if(v.length>=w.length){document.getElementById("fixmsg").innerHTML='<p>Check each letter against the word above.</p>';}
+        else document.getElementById("fixmsg").innerHTML="";};}}
   function check(){var v=inp.value.trim().toLowerCase();if(!v)return;done(v===w,false);}
   document.getElementById("chk").onclick=check;inp.onkeydown=function(e){if(e.key==="Enter")check();};
 }
