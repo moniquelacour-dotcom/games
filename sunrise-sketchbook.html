@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunrise Sketchbook</title>
+<meta name="claude:search" content="A Grade 3 grammar practice game shaped like an artist's sketchbook at sunrise. Each page is one skill, such as past tense, plurals or commas; right answers earn stickers you place on your picture, rushed answers drip ink blots you can fix. Finished pages are framed in gold or silver and kept in a gallery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, a kid's own art studio at sunrise; talks to "you".
+   IDEA: a sketchbook; each skill is a page you fill with a picture.
+   PICTURE: the page itself, a sunrise scene you decorate with stickers; ink blots for rushed answers.
+   COLOUR and TYPE: peach-to-gold sunrise, deep plum ink, gold accent; Fredoka titles, Nunito body.
+   LAYOUT: menu of pages + gallery; play = picture on top, one question card under it. */
+:root{color-scheme:light dark;--bg:light-dark(#fff4ec,#241526);--card:light-dark(#ffffff,#33203a);--ink:light-dark(#3a1d3f,#fbe9f1);--soft:light-dark(#8a5a7c,#d9b3c9);--line:light-dark(#f1d6cf,#4b3152);--gold:#e8a317;--coral:#f0705a;--plum:#5b2a63;--ok:#2f8f5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:26px}
+.band{padding:clamp(20px,4vw,44px) max(4vw,14px);max-width:1000px;margin:0 auto}
+button{font:inherit;cursor:pointer;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;padding:8px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.primary{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:800}
+.hero{display:grid;gap:18px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}
+.lead{color:var(--soft);font-size:18px;max-width:60ch;margin:10px 0 0}
+.pages{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:22px}
+.pg{text-align:left;padding:14px;display:grid;gap:4px;position:relative;min-height:96px}
+.pg b{font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+.pg small{color:var(--soft);font-size:14px}
+.tag{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;background:var(--coral);color:#fff;border-radius:8px;padding:2px 8px}
+.best{font-size:14px;font-weight:800}
+.page{position:relative;width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;border:6px solid #fff;box-shadow:0 8px 24px #5b2a6333;background:linear-gradient(#ffb59e 0%,#ffd39a 42%,#ffe9b8 58%,#9fd39b 58.2%,#74b874 100%);touch-action:manipulation}
+#pic{max-width:calc(48vh * 4 / 3);margin:0 auto}
+.bg-night{background:linear-gradient(#141640,#3b2d6e 60%,#2f5a4f 60.2%)}
+.bg-beach{background:linear-gradient(#8fd3ff,#d4f0ff 52%)}
+.bg-snow{background:linear-gradient(#bcd6f2,#eef5ff 58%,#fff 58.2%)}
+.bg-garden{background:linear-gradient(#ffd6e7,#fff1f6 62%,#9fdc8f 62.2%)}
+.bg-rainbow{background:linear-gradient(#8ee0ff,#d8f6ff 64%,#a6e3b5 64.2%)}
+.moon{position:absolute;left:74%;top:22%;width:15%;aspect-ratio:1;border-radius:50%;background:#fff6d6;box-shadow:0 0 40px #fff3b0;transform:translate(-50%,-50%)}
+.twk{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff}
+.sea{position:absolute;left:0;right:0;top:52%;height:20%;background:linear-gradient(#3fa9d6,#7cc8e6)}
+.sand{position:absolute;left:0;right:0;bottom:0;height:28%;background:#f3d9a4;border-radius:40% 60% 0 0/30% 30% 0 0}
+.castle{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(40px,12vw,96px);opacity:.55}
+.fl{position:absolute;bottom:6%;font-size:clamp(14px,3vw,26px)}
+.bow{position:absolute;left:50%;top:70%;width:110%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,transparent 66%,#c084fc 66%,#c084fc 70%,#60a5fa 70%,#60a5fa 74%,#4ade80 74%,#4ade80 78%,#facc15 78%,#facc15 82%,#fb923c 82%,#fb923c 86%,#f87171 86%,#f87171 90%,transparent 90%)}
+.cloud{position:absolute;top:16%;width:20%;height:9%;background:#fff;border-radius:40px;box-shadow:20px -10px 0 4px #fff}
+.st.big{font-size:clamp(36px,9vw,68px)}
+.scenes{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.scn{width:132px;padding:6px;display:grid;gap:4px;font-size:14px;font-weight:800}
+.scn .page{border-width:3px;box-shadow:none}
+.scn.sel{border-color:var(--plum)}
+.scn[disabled]{opacity:.55;cursor:default}
+.coll{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:26px}
+.coll span{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--card);border:2px solid var(--line)}
+.coll span.no{color:transparent;text-shadow:0 0 0 light-dark(#e3cfd6,#5b4363)}
+.page.placing{cursor:crosshair;outline:4px dashed var(--gold);outline-offset:-10px}
+.sun{position:absolute;left:50%;top:48%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff6c9,#ffc94a 60%,#ffb03a);box-shadow:0 0 60px #ffd36a}
+.hill{position:absolute;bottom:0;border-radius:50% 50% 0 0;background:#86c686}
+.st{position:absolute;transform:translate(-50%,-50%);font-size:clamp(28px,7vw,54px);line-height:1;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}
+.blot{position:absolute;transform:translate(-50%,-50%);width:16%;pointer-events:none}
+.frame-gold{border-color:var(--gold)}.frame-silver{border-color:#b8bcc6}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.dots{display:flex;gap:6px}.dot{width:14px;height:14px;border-radius:50%;background:var(--line)}.dot.on{background:var(--gold)}.dot.ink{background:var(--plum)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.ask{font-weight:800;font-size:19px;margin:0 0 8px}
+.sent{font-size:22px;margin:6px 0 14px;line-height:1.45}
+.sent mark{background:#ffe08a;color:#3a1d3f;border-radius:6px;padding:0 6px}
+.ch{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ch.long{grid-template-columns:1fr}
+.ch button{text-align:left;font-size:18px}
+.ch button.sel{border-color:var(--plum);background:light-dark(#f6e8f5,#4b2c52)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+input[type=text]{font:inherit;font-size:20px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,280px)}
+.msg{font-weight:800;font-size:20px;margin:0 0 6px}
+.fact{color:var(--soft);margin:4px 0 0}
+.tray{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.tray button{font-size:40px;min-width:76px;min-height:76px;padding:4px}
+.gal{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:14px}
+.gal figure{margin:0}.gal figcaption{font-size:14px;color:var(--soft);margin-top:4px}
+.gal .page{border-width:5px}.gal .st{font-size:clamp(14px,3vw,22px)}
+.empty{color:var(--soft)}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.sent{font-size:20px}}
+@media(prefers-reduced-motion:no-preference){.st.new{animation:pop .35s ease-out}@keyframes pop{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-50%) scale(1)}}}
+</style>
+</head>
+<body>
+<main id="app" class="band"></main>
+<script>
+{
+const SKILLS=[
+{k:'tense',n:'Past Tense',d:'Things that already happened'},
+{k:'plural',n:'Plurals',d:'More than one'},
+{k:'agree',n:'Verb Match',d:'The verb fits who is doing it'},
+{k:'join',n:'Joining Words',d:'and, but, or, so, because'},
+{k:'comma',n:'Commas in Places',d:'Cities, states and addresses'},
+{k:'title',n:'Title Capitals',d:'Names of books and stories'},
+{k:'abc',n:'ABC and Guide Words',d:'Finding words in a dictionary'},
+{k:'own',n:'Belongs To',d:"Apostrophes that show who owns it"}];
+// t:'type' = she types one word. s: sentence with ___ ; comma:true = choices are words, comma goes after the pick.
+const Q=[
+{k:'tense',t:'type',q:'Type the verb that already happened.',s:'Last night, Mom ___ (make) mac and cheese.',a:'made',f:'make → made. It does not add -ed.'},
+{k:'tense',t:'type',q:'Type the verb that already happened.',s:'Yesterday I ___ (draw) a princess in my notebook.',a:'drew',f:'draw → drew.'},
+{k:'tense',q:'Which verb completes the sentence?',s:'Last Saturday, our team ___ for two hours.',c:['practice','practiced','practices','practicing'],a:'practiced',f:'"Last Saturday" means it already happened: practice + d.'},
+{k:'tense',q:'Which verb completes the sentence?',s:'My sister ___ me a story before bed last night.',c:['telled','told','tells','telling'],a:'told',f:'tell → told. "Telled" is not a word.'},
+{k:'tense',t:'type',q:'Type the verb that already happened.',s:'We ___ (sing) songs at Grandma\'s house last week.',a:'sang',f:'sing → sang.'},
+{k:'tense',q:'Which sentence uses the right past tense verbs?',c:['The puppy runned across the yard and jumped the fence.','The puppy ran across the yard and jumped the fence.','The puppy ran across the yard and jumpt the fence.','The puppy runs across the yard and jumped the fence.'],a:'The puppy ran across the yard and jumped the fence.',f:'run → ran, jump → jumped.'},
+{k:'tense',q:'Which verb completes the sentence?',s:'Tomorrow we will hang the lights, but last year we ___ them early.',c:['hang','hung','will hang','hangs'],a:'hung',f:'"Last year" is past: hang → hung.'},
+{k:'tense',q:'Which verb completes the sentence?',s:'I ___ my medal to show my class yesterday.',c:['bringed','brung','brought','brings'],a:'brought',f:'bring → brought.'},
+{k:'tense',t:'type',q:'Type the verb that already happened.',s:'The baby ___ (fall) asleep in the car.',a:'fell',f:'fall → fell.'},
+{k:'plural',t:'type',q:'Type the word for more than one.',s:'One child, three ___.',a:'children',f:'child → children.'},
+{k:'plural',t:'type',q:'Type the word for more than one.',s:'One box, two ___.',a:'boxes',f:'Words ending in x add -es: boxes.'},
+{k:'plural',t:'type',q:'Type the word for more than one.',s:'One puppy, five ___.',a:'puppies',f:'Consonant + y: change y to i, add -es: puppies.'},
+{k:'plural',q:'Which sentence uses every plural correctly?',c:['The mice ran past the benches and the boxes.','The mouses ran past the benches and the boxes.','The mice ran past the benchs and the boxes.','The mice ran past the benches and the boxs.'],a:'The mice ran past the benches and the boxes.',f:'mouse → mice, bench → benches, box → boxes.'},
+{k:'plural',t:'type',q:'Type the word for more than one.',s:'One leaf, a pile of ___.',a:'leaves',f:'leaf → leaves: the f changes to v, add -es.'},
+{k:'plural',q:'One tooth, two ___.',c:['tooths','teeth','teeths','toothes'],a:'teeth',f:'tooth → teeth.'},
+{k:'plural',t:'type',q:'Type the word for more than one.',s:'One dress, two ___.',a:'dresses',f:'Words ending in s add -es: dresses.'},
+{k:'plural',q:'One goose, a flock of ___.',c:['gooses','geese','geeses','goose\'s'],a:'geese',f:'goose → geese.'},
+{k:'plural',q:'Which sentence uses every plural correctly?',c:['The women packed the peaches into boxes.','The womans packed the peaches into boxes.','The women packed the peachs into boxes.','The women packed the peaches into boxs.'],a:'The women packed the peaches into boxes.',f:'woman → women, peach → peaches.'},
+{k:'agree',q:'Which verb completes the sentence?',s:'The kittens ___ asleep on the rug.',c:['is','are','am','be'],a:'are',f:'More than one kitten → are.'},
+{k:'agree',q:'Which verb completes the sentence?',s:'My brother and I ___ to practice on Tuesdays.',c:['goes','go','going','is go'],a:'go',f:'Two people (my brother and I) → go.'},
+{k:'agree',q:'Which verb completes the sentence?',s:'She ___ in her sketchbook every morning.',c:['draw','draws','drawing','are draw'],a:'draws',f:'One person (she) → draws.'},
+{k:'agree',q:'Which verb completes the sentence?',s:'Yesterday the dogs ___ hungry.',c:['was','were','is','be'],a:'were',f:'More than one dog, in the past → were.'},
+{k:'agree',q:'Which sentence is correct?',c:['The girls was singing.','The girls were singing.','The girls is singing.','The girls singing.'],a:'The girls were singing.',f:'More than one girl → were.'},
+{k:'agree',q:'Which verb completes the sentence?',s:'Grandma and Mom ___ cooking dinner.',c:['is','are','was','am'],a:'are',f:'Two people → are.'},
+{k:'agree',q:'Which verb completes the sentence?',s:'The tree in our living room ___ nine feet tall.',c:['is','are','were','be'],a:'is',f:'One tree → is. "Living room" is not who the sentence is about.'},
+{k:'join',q:'Which word completes the sentence?',s:'I wanted to draw, ___ my pencil was broken.',c:['and','but','or','because'],a:'but',f:'but shows something did not go the way you wanted.'},
+{k:'join',q:'Which word completes the sentence?',s:'It was cold outside, ___ we wore our coats.',c:['so','or','but','until'],a:'so',f:'so tells what happened because of it.'},
+{k:'join',q:'Which word completes the sentence?',s:'We stayed inside ___ it was raining.',c:['or','because','and','so'],a:'because',f:'because gives the reason.'},
+{k:'join',q:'Which word completes the sentence?',s:'Do you want mac and cheese ___ pizza?',c:['or','but','so','because'],a:'or',f:'or gives a choice.'},
+{k:'join',q:'Which word completes the sentence?',s:'She grabbed her paper ___ her markers.',c:['but','or','and','so'],a:'and',f:'and adds one more thing.'},
+{k:'join',q:'Which word completes the sentence?',s:'The dog barked, ___ nobody came to the door.',c:['so','because','but','or'],a:'but',f:'but: you expected someone to come, and nobody did.'},
+{k:'join',q:'Which word completes the sentence?',s:'I practiced every day, ___ I got much better.',c:['so','or','because','but'],a:'so',f:'so tells what happened because of the practice.'},
+{k:'join',q:'Which word completes the sentence?',s:'He was sleepy ___ he stayed up late.',c:['so','because','or','and'],a:'because',f:'because gives the reason he was sleepy.'},
+{k:'comma',q:'Which sentence is written correctly?',c:['We drove to Dallas, Texas.','We drove to Dallas Texas.','We drove to, Dallas Texas.','We drove, to Dallas Texas.'],a:'We drove to Dallas, Texas.',f:'A comma goes between the city and the state.'},
+{k:'comma',comma:true,q:'After which word should a comma go?',s:'My cousin lives in Tulsa Oklahoma.',c:['lives','in','Tulsa','Oklahoma'],a:'Tulsa',f:'City, then a comma, then the state.'},
+{k:'comma',comma:true,q:'After which word should a comma go?',s:'Our trip to Denver Colorado was fun.',c:['trip','to','Denver','Colorado'],a:'Denver',f:'City, then a comma, then the state.'},
+{k:'comma',q:'Which address is written correctly?',c:['22 Maple Road Austin, Texas 78701','22 Maple Road, Austin, Texas 78701','22 Maple Road, Austin Texas, 78701','22 Maple Road Austin Texas, 78701'],a:'22 Maple Road, Austin, Texas 78701',f:'Commas after the street and after the city. No comma before the ZIP code.'},
+{k:'comma',q:'Which sentence is written correctly?',c:['The letter came from Miami Florida.','The letter came, from Miami Florida.','The letter came from Miami, Florida.','The letter came from, Miami, Florida.'],a:'The letter came from Miami, Florida.',f:'A comma goes between the city and the state.'},
+{k:'comma',q:'Which address is written correctly?',c:['8 Lake Street, Boston, Massachusetts 02108','8 Lake Street Boston, Massachusetts, 02108','8 Lake Street, Boston Massachusetts 02108','8, Lake Street Boston, Massachusetts 02108'],a:'8 Lake Street, Boston, Massachusetts 02108',f:'Street, city, state, then the ZIP code with no comma before it.'},
+{k:'title',q:'Which book title is written correctly?',c:['A Day at the Beach','A Day At The Beach','a day at the beach','A day at the Beach'],a:'A Day at the Beach',f:'Big words get capitals. Small words like at and the stay small unless they come first.'},
+{k:'title',q:'Which book title is written correctly?',c:['my friend and the princess','My Friend And The Princess','My Friend and the Princess','My friend and the Princess'],a:'My Friend and the Princess',f:'The first word and the big words get capitals. and, the stay small.'},
+{k:'title',q:'Which word in this title should NOT have a capital?',s:'Night Of Stars',c:['Night','Of','Stars'],a:'Of',f:'Small words like of stay small in the middle of a title.'},
+{k:'title',q:'Which book title is written correctly?',c:['the Lost Kitten','The Lost Kitten','The lost kitten','the lost Kitten'],a:'The Lost Kitten',f:'The first word always gets a capital, even a small word.'},
+{k:'title',q:'Which story title is written correctly?',c:['The Girl Who Painted the Sky','The Girl who Painted the sky','The girl who painted the sky','The Girl Who Painted The Sky'],a:'The Girl Who Painted the Sky',f:'Capitals on the first word and big words. the stays small in the middle.'},
+{k:'title',q:'Which book title is written correctly?',c:['Cats In The City','Cats in the City','cats in the city','Cats in the city'],a:'Cats in the City',f:'in and the stay small. Cats and City get capitals.'},
+{k:'abc',q:'Which word comes first in ABC order?',c:['pencil','purple','paint','pink'],a:'paint',f:'All start with p, so look at the second letter: a comes before e, i, u.'},
+{k:'abc',q:'Which list is in ABC order?',c:['dog, duck, dust','duck, dog, dust','dust, duck, dog','dog, dust, duck'],a:'dog, duck, dust',f:'o comes before u. Then duck and dust: c comes before s.'},
+{k:'abc',q:'The guide words are lamp and lemon. Which word is on that page?',c:['ladder','lap','leopard','lunch'],a:'lap',f:'lap comes after lamp (p after m) and before lemon (a before e).'},
+{k:'abc',q:'The guide words are bake and bean. Which word is on that page?',c:['bag','ball','bed','big'],a:'ball',f:'ball comes after bake (l after k) and before bean (a before e).'},
+{k:'abc',q:'Which word comes LAST in ABC order?',c:['stamp','stack','star','stall'],a:'star',f:'All start with sta. Look at the fourth letter: c, l, m, r. r is last.'},
+{k:'abc',q:'The guide words are tiger and toast. Where would you find today?',c:['On this page','On an earlier page','On a later page'],a:'On a later page',f:'today comes after toast: both start with to, and d comes after a.'},
+{k:'abc',q:'Which word comes first in ABC order?',c:['moon','mitten','mouse','map'],a:'map',f:'All start with m. Second letters: a, i, o, o. a comes first.'},
+{k:'own',q:'One dog owns the toys. Which word completes the sentence?',s:'The ___ toys were all over the floor.',c:["dog's",'dogs',"dogs'",'dog'],a:"dog's",f:"One owner: add 's."},
+{k:'own',q:'Many girls own the coats. Which word completes the sentence?',s:'The ___ coats hung by the door.',c:["girl's","girls'",'girls',"girls's"],a:"girls'",f:"More than one owner ending in s: add just the apostrophe."},
+{k:'own',q:'Which word completes the sentence?',s:'The ___ room was full of paint and paper.',c:["children's","childrens'",'childrens','children'],a:"children's",f:"children already means more than one. Add 's."},
+{k:'own',q:'One sister owns the belt. Which word completes the sentence?',s:'My ___ belt is blue.',c:['sisters',"sister's","sisters'",'sister'],a:"sister's",f:"One owner: add 's."},
+{k:'own',q:'Which word completes the sentence?',s:'The puppy wagged ___ tail.',c:['its',"it's"],a:'its',f:"its means belongs to it. it's means it is."},
+{k:'own',q:'Which word completes the sentence?',s:'___ time to paint!',c:['Its',"It's"],a:"It's",f:"It's means it is: It is time to paint."},
+{k:'own',q:'Many birds share the cages. Which word completes the sentence?',s:'The ___ cages were cleaned today.',c:["bird's","birds'",'birds',"birds's"],a:"birds'",f:"More than one owner ending in s: add just the apostrophe."}];
+const CAT={
+ who:['👸','🤴','🧚‍♀️','🧜‍♀️','🦸‍♀️','🧙‍♀️','👧','👦','🧒','👩‍🎨','🥋','🤸‍♀️','💃','👩‍🍳','👼','🧝‍♀️','👯‍♀️','🧑‍🚀','👷‍♀️','🙋‍♀️'],
+ pets:['🐶','🐕','🐩','🦮','🐱','🐈','🐰','🐹','🦄','🐉','🦊','🐼','🐧','🐴','🦋','🐢','🦜','🐠','🐿️','🦔'],
+ place:['🏰','🏡','⛺','🎪','🛝','⛲','🌉','🗼','🎠','🚂'],
+ nature:['🌸','🌷','🌻','🌹','🌳','🎄','🌴','🍄','🌈','☁️','🌙','⭐','🌟','🔥','❄️','⛄'],
+ fun:['🎨','🖌️','🖍️','🎀','👑','💖','✨','🥇','🏆','🎈','🎁','🪁','🎵','💎','🪄','🛼','🥤','🛏️','🎧'],
+ food:['🍰','🧁','🍩','🍪','🍓','🍉','🍦','🧀','🍕','🍿']};
+const STICK=Object.values(CAT).flat();
+const SCENES=[
+ {id:'sunrise',n:'Sunrise',need:0},{id:'night',n:'Night Sky',need:1},{id:'beach',n:'Beach Day',need:2},
+ {id:'snow',n:'Snowy Hills',need:4},{id:'garden',n:'Castle Garden',need:6},{id:'rainbow',n:'Rainbow Land',need:8}];
+const BLOT='<svg viewBox="0 0 100 100"><path fill="#3a1d3f" opacity=".88" d="M50 12c9 0 12 10 20 9s14 8 11 17 8 14 2 21-2 16-11 17-12 12-22 9-15 2-21-6-16-4-15-14-9-14-3-21 2-16 11-17 14-15 28-15z"/><circle cx="86" cy="22" r="5" fill="#3a1d3f"/><circle cx="14" cy="84" r="4" fill="#3a1d3f"/></svg>';
+const P=new URLSearchParams(location.search);
+const pick=(P.get('skills')||'').split(',').filter(Boolean);
+const NEW=new Set((P.get('new')||'').split(',').filter(Boolean));
+const LIST=pick.length?SKILLS.filter(s=>pick.includes(s.k)):SKILLS;
+const KEY='sunrise-sketchbook-v1';
+let save={best:{},gallery:[],found:[],bg:'sunrise'};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.best)save=Object.assign(save,v)}catch(e){}
+const framed=()=>Object.values(save.best).filter(f=>f==='gold'||f==='silver').length+Object.values(save.best).filter(f=>f==='gold').length;
+const open=s=>framed()>=s.need;
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+const RANK={gold:3,silver:2,sketch:1};
+const FR={gold:'Gold frame',silver:'Silver frame',sketch:'Sketch'};
+let G=null;
+const BACK={
+ sunrise:'<div class="hill" style="left:-10%;width:70%;height:30%"></div><div class="hill" style="right:-12%;width:75%;height:26%;background:#7cbd7c"></div><div class="sun"></div>',
+ night:'<div class="moon"></div>'+[[12,14],[30,8],[48,20],[70,10],[86,24],[20,34],[62,32],[92,8],[8,40]].map(([x,y])=>`<i class="twk" style="left:${x}%;top:${y}%"></i>`).join('')+'<div class="hill" style="left:-10%;width:70%;height:30%;background:#2f5a4f"></div><div class="hill" style="right:-12%;width:75%;height:26%;background:#284c44"></div>',
+ beach:'<div class="sun" style="left:80%;top:22%;width:18%"></div><div class="sea"></div><div class="sand"></div>',
+ snow:'<div class="sun" style="left:22%;top:24%;width:16%;opacity:.8"></div><div class="hill" style="left:-10%;width:70%;height:32%;background:#fff"></div><div class="hill" style="right:-12%;width:75%;height:27%;background:#eaf2fb"></div>',
+ garden:'<div class="castle">🏰</div><div class="hill" style="left:-10%;width:120%;height:28%;background:#9fdc8f"></div><span class="fl" style="left:12%">🌷</span><span class="fl" style="left:40%">🌼</span><span class="fl" style="left:68%">🌷</span><span class="fl" style="left:88%">🌼</span>',
+ rainbow:'<div class="bow"></div><div class="cloud" style="left:12%"></div><div class="cloud" style="left:76%"></div><div class="hill" style="left:-10%;width:120%;height:26%;background:#a6e3b5"></div>'};
+function scene(stk,blots,cls='',id='',bg='sunrise'){
+ if(!BACK[bg])bg='sunrise';
+ return `<div class="page bg-${bg} ${cls}" ${id?`id="${id}"`:''}>${BACK[bg]}`+
+ stk.map((s,i)=>`<span class="st${s.n?' new':''}${CAT.who.includes(s.e)?' big':''}" style="left:${s.x}%;top:${s.y}%">${s.e}</span>`).join('')+
+ blots.map(b=>`<span class="blot" style="left:${b.x}%;top:${b.y}%">${BLOT}</span>`).join('')+`</div>`}
+function menu(){
+ G=null;
+ const gal=save.gallery.slice(-12).reverse();
+ app.innerHTML=`<div class="hero"><div><h1>Sunrise Sketchbook</h1>
+ <p class="lead">Every page is a picture you build. Right answers earn stickers for your picture. Rushed answers drip ink. Fix a missed question later to wipe its ink away. No drips at all earns a gold frame. Fix every drip to earn silver. Frames unlock new scenes, and every sticker you pick joins your collection.</p></div>
+ ${scene([{e:'🎨',x:22,y:72},{e:'👸',x:70,y:70},{e:'🌸',x:45,y:84}],[])}</div>
+ <h2 style="margin-top:28px">Pick your scene</h2><p class="fact">Frame pages to unlock new scenes. A silver frame counts 1, a gold frame counts 2.</p><div class="scenes">${SCENES.map(s=>`<button class="scn ${save.bg===s.id?'sel':''}" data-bg="${s.id}" ${open(s)?'':'disabled'}>${scene([],[],'','',s.id)}${open(s)?s.n:'🔒 '+s.n+' · '+s.need}</button>`).join('')}</div>
+ <h2 style="margin-top:28px">Pick a page</h2>
+ <div class="pages">${LIST.map(s=>{const b=save.best[s.k];return `<button class="pg" data-k="${s.k}">${NEW.has(s.k)?'<span class="tag">NEW</span>':''}<b>${s.n}</b><small>${s.d}</small><span class="best">${b?FR[b]:'Not started'}</span></button>`}).join('')}</div>
+ <h2 style="margin-top:30px">Sticker collection: ${save.found.length} of ${STICK.length}</h2><div class="coll">${STICK.map(e=>`<span class="${save.found.includes(e)?'':'no'}">${e}</span>`).join('')}</div>
+ <h2 style="margin-top:30px">Your gallery</h2>
+ ${gal.length?`<div class="gal">${gal.map(g=>`<figure>${scene(g.stk,g.blots,'frame-'+g.frame,'',g.bg)}<figcaption>${g.name?'<b>'+esc(g.name)+'</b><br>':''}${esc(g.n)} · ${FR[g.frame]}</figcaption></figure>`).join('')}</div>`:'<p class="empty">Finished pages show up here.</p>'}`;
+ app.querySelectorAll('.pg').forEach(b=>b.onclick=()=>start(b.dataset.k));
+ app.querySelectorAll('.scn:not([disabled])').forEach(b=>b.onclick=()=>{save.bg=b.dataset.bg;store();menu()});
+}
+function start(k){
+ const sk=SKILLS.find(s=>s.k===k);
+ const qs=shuf(Q.filter(q=>q.k===k)).slice(0,6).map(q=>({...q,c:q.c?shuf(q.c):null}));
+ G={sk,bg:open(SCENES.find(s=>s.id===save.bg)||SCENES[0])?save.bg:'sunrise',queue:qs,total:qs.length,done:0,stk:[],blots:[],miss:0,cur:null,choice:null,stage:'ask'};
+ next();
+}
+function fill(q,ans){
+ if(!q.s)return `<mark>${esc(ans)}</mark>`;
+ if(q.comma)return esc(q.s).replace(new RegExp('\\b'+ans+'\\b '),`${esc(ans)}<mark>,</mark> `);
+ return esc(q.s).replace(/___( \([a-z]+\))?/,`<mark>${esc(ans)}</mark>`)}
+function next(){
+ if(!G.queue.length)return finish();
+ G.cur=G.queue.shift();G.choice=null;G.stage='ask';draw();
+}
+function draw(){
+ const q=G.cur,sk=G.sk;
+ const dots=Array.from({length:G.total},(_,i)=>`<span class="dot ${i<G.done?'on':''}"></span>`).join('')+G.blots.map(()=>'<span class="dot ink"></span>').join('');
+ let body='';
+ if(G.stage==='ask'){
+  const fix=q.fix?'<p class="fact" style="margin:0 0 6px">Fix-it question: get it right to wipe away one ink blot.</p>':'';
+  const sent=q.s?`<p class="sent">${esc(q.s)}</p>`:'';
+  if(q.t==='type'){
+   body=`${fix}<p class="ask">${esc(q.q)}</p>${sent}<form id="tf"><input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><div class="row"><button class="primary">Read it in the sentence</button></div></form>`;
+  }else{
+   const long=q.c.some(c=>c.length>22);
+   body=`${fix}<p class="ask">${esc(q.q)}</p>${sent}<div class="ch ${long?'long':''}">${q.c.map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join('')}</div>`;
+  }
+ }else if(G.stage==='check'){
+  body=`<p class="ask">Read it with your answer. Does it sound right?</p><p class="sent">${fill(q,G.choice)}</p><div class="row"><button class="primary" id="ink">Ink it</button><button id="chg">Change my answer</button></div>`;
+ }else if(G.stage==='right'){
+  body=q.fix?`<p class="msg" style="color:var(--ok)">Fixed! One ink blot is gone.</p><div class="row"><button class="primary" id="go">Next</button></div>`
+  :`<p class="msg" style="color:var(--ok)">Right! Pick a sticker for your picture.</p><div class="tray">${G.offer.map(e=>`<button data-e="${e}" aria-label="sticker">${e}</button>`).join('')}</div>`;
+ }else if(G.stage==='place'){
+  body=`<p class="msg">Tap your picture where the ${G.hold} should go.</p>`;
+ }else if(G.stage==='wrong'){
+  body=`<p class="msg" style="color:var(--coral)">Ink drip! The answer is: ${esc(q.a)}</p><p class="sent">${fill(q,q.a)}</p><p class="fact">${esc(q.f)}</p><p class="fact">${q.fix?'':'This one comes back at the end so you can fix it.'}</p><div class="row"><button class="primary" id="go">Got it</button></div>`;
+ }
+ app.innerHTML=`<div class="bar"><button id="back">← Sketchbook</button><h2>${esc(sk.n)}</h2><div class="dots" aria-label="progress">${dots}</div></div>
+ ${scene(G.stk,G.blots,G.stage==='place'?'placing':'','pic',G.bg)}<div class="card">${body}</div>`;
+ app.querySelector('#back').onclick=menu;
+ const $=s=>app.querySelector(s);
+ if(G.stage==='ask'){
+  if(q.t==='type'){$('#ti').focus();$('#tf').onsubmit=e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v)return;G.choice=v;G.stage='check';draw()}}
+  else app.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{G.choice=q.c[+b.dataset.i];G.stage='check';draw()});
+ }
+ if(G.stage==='check'){$('#chg').onclick=()=>{G.stage='ask';draw()};$('#ink').onclick=grade}
+ if(G.stage==='right'&&!q.fix)app.querySelectorAll('.tray button').forEach(b=>b.onclick=()=>{G.hold=b.dataset.e;G.stage='place';draw()});
+ if(G.stage==='place')$('#pic').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();const x=Math.max(6,Math.min(94,(e.clientX-r.left)/r.width*100)),y=Math.max(8,Math.min(92,(e.clientY-r.top)/r.height*100));G.stk.forEach(s=>s.n=0);if(!save.found.includes(G.hold)){save.found.push(G.hold);store()}G.stk.push({e:G.hold,x:+x.toFixed(1),y:+y.toFixed(1),n:1});G.done++;next()};
+ const go=$('#go');if(go)go.onclick=()=>{if(G.stage==='right'){G.done++}next()};
+}
+function grade(){
+ const q=G.cur,ok=G.choice.trim().toLowerCase()===q.a.toLowerCase();
+ if(ok){
+  if(q.fix){G.blots.pop()}
+  else{const one=a=>a[Math.floor(Math.random()*a.length)];const o=[one(CAT.who),one(CAT.pets)];while(o.length<4){const e=one(STICK);if(!o.includes(e))o.push(e)}G.offer=shuf(o)}
+  G.stage='right';
+ }else{
+  G.miss++;G.blots.push({x:+(12+Math.random()*76).toFixed(1),y:+(14+Math.random()*70).toFixed(1)});
+  if(!q.fix){G.queue.push({...q,fix:true,c:q.c?shuf(q.c):null});G.total++}
+  G.done++;
+  G.stage='wrong';
+ }
+ draw();
+}
+function finish(){
+ const before=framed();
+ const b=G.blots.length,frame=G.miss===0?'gold':b===0?'silver':'sketch';
+ const k=G.sk.k;if(!save.best[k]||RANK[frame]>RANK[save.best[k]])save.best[k]=frame;
+ save.gallery.push({k,n:G.sk.n,bg:G.bg,name:'',frame,stk:G.stk.map(s=>({e:s.e,x:s.x,y:s.y})),blots:G.blots,d:new Date().toLocaleDateString()});
+ if(save.gallery.length>60)save.gallery=save.gallery.slice(-60);
+ store();
+ const unl=SCENES.find(s=>s.need>before&&s.need<=framed());
+ const head=frame==='gold'?'Gold frame! No ink on this page.':frame==='silver'?'Silver frame! You fixed every drip. Draw it again with no drips for gold.':'Page done. Draw it again and fix every drip to earn a frame.';
+ app.innerHTML=`<div class="bar"><button id="back">← Sketchbook</button><h2>${esc(G.sk.n)}</h2><span></span></div>
+ ${scene(G.stk.map(s=>({...s,n:0})),G.blots,'frame-'+frame,'',G.bg)}
+ <div class="card"><p class="msg">${head}</p><p class="fact">It's in your gallery now.${unl?' New scene unlocked: '+esc(unl.n)+'!':''}</p><form id="nf" class="row"><input type="text" id="nm" maxlength="40" placeholder="Name your picture" aria-label="Name your picture"><button>Save name</button></form><div class="row"><button class="primary" id="again">Draw this page again</button><button id="home">Pick another page</button></div></div>`;
+ app.querySelector('#back').onclick=menu;app.querySelector('#home').onclick=menu;
+ const gi=save.gallery.length-1;app.querySelector('#nf').onsubmit=e=>{e.preventDefault();const v=app.querySelector('#nm').value.trim();if(!v)return;save.gallery[gi].name=v;store();app.querySelector('#nf').outerHTML='<p class="fact">Saved: '+esc(v)+'</p>'};
+ const k2=G.sk.k;app.querySelector('#again').onclick=()=>start(k2);
+}
+menu();
+}
+</script>
+</body>
+</html>
