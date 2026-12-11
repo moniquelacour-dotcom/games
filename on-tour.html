@@ -207,10 +207,57 @@ var TY={
   drama:{label:"Drama",tip:"Stage directions in (parentheses) show what characters do and feel. A new scene starts when the place or time changes."},
   evidence:{label:"Text evidence",tip:"Find each choice in the passage. Which one proves it by itself?"},
   paired:{label:"Paired texts",tip:"First say what EACH text says about it. Then pick what is true for both (alike) or only one (different)."},
+  keyidea:{label:"Key idea or detail",tip:"A key idea is what a BIG part of the text is about. A detail is one small example that holds it up. Ask: is this the whole point, or one example of it?"},
+  detail:{label:"Supporting detail",tip:"A supporting detail is proof for an idea: an example, a reason, or a fact. Ask: which sentence holds this idea up?"},
+  character:{label:"Character",tip:"Look at what the character SAYS and what the character DOES. Ask: what kind of person talks or acts like that? Then find the line that shows it."},
   purpose:{label:"Author's purpose",tip:"Ask why the author put this detail here. What would the reader miss without it?"}
 };
 
 var STOPS=[
+{id:"nash",city:"Nashville",place:"Tennessee, USA",em:"\u{1F3B8}",kind:"Informational",title:"The Studio Behind the Song",
+ paras:[
+  "When you hear a song on the radio, you are hearing the end of a long journey. Most songs are shaped in a recording studio, and many people work there to make a song sound its best.",
+  "First, the musicians record their parts. Often each instrument is recorded separately, so the drummer might play alone in a small room while wearing headphones. A guitarist might record the same part ten times until it feels just right.",
+  "Next, a sound engineer mixes the tracks together. The engineer decides how loud each instrument should be. Turning the drums down can make a quiet song feel gentle, and turning the bass up can make people want to dance.",
+  "Finally, the song is mastered. In this last step, an expert makes small changes so the song sounds good everywhere, from giant speakers to tiny earbuds.",
+  "Fans usually see only the singer. But behind every hit song is a team of people who listen carefully, try again, and fix tiny mistakes that most listeners would never notice."],
+ qs:[
+  {ty:"keyidea",say:true,q:"Which sentence states a KEY idea of the whole passage, not just one detail?",
+   ch:["Many people work together in a studio to make a song sound its best.","A guitarist might record the same part ten times.","Turning the bass up can make people want to dance.","The drummer might play alone in a small room."],a:0,
+   proof:["many people work there"],why:"The first paragraph says it, and the last paragraph says it again: a whole team makes a song. The other three are single examples from one paragraph each."},
+  {ty:"detail",q:"Paragraph 3 says the engineer decides how loud each instrument should be. Which detail SUPPORTS that idea?",
+   ch:["Turning the drums down can make a quiet song feel gentle.","Finally, the song is mastered.","Fans usually see only the singer.","Most songs are shaped in a recording studio."],a:0,
+   proof:["drums down"],why:"It is an example of the engineer changing how loud something is. The others belong to different parts of the passage."},
+  {ty:"keyidea",q:"Which sentence is a supporting DETAIL, not a key idea?",
+   ch:["A guitarist might record the same part ten times until it feels just right.","Behind every hit song is a team of people.","Most songs are shaped in a recording studio.","Making a song takes several steps."],a:0,
+   proof:["ten times"],why:"It is one small example of musicians recording their parts. The other three are big ideas the whole passage is about."},
+  {ty:"summary",say:true,q:"Which is the best summary of the passage?",post:true,
+   ch:["A song goes through three steps in a studio: musicians record their parts, an engineer mixes them, and an expert masters the song. A whole team works behind every hit.","The drummer wears headphones, a guitarist plays a part ten times, and turning the bass up can make people dance.","Musicians record their parts one at a time, and then a sound engineer mixes the tracks together.","Recording studios are the coolest places in Nashville, and every singer should thank their engineer."],a:0,
+   proof:null,why:"It goes all the way: all three steps and the big idea about the team. The second choice is small details. The third is true but STOPS EARLY, before mastering and the big idea. The fourth is an opinion."}
+ ]},
+{id:"chi",city:"Chicago",place:"Illinois, USA",em:"\u{1F941}",kind:"Fiction",title:"The Stand-In Drummer",
+ paras:[
+  "The talent show was in ten minutes, and the drummer for the Comet Kids had just gone home sick. Rosa, who usually ran the lights, stood in the doorway of the band room.",
+  "“I know the songs,” she said quietly. “I've heard you practice them every day for a month.”",
+  "Jamal, the lead singer, crossed his arms. “You've never played with us. What if you mess up?”",
+  "Rosa did not argue. She picked up the sticks, counted “one, two, three, four,” and played the opening beat of their first song without missing a hit.",
+  "Jamal's mouth fell open. Then he grinned. “Okay. You're in.”",
+  "In the middle of the second song, the guitar player's string snapped. The room went quiet. Rosa kept a soft, steady beat going and nodded at him to take his time. When he was ready, she played a big drum roll, and the crowd cheered as the band jumped back in.",
+  "Afterward, Jamal tried to hand Rosa the prize ribbon. She shook her head and pinned it on the guitar player's case. “You kept going,” she told him. “That was the hard part.”"],
+ qs:[
+  {ty:"character",q:"Which words best describe Rosa at the start of the story?",
+   ch:["quiet but confident","bossy and loud","scared and unsure","careless and silly"],a:0,
+   proof:["I know the songs"],why:"She speaks quietly, but she says she knows the songs and explains why. Quiet voice, sure words."},
+  {ty:"character",q:"What do Rosa's ACTIONS in paragraph 4 show about her?",
+   ch:["She proves what she can do instead of arguing about it.","She is angry at Jamal.","She wants to be the lead singer.","She is not sure she knows the song."],a:0,
+   proof:["did not argue"],why:"She doesn't argue. She picks up the sticks and plays it perfectly. Her actions answer Jamal for her."},
+  {ty:"character",q:"How does Rosa act when the guitar string snaps?",
+   ch:["She stays calm and helps the band keep going.","She panics and stops playing.","She makes fun of the guitar player.","She tries to take over the show."],a:0,
+   proof:["steady beat"],why:"She keeps a steady beat, nods for him to take his time, and brings the band back in with a drum roll. Calm and helpful."},
+  {ty:"character",q:"Which line best shows that Rosa is generous?",
+   ch:["She shook her head and pinned it on the guitar player's case.","Rosa, who usually ran the lights, stood in the doorway of the band room.","She picked up the sticks and counted “one, two, three, four.”","Jamal's mouth fell open."],a:0,
+   proof:null,why:"She gives away the prize she could have kept, and tells him why he earned it. That's generous. The other lines don't show it."}
+ ]},
 {id:"nola",city:"New Orleans",place:"Louisiana, USA",em:"\u{1F3BA}",kind:"Informational",title:"Music That Walks",
  paras:[
   "On many Sunday afternoons in New Orleans, Louisiana, music comes rolling down the street. A brass band leads the way, playing trumpets, trombones, tubas, and drums. Behind the band, hundreds of people dance, wave handkerchiefs, and twirl decorated umbrellas. This moving celebration is called a second line, and it is one of the city's oldest traditions.",
@@ -337,6 +384,8 @@ var STOPS=[
 ];
 
 var LOOK={
+  nash:{c1:"#8C4A1E",c2:"#E8A317",pics:["🎸","🎙️","🎧","🎚️","🤠"]},
+  chi:{c1:"#1B4F72",c2:"#E04F5F",pics:["🥁","🎤","🎸","🎗️","🌆"]},
   nola:{c1:"#6A2C91",c2:"#E8A317",pics:["🎺","🎷","🥁","☂️","💃"]},
   tokyo:{c1:"#D7263D",c2:"#F06C9B",pics:["🏮","🗼","🌸","🎐","🚌"]},
   rio:{c1:"#0B8F4E",c2:"#E8A317",pics:["🥁","🦜","🌙","💃","🎉"]},
@@ -380,9 +429,9 @@ function passport(){
 function showRoute(){stopMusic();try{speechSynthesis.cancel();}catch(e){}if(CH&&CH.iv)clearInterval(CH.iv);
   passport();
   var open=firstOpen();
-  var h='<div class="intro"><p><b>🌟 You are the headliner on a world tour!</b> Five cities. Each one opens with a stage challenge (spell to the band, a dance break, or a monologue), then four tour cards. Win a passport stamp in every city.</p>'+
+  var h='<div class="intro"><p><b>🌟 You are the headliner on a world tour!</b> '+STOPS.length+' cities. Each one opens with a stage challenge (spell to the band, a dance break, or a monologue), then four tour cards. Win a passport stamp in every city.</p>'+
     '<div class="how"><span style="background:#C2366F">🎯 Pick it</span><span style="background:#3D6BC9">🔎 Prove it</span><span style="background:#E8A317">⭐ First try = gold star</span><span style="background:#2F7A4F">🚆 Miss = reread &amp; retry</span></div></div>';
-  if(open<0){setTimeout(function(){confetti(80);},200);}if(open<0)h+='<div class="show" style="margin-bottom:18px"><div class="big">\u{1F31F}</div><h2>Tour complete!</h2><p>Five cities, five stamps, '+allStars()+' gold stars. Take a bow.</p></div>';
+  if(open<0){setTimeout(function(){confetti(80);},200);}if(open<0)h+='<div class="show" style="margin-bottom:18px"><div class="big">\u{1F31F}</div><h2>Tour complete!</h2><p>'+STOPS.length+' cities, '+STOPS.length+' stamps, '+allStars()+' gold stars. Take a bow.</p></div>';
   h+='<div class="route">'+STOPS.map(function(s,i){
     var done=stopDone(s),now=i===open,locked=open>-1&&i>open;
     return '<button class="ticket'+(done?' done':'')+(now?' now':'')+'" data-i="'+i+'"'+(locked?' disabled':'')+'><span class="band" style="background:linear-gradient(120deg,'+LOOK[s.id].c1+','+LOOK[s.id].c2+')">'+LOOK[s.id].pics.slice(0,4).join(" ")+'</span>'+
@@ -417,7 +466,7 @@ function passageHtml(s){
    Spell: the band plays, she TYPES the word before the song ends (3 words = 3 tries). Words are her real
    Language test-out spelling misses. Wrong = show the word with the tricky letters marked + one plain fact (no memory tricks).
    Dance: 30-second freeze dance. Monologue: read a short original monologue aloud like an actor, then take a bow. */
-var CHAL={nola:{k:"spell",name:"Beat the Band",em:"🎺",music:"nola",words:["surprised","announce","necessary"]},
+var CHAL={nash:{k:"dance",music:"nola"},chi:{k:"dance",music:"rio"},nola:{k:"spell",name:"Beat the Band",em:"🎺",music:"nola",words:["surprised","announce","necessary"]},
   tokyo:{k:"dance",music:"tokyo"},
   rio:{k:"spell",name:"Beat the Drums",em:"🥁",music:"rio",words:["definitely","acknowledge","principal"]},
   london:{k:"mono"},
@@ -563,7 +612,7 @@ function openStop(si){
   var qi=s.qs.findIndex(function(_,i){return !P[qkey(s,i)];});if(qi<0)qi=0;
   S={si:si,qi:qi};newCard();
 }
-function newCard(){S.pick=null;S.out=[];S.tries=0;S.proofPick=null;S.stage="pick";S.ok=null;S.order=shuffle([0,1,2,3]);draw();window.scrollTo(0,0);}
+function newCard(){S.said=false;S.pick=null;S.out=[];S.tries=0;S.proofPick=null;S.stage="pick";S.ok=null;S.order=shuffle([0,1,2,3]);draw();window.scrollTo(0,0);}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function draw(){
   var s=STOPS[S.si],q=s.qs[S.qi],ty=TY[q.ty];
@@ -571,6 +620,14 @@ function draw(){
   var c='<div class="card"><div class="meta"><span class="ty">'+esc(ty.label)+'</span><span>'+esc(s.city)+' · card '+(S.qi+1)+' of '+s.qs.length+'</span></div><div class="dots">'+dots+'</div>'+
     '<div class="read"><div><b>R</b>Reread the question</div><div><b>E</b>Examine the words</div><div><b>A</b>Assess each answer</div><div><b>D</b>Dig for proof</div></div>'+
     '<p class="tip"><b>Strategy:</b> '+esc(ty.tip)+'</p><p class="q">'+esc(q.q)+'</p>';
+  if(q.say&&!S.said&&S.stage==="pick"&&!S.tries){
+    var fic=s.kind==="Fiction";
+    c+='<div class="flash" style="background:#FFF6DC;border:2px solid #E8A317"><h3>🎤 Say it first</h3>'+(fic?'Before you see the answers, say the story out loud in ONE sentence: the problem, the turn, and how it ends.':'Before you see the answers, say out loud in ONE sentence what the WHOLE passage is about.')+'</div>'+
+      '<button class="go" id="said">I said it out loud. Show the answers</button><button class="back" id="route">Back to the tour map</button></div>';
+    app.innerHTML='<div class="scene" style="'+vars(s)+'">'+pics(s)+'<div><small>STOP '+(S.si+1)+' · '+esc(s.place.toUpperCase())+'</small><h2>'+esc(s.city)+'</h2></div></div><div class="play" style="'+vars(s)+'">'+passageHtml(s)+c+'</div>';
+    document.getElementById("said").onclick=function(){S.said=true;draw();};
+    document.getElementById("route").onclick=showRoute;return;
+  }
   c+='<div class="'+(q.post?'postcard':'')+'">'+S.order.map(function(k,n){
     var cls="ch"+(S.pick===k?" sel":"")+(S.out.indexOf(k)>-1?" out":"")+(S.stage!=="pick"&&k===q.a?" right":"");
     var dis=S.stage!=="pick"||S.out.indexOf(k)>-1;
