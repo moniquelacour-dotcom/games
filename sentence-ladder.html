@@ -88,7 +88,7 @@ h2{font-size:clamp(30px,5vw,44px)}
 
   <!-- b. record -->
   <section class="screen" id="s-record">
-    <div class="card"><div class="passage plain" id="recPassage"></div></div>
+    <div class="card"><div class="passage plain" id="recPassage" style="visibility:hidden"></div></div>
     <button id="mic" aria-label="Record"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11z"/></svg></button>
     <p class="sub" id="recHint">Tap, then read it out loud.</p>
   </section>
@@ -160,8 +160,8 @@ const SETUP = {
   thanksPhrase: "Echo says thanks!",
   prompts: {
     ready: "I can read only the words on the page.",
-    recordHint: "Tap, then read it out loud.",
-    recordingHint: "Tap again when you finish.",
+    recordHint: "Tap the mic first. Then your words will show up.",
+    recordingHint: "Read it out loud. Tap the mic again when you finish.",
     coachRecorded: "Tap each word you read just right.",
     coachNoMic: "Read it out loud, then tap each word you read just right."
   },
@@ -353,6 +353,7 @@ $("btnReady").onclick = function(){
   show("record");
 };
 function setMicIdle(){
+  $("recPassage").style.visibility = "hidden";   /* words stay hidden until she taps the mic */
   $("mic").classList.remove("rec");
   $("mic").dataset.state = "idle";
   $("recHint").textContent = SETUP.prompts.recordHint;
@@ -361,14 +362,15 @@ $("mic").onclick = function(){
   if($("mic").dataset.state === "rec"){ if(recorder && recorder.state !== "inactive") recorder.stop(); return; }
   /* PRIVACY: the recording stays in this browser (a local Blob URL used only for playback).
      It is never uploaded or sent anywhere. Nothing on screen needs to say so. */
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+  /* Reuse one mic stream for the whole visit, so the browser asks for the mic only once */
+  var live = stream && stream.getAudioTracks().some(function(t){ return t.readyState === "live"; });
+  (live ? Promise.resolve(stream) : navigator.mediaDevices.getUserMedia({audio:true})).then(function(s){
     stream = s; chunks = [];
     try{ recorder = new MediaRecorder(stream); }catch(e){ releaseStream(); goCoach(false); return; }
     recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
     recorder.onstop = function(){
       var type = recorder.mimeType || "audio/webm";
       var blob = new Blob(chunks, {type:type});
-      releaseStream();
       if(audioURL){ try{ URL.revokeObjectURL(audioURL); }catch(e){} }
       if(blob.size > 0){
         audioURL = URL.createObjectURL(blob);
@@ -377,6 +379,7 @@ $("mic").onclick = function(){
       } else { goCoach(false); }
     };
     recorder.start();
+    $("recPassage").style.visibility = "visible";   /* now she sees the words */
     $("mic").classList.add("rec"); $("mic").dataset.state = "rec";
     $("recHint").textContent = SETUP.prompts.recordingHint;
   }).catch(function(){ goCoach(false); });      /* denied or no mic: skip straight to the coach step */
