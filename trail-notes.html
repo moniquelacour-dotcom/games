@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="coach-gate.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trail Notes</title>
+<meta name="description" content="Mark the article, then answer from your marks. Alpha Read style practice.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128052;</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#F4F1EC; --bg2:#E8E3DA; --card:#FFFFFF; --panel:#FBFAF8;
+  --ink:#1E1B22; --ink2:#55505E; --ink3:#8C8695;
+  --rule:#DAD4CA; --rule2:#C3BBAE;
+  --hot:#2F5FD0; --hot-s:#E2EAFB;
+  --good:#1F7A52; --good-s:#DFF0E7;
+  --warn:#8E6212; --warn-s:#FAEFD6;
+  --b:"Figtree",system-ui,-apple-system,sans-serif;
+  --m:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141317; --bg2:#1C1A21; --card:#1F1D25; --panel:#262430;
+  --ink:#F2EFF5; --ink2:#BDB7C6; --ink3:#8E8899;
+  --rule:#36333F; --rule2:#4A4557;
+  --hot:#7FA4FF; --hot-s:#18223D;
+  --good:#5FC793; --good-s:#122E22;
+  --warn:#E5B454; --warn-s:#33280F;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--b);font-size:17px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;background-image:linear-gradient(180deg,var(--bg2),transparent 320px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.wrap{max-width:780px;margin:0 auto;padding:22px 16px 80px}
+header{margin-bottom:18px}
+.kick{font-family:var(--m);font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--hot)}
+h1{font-size:clamp(28px,6.5vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:2px}
+.sub{color:var(--ink2);margin-top:6px;font-size:16px;max-width:52ch}
+.card{background:var(--card);border:2px solid var(--rule);border-radius:18px;padding:clamp(16px,4vw,24px);margin-bottom:16px}
+.arts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.art{background:var(--card);border:2px solid var(--rule);border-radius:16px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.art:hover{border-color:var(--hot);transform:translateY(-2px)}
+.art .nm{font-weight:800;font-size:18px;line-height:1.25}
+.art .ds{font-size:14.5px;color:var(--ink2);line-height:1.4}
+.art .st{font-family:var(--m);font-size:11.5px;font-weight:700;color:var(--ink3);letter-spacing:.06em;margin-top:4px}
+.art .st.won{color:var(--good)}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--m);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ink3)}
+.meta .ty{color:var(--hot)}
+.strat{background:var(--hot-s);border-left:4px solid var(--hot);border-radius:0 12px 12px 0;padding:10px 13px;margin:12px 0 14px;font-size:15px;color:var(--ink2)}
+.strat b{color:var(--ink)}
+.q{font-size:clamp(18px,3.9vw,21px);font-weight:600;line-height:1.45;margin-top:6px}
+.choice{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid var(--rule);
+  border-radius:14px;padding:13px 16px;margin-top:10px;font-size:16.5px;font-weight:600;line-height:1.4}
+.choice:hover:not(:disabled){border-color:var(--hot)}
+.choice.on{border-color:var(--hot);background:var(--hot-s)}
+.choice.right{border-color:var(--good);background:var(--good-s)}
+.choice.wrong{border-color:var(--warn);background:var(--warn-s)}
+.choice:disabled{opacity:1;cursor:default}
+.big{display:inline-flex;align-items:center;gap:9px;background:var(--hot);color:#fff;border-radius:999px;padding:12px 24px;font-weight:800;font-size:17px}
+.big:hover:not(:disabled){filter:brightness(1.08)}
+.big.ghost{background:none;color:var(--ink2);border:2px solid var(--rule2);padding:10px 22px;font-weight:700;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.flash{border-radius:12px;padding:12px 15px;margin-top:14px;font-size:15.5px;line-height:1.55}
+.flash.no{background:var(--warn-s);border:2px solid var(--warn)}
+.flash.yes{background:var(--good-s);border:2px solid var(--good)}
+.ask{font-size:16.5px;color:var(--ink2);margin-bottom:10px}
+.ask b{color:var(--ink)}
+.hint{font-size:14.5px;color:var(--ink3);margin:8px 0}
+.pens{display:flex;flex-wrap:wrap;gap:8px}
+.pens button{border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;border:3px solid transparent}
+.pens button.sel{border-color:var(--ink);transform:scale(1.05)}
+.pass{background:var(--panel);border:2px solid var(--rule);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:17.5px;line-height:1.75}
+.pass h3{font-size:18px;font-weight:800;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pass p+p{margin-top:10px}
+.pass+.pass{margin-top:12px}
+.sent{cursor:pointer;border-radius:6px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sent:hover{outline:2px dashed var(--rule2)}
+.lock .sent{cursor:default}
+.lock .sent:hover{outline:none}
+.sent.miss{outline:3px dashed var(--ink2);outline-offset:1px}
+.sent.bad{text-decoration:line-through;opacity:.7}
+.sent.ev{box-shadow:0 0 0 3px #ffb27a}
+.tag{font-style:normal;font-family:var(--m);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 7px;margin-right:5px;vertical-align:2px}
+.label{font-family:var(--m);font-size:11.5px;font-weight:700;letter-spacing:.04em;border:2px solid var(--hot);color:var(--hot);border-radius:8px;padding:2px 8px}
+.look{display:inline-block;font-family:var(--m);font-size:12px;font-weight:700;background:var(--hot-s);color:var(--hot);border-radius:8px;padding:3px 9px;margin:6px 6px 0 0}
+.shoes{font-size:22px;letter-spacing:2px;margin-top:6px}
+.bar{position:relative;height:12px;background:var(--rule);border-radius:999px;overflow:visible;margin:14px 0 4px}
+.bar i{display:block;height:100%;background:var(--hot);border-radius:999px;transition:width .3s}
+.bar b{position:absolute;left:80%;top:-5px;bottom:-5px;width:3px;background:var(--good);border-radius:2px}
+.barl{display:flex;justify-content:space-between;font-family:var(--m);font-size:11.5px;font-weight:700;color:var(--ink3)}
+.big-score{font-size:clamp(44px,11vw,70px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.ribbon{display:inline-block;background:var(--good);color:#fff;font-weight:800;border-radius:999px;padding:8px 18px;margin-top:12px}
+details.peek summary{cursor:pointer;font-weight:700;color:var(--hot);font-size:15px;margin-bottom:6px}
+footer{margin-top:28px;border-top:2px solid var(--rule);padding-top:16px;color:var(--ink3);font-size:14px;text-align:center}
+.danger{color:var(--ink3);font-size:13px;font-weight:700;border:2px solid var(--rule);border-radius:999px;padding:6px 13px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kick">Alpha Read practice &middot; mark it, then ride</p>
+    <h1>Trail Notes</h1>
+    <p class="sub">Alpha Read gives XP at 8 out of 10. Here you practice the trick that gets you there: mark the article as you read, then answer from your marks.</p>
+  </header>
+  <main id="main" aria-live="polite"></main>
+  <footer>
+    <p>Your progress saves on <b>your own computer</b>. Same link, same trail.</p>
+    <button class="danger" id="reset">Start over</button>
+  </footer>
+</div>
+<script>
+/* Trail Notes articles. Original text, facts checked. Marks: "b" = Big idea, "d" = Key detail, "" = leave it.
+   Every choice list: the right answer is FIRST (the game shuffles). Each choice is [text, why]. proof = sentence indexes in that section. */
+const ARTICLES = [
+{
+ id: "wild",
+ title: "Why Wild Horses Live Where They Do",
+ blurb: "Mustangs in the desert, ponies on a sandy island, and the laws that protect them.",
+ secs: [
+  { h: "Not Just Anywhere",
+    s: [
+     ["Picture a herd of wild horses running free.", ""],
+     ["You might imagine them on any open field in America, but wild horses do not live just anywhere.", ""],
+     ["Where they live depends on two things: what the land gives them, and choices people made long ago.", "b"],
+     ["A horse's habitat is the place that gives it the food, water, and shelter it needs to survive.", "d"],
+     ["Today, most of America's wild horses live in the dry West, and a few famous herds live on islands along the Atlantic coast.", "d"]],
+    lab: ["Land and people decide where", "Laws changed how horses are treated", "Horses running in a field"],
+    gq: { q: "According to the text, what two things decide where wild horses live?",
+      c: [["what the land gives them and choices people made", "Right. The text says it “depends on two things: what the land gives them, and choices people made long ago.”"],
+          ["how fast the horses can run and how big each herd grows", "The text never says speed or herd size decides where they live. Find the sentence that says “two things.”"],
+          ["the weather on one stormy day and the number of open fields", "One day of weather is not in this section at all. The two things are the land and people's choices."],
+          ["laws passed in 1971 and the Atlantic Ocean", "The 1971 law comes later, in its own section. This section names the land and people's choices."]],
+      proof: [2] } },
+  { h: "Mustangs of the Great Basin",
+    s: [
+     ["About half of America's wild horses live in Nevada, in a desert region called the Great Basin.", "d"],
+     ["The Sierra Nevada mountains block wet air from the Pacific Ocean, so very little rain reaches this land.", "d"],
+     ["The dry land still feeds wild horses, but its food and water are spread far apart.", "b", 1],
+     ["Grass grows in thin patches, and springs of water can be miles away.", "d"],
+     ["The desert is like a giant dinner table where each plate sits miles from the next.", ""],
+     ["A mustang may walk many miles in a day between food and water.", ""],
+     ["Mustangs are descended from horses that Spanish explorers brought, and from horses that escaped from or were let go by ranchers, miners, and soldiers.", "", 1]],
+    lab: ["Desert food and water far apart", "Mountains are tall", "Island life shapes the ponies"],
+    gq: { q: "Based on the comparison in the passage, what do the desert and a dinner table with plates set miles apart have in common?",
+      c: [["Food is there, but spread far apart.", "Right. Each “plate” is a patch of grass or a spring, and they sit miles apart, so the horses must walk between them."],
+          ["Food is piled up in one place.", "This reverses the comparison. The plates sit miles from each other, not together."],
+          ["People set food out on tables for the horses.", "Nobody serves the horses. The comparison is about how far apart the food and water are."],
+          ["There is no food or water anywhere in the desert.", "The text says the land still feeds the horses. The food is there, just far apart."]],
+      proof: [2, 4] } },
+  { h: "Ponies on a Barrier Island",
+    s: [
+     ["Far from the desert, wild ponies live on Assateague Island, off the coasts of Maryland and Virginia.", "d"],
+     ["Assateague is a barrier island, a long, narrow island of sand that protects the mainland from ocean waves.", "d"],
+     ["It works like the bumper on a car, taking the hits from storms so the coast behind it doesn't have to.", ""],
+     ["Life on the island shapes the ponies' bodies and habits.", "b", 1],
+     ["Their main food is salty marsh grass, so they drink about twice as much water as other horses.", "d"],
+     ["All that water makes their bellies look round and full.", "d"],
+     ["An old legend says the ponies swam ashore from a Spanish shipwreck.", "", 1],
+     ["Many historians think owners in the 1600s left horses on the island to avoid fence laws and taxes.", ""]],
+    lab: ["Island life shapes the ponies", "Desert food and water far apart", "Shipwrecks in the 1600s"],
+    gq: { q: "According to the text, why do Assateague ponies look round and full?",
+      c: [["Their salty food makes them drink extra water.", "Right. Salty marsh grass makes them drink about twice as much water, and that makes their bellies look round."],
+          ["They eat more grass than desert mustangs.", "The text never compares how much grass they eat. The cause it gives is salt and extra water."],
+          ["They swim ashore from shipwrecks.", "That is the old legend about how they arrived, not why they look round."],
+          ["The island protects them from storm waves.", "Protecting the mainland from waves is what a barrier island does. It does not explain their round bellies."]],
+      proof: [4, 5] } },
+  { h: "Laws to Protect Them",
+    s: [
+     ["In the early 1900s, many mustangs were rounded up and sold, and their numbers dropped fast.", "d"],
+     ["In the 1950s, a Nevada woman named Velma Johnston saw a truck full of injured wild horses and decided to fight back.", ""],
+     ["People called her Wild Horse Annie.", ""],
+     ["Her work helped pass a law in 1959 that stopped people from hunting wild horses with airplanes and trucks on public land.", "d"],
+     ["Then, in 1971, Congress passed a stronger law that protected wild horses and burros on public land.", "d", 1],
+     ["It called them “living symbols of the historic and pioneer spirit of the West.”", ""],
+     ["Because of these laws, people now help decide where wild horses can live.", "b"]],
+    lab: ["Laws changed how horses are treated", "Island life shapes the ponies", "Wild Horse Annie's nickname"],
+    gq: { q: "According to the passage, what happened before Congress passed the law of 1971?",
+      c: [["A 1959 law banned hunting them with airplanes and trucks.", "Right. The 1959 law came first; the text says “Then, in 1971” for the stronger law."],
+          ["Congress called wild horses living symbols of the pioneer West.", "That phrase is part of the 1971 law itself, so it did not happen before it."],
+          ["Wild horse herds grew much too large for the dry land to feed.", "Herds growing too large is in a later section about today, not before 1971."],
+          ["Owners left horses on Assateague to avoid taxes.", "That is from the island section. The question asks about events leading to the 1971 law."]],
+      proof: [3, 4] } },
+  { h: "Keeping Herds the Right Size",
+    s: [
+     ["Wild horses have few predators, so a herd can double in size in about four years.", "d"],
+     ["That is a problem, because dry land can only feed so many animals.", "d"],
+     ["On public land in the West, a government agency called the Bureau of Land Management decides how many horses each area can support.", "d", 1],
+     ["On Assateague, a fire department owns the Virginia herd and keeps it to about 150 ponies.", "d"],
+     ["Every July since 1925, “saltwater cowboys” have guided the ponies on a swim across a narrow channel to the town of Chincoteague.", ""],
+     ["There, some of the young foals are sold.", ""],
+     ["From the Great Basin to the Atlantic coast, the land and human choices work together to decide where wild horses live.", "b", 1]],
+    lab: ["Land and choices keep herds in check", "Saltwater cowboys swim ponies", "Desert food and water far apart"],
+    gq: { q: "Which detail best supports the idea that people must manage how big herds get?",
+      c: [["A herd can double in size in about four years.", "Right. If a herd doubles that fast on land that can only feed so many, people have to step in."],
+          ["Saltwater cowboys guide the ponies on a swim.", "The swim is true, but on its own it is an event, not the reason herds must be managed."],
+          ["Mustangs walk many miles between food and water.", "That is from the Great Basin section and is about finding food, not herd size."],
+          ["Wild Horse Annie fought to protect the horses.", "That is from the laws section. It explains protection, not why herds must be kept small."]],
+      proof: [0, 1] } }
+ ],
+ qs: [
+  { q: "Which statement best contrasts the Great Basin mustangs with the Assateague ponies?",
+    c: [["Mustangs walk far for food and water; island ponies eat salty grass and drink extra water.", "Right. Each half matches its own section: the desert spreads food out, and the island's salty grass makes ponies drink more."],
+        ["Mustangs eat salty marsh grass; island ponies walk miles between springs.", "This swaps the two sections. Salty grass is the island; walking miles is the desert."],
+        ["Mustangs walk far for food and water; island ponies came from a Spanish shipwreck.", "The first half is right, but the shipwreck is only a legend. Historians think owners left them there."],
+        ["Both herds live on barrier islands that protect the mainland coast from ocean waves.", "Only Assateague is a barrier island. The Great Basin is a desert in Nevada."]], sec: [1, 2] },
+  { q: "Based on the article, what did both the 1959 law and the 1971 law do?",
+    c: [["They protected wild horses on public land.", "Right. The 1959 law stopped hunting them with airplanes and trucks, and the 1971 law protected them more fully. Both were about public land."],
+        ["They set the Assateague herd at about 150 ponies.", "The 150 limit is set by a fire department on the island, not by either law."],
+        ["They started the pony swim to Chincoteague.", "The swim started in 1925, before either law, and it is run by the town, not a law."],
+        ["They let ranchers sell mustangs in the West.", "This reverses the laws. They stopped the roundups and hunting that sold horses."]], sec: [3] },
+  { q: "According to the article, which answer orders three events from earliest to latest?",
+    c: [["The pony swim began, Wild Horse Annie's law passed, and Congress passed the 1971 law.", "Right. 1925, then 1959, then 1971."],
+        ["Wild Horse Annie's law passed, the pony swim began, and Congress passed the 1971 law.", "The swim began in 1925, which is before Annie's 1959 law."],
+        ["Congress passed the 1971 law, Wild Horse Annie's law passed, and the pony swim began.", "This is backward. The 1971 law was the latest of the three."],
+        ["The pony swim began, Congress passed the 1971 law, and Wild Horse Annie's law passed.", "Annie's law (1959) came before the 1971 law, not after."]], sec: [3, 4] },
+  { q: "Which statement best explains how the Great Basin and Assateague examples support the article's main idea?",
+    c: [["Each place's land shapes how its horses live, and people manage both herds.", "Right. The desert and the island shape food and water, and people manage both herds. That is “the land and human choices work together.”"],
+        ["Both places have plenty of food, so wild horses can live anywhere.", "The article says the opposite: wild horses do not live just anywhere, and food in the desert is spread far apart."],
+        ["The land matters in the desert, but only people matter on the island.", "The island's salty grass shapes the ponies' bodies, so the land matters there too."],
+        ["People chose both places for the horses by drawing them on a map long ago.", "The text says the land gives the horses what they need. People manage the herds, but nobody drew the places on a map."]], sec: [0, 1, 2, 4] },
+  { q: "The author ends the Laws section with “people now help decide where wild horses can live.” How does that sentence connect to the next section?",
+    c: [["It sets up how people manage herd size in the West and on Assateague.", "Right. The next section shows people deciding how many horses the land can support, so the sentence is a bridge."],
+        ["It shows that the laws stopped all wild horses from living on public land.", "The laws protected wild horses on public land. They did not remove them."],
+        ["It moves the article back to the Spanish explorers.", "The Spanish explorers come up in the Great Basin section, not after the laws."],
+        ["It shows that the land no longer matters to wild horses.", "The last section says land and human choices work together. The land still matters."]], sec: [3, 4] }
+ ]
+},
+{
+ id: "breeds",
+ title: "Built for the Weather: Horse Breeds and Climate",
+ blurb: "An Icelandic horse, an Arabian, and a Shetland pony. Why don't they look alike?",
+ secs: [
+  { h: "One Animal, Many Shapes",
+    s: [
+     ["An Icelandic horse in a snowstorm and an Arabian horse in the desert are both horses, but they do not look alike.", ""],
+     ["Over many hundreds of years, horses in different places developed bodies that fit their climate.", "b"],
+     ["A breed is a group of animals of one kind that share features passed down from parents to their young.", "d"],
+     ["Climate is the usual weather of a place over many years, not just one stormy day.", "d"],
+     ["You can think of each breed's body as clothing: some breeds wear a winter parka, and others wear a summer T-shirt.", "", 1]],
+    lab: ["Bodies fit the climate", "What a breed means", "Desert heat, cool-running horse"],
+    gq: { q: "According to the text, what is the definition of a breed?",
+      c: [["animals of one kind that share features passed down from parents", "Right. The text gives this exact definition."],
+          ["the usual weather of a place over many, many years", "That is the definition of climate, a different word in the same section."],
+          ["a horse that wears a warm parka through the long winter", "The parka is a comparison for a thick coat. No horse actually wears one."],
+          ["any horse that lives in a cold, windy place near the Arctic", "A breed can live anywhere. The definition is about shared features passed down."]],
+      proof: [2] } },
+  { h: "The Icelandic Horse",
+    s: [
+     ["Iceland is a windy island near the Arctic Circle, where winters are long and dark.", "d"],
+     ["The Icelandic horse is built to handle that cold.", "b"],
+     ["It is small and sturdy, and in winter it grows a thick double coat that traps warm air against its skin.", "d"],
+     ["More than a thousand years ago, Iceland made a law that stopped other horses from being brought onto the island.", "d", 1],
+     ["That law still stands, so a horse that leaves Iceland can never come back.", ""],
+     ["Icelandic horses also have a special smooth, fast walk called the tölt, which lets riders cross rough ground without bouncing.", ""]],
+    lab: ["Cold island, cold-proof horse", "Desert heat, cool-running horse", "A law keeps other horses out"],
+    gq: { q: "According to the passage, what happens to an Icelandic horse that leaves Iceland?",
+      c: [["It can never come back to Iceland.", "Right. Because of the old law, a horse that leaves can never return."],
+          ["It loses its thick double coat.", "The text never says its coat changes when it leaves. Look at the sentence right after the law."],
+          ["It learns a smooth walk called the tölt.", "The tölt is something Icelandic horses already have. It is not about leaving."],
+          ["It is sent to work in coal mines.", "Coal mines are from the Shetland pony section, not this one."]],
+      proof: [4] } },
+  { h: "The Arabian Horse",
+    s: [
+     ["The Arabian horse comes from the hot, dry deserts of the Arabian Peninsula, in the Middle East.", "d"],
+     ["Its body is built to stay cool and keep going in the heat.", "b"],
+     ["It has a fine, thin coat that lets heat escape, and dark skin underneath that helps protect it from the strong sun.", "d"],
+     ["Large nostrils help it pull in plenty of air.", "d"],
+     ["Arabians are known for endurance, the ability to keep going for a long time without getting tired.", "d", 1],
+     ["Stories say desert families kept their best horses so close that the horses sometimes shared their tents.", ""]],
+    lab: ["Desert heat, cool-running horse", "Cold island, cold-proof horse", "Horses in tents"],
+    gq: { q: "Which detail best supports the idea that the Arabian's body is built for heat?",
+      c: [["Its fine, thin coat lets heat escape.", "Right. A thin coat lets body heat out, which keeps it cool in the desert."],
+          ["Desert families sometimes shared their tents with horses.", "That is a story about how people treated Arabians, not about how their bodies handle heat."],
+          ["It grows a thick double coat in winter.", "That is the Icelandic horse, the opposite kind of coat."],
+          ["It comes from the Middle East.", "This says where it is from, but not how its body handles the heat."]],
+      proof: [2] } },
+  { h: "The Shetland Pony",
+    s: [
+     ["The Shetland pony comes from the Shetland Islands, off the northern tip of Scotland, where cold wind blows and grass is short.", "d"],
+     ["Like the Icelandic horse, the Shetland is built for cold, but it is even smaller.", "b"],
+     ["Most stand no taller than about 42 inches at the shoulder, and they grow a thick mane, tail, and winter coat.", "d"],
+     ["For their size, Shetlands are very strong.", "d", 1],
+     ["Islanders used them to carry peat, a kind of dried soil they burned for heat.", "d"],
+     ["In the 1800s, many Shetlands were sent to work in coal mines in Britain.", "d"]],
+    lab: ["Small, strong, and built for cold", "Desert heat, cool-running horse", "Ponies in coal mines"],
+    gq: { q: "In the sentence “Like the Icelandic horse, the Shetland is built for cold,” what does the word “Like” show about the two breeds?",
+      c: [["They are both built for a cold climate.", "Right. “Like” compares them, and the comparison is about being built for cold."],
+          ["They are both the same size.", "The same sentence says the Shetland is even smaller, so they are not the same size."],
+          ["They both live on the Arabian Peninsula.", "Neither lives there. That is where the Arabian comes from."],
+          ["They both have a special walk called the tölt.", "The text gives the tölt only to the Icelandic horse."]],
+      proof: [1] } },
+  { h: "Nature and People Together",
+    s: [
+     ["Put the three breeds side by side, and the pattern is easy to see.", ""],
+     ["The two cold-climate breeds are short and sturdy with thick coats, while the desert breed is lean with a thin coat.", "d"],
+     ["Climate did not do all the work, though.", "", 1],
+     ["For hundreds of years, people chose which horses to raise, keeping the ones that did best where they lived.", "d"],
+     ["The breeds we know today were shaped by both their climate and the choices of the people who raised them.", "b"]],
+    lab: ["Climate and people shaped breeds", "Cold breeds are short", "Small, strong, and built for cold"],
+    gq: { q: "According to the text, how is the Arabian different from the two cold-climate breeds?",
+      c: [["It is lean with a thin coat; they are short and sturdy with thick coats.", "Right. The text puts it in one sentence: cold breeds are short with thick coats, the desert breed is lean with a thin coat."],
+          ["It is short and sturdy, while they are lean with thin coats.", "This flips the two halves. The cold breeds are the short, sturdy ones."],
+          ["It was shaped by people, while they were shaped only by climate.", "The text says all the breeds were shaped by both climate and people."],
+          ["It lives on a cold island, while they both live in hot, dry deserts.", "This flips the places. The cold breeds come from islands; the Arabian comes from the desert."]],
+      proof: [1] } }
+ ],
+ qs: [
+  { q: "Based on the article, what advantage do the Icelandic horse and the Shetland pony share?",
+    c: [["Thick winter coats and sturdy bodies for the cold", "Right. Both sections describe a thick winter coat, and the last section calls both cold-climate breeds short and sturdy."],
+        ["A special smooth, fast walk called the tölt that riders love", "Only the Icelandic horse has the tölt, so it is not shared."],
+        ["Dark skin that protects them from strong sun", "That is the Arabian, the desert breed."],
+        ["Strong enough to work in the coal mines of Britain in the 1800s", "Only the Shetland section mentions coal mines."]], sec: [1, 3] },
+  { q: "Which statement best contrasts how the Icelandic horse and the Arabian handle their climates?",
+    c: [["The Icelandic horse traps warmth with a thick coat; the Arabian lets heat escape with a thin one.", "Right. Each half matches its own section, and the two coats do opposite jobs."],
+        ["The Icelandic horse lets heat escape with a thin coat; the Arabian traps warmth with a thick one.", "This swaps the two horses. Thick coat is Iceland; thin coat is the desert."],
+        ["The Icelandic horse traps warmth with a thick coat; the Arabian stays cool by sleeping in tents.", "The first half is right, but the tents are a story about people, not how the Arabian's body stays cool."],
+        ["Both horses grow thick coats, but the Arabian's is darker.", "The Arabian has a thin coat. Its skin is dark, not a thick coat."]], sec: [1, 2] },
+  { q: "The article compares a breed's body to clothing, like a parka or a T-shirt. Which horse would be wearing the T-shirt?",
+    c: [["the Arabian, because its thin coat lets heat escape", "Right. A T-shirt is for heat, and the Arabian's thin coat keeps it cool."],
+        ["the Icelandic horse, because it is small and sturdy", "Small and sturdy is about its body size. Its thick coat is the parka."],
+        ["the Shetland pony, because it is the smallest", "Size isn't the point of the comparison. The Shetland's thick coat is a parka too."],
+        ["none of them, because horses don't wear clothing", "Horses don't wear clothes, but the author uses clothing as a comparison. Read it as a comparison."]], sec: [0, 2] },
+  { q: "Which statement best explains how the three breeds together support the article's main idea?",
+    c: [["Each breed's body fits its climate, and people kept the horses that did best.", "Right. The cold breeds fit the cold and the Arabian fits the heat, and people chose which horses to raise. That is “both their climate and the choices of the people.”"],
+        ["All three breeds are built for cold, so climate does not matter much.", "Only two are cold-climate breeds. The Arabian is built for heat, and the article says climate matters."],
+        ["Climate shaped the Arabian, but people alone shaped the two cold breeds.", "The article says all the breeds were shaped by both climate and people."],
+        ["The breeds look different from each other only because they grow to different sizes.", "Size is part of it, but the article's point is about fitting the climate and people's choices."]], sec: [1, 2, 3, 4] },
+  { q: "The last section begins, “Climate did not do all the work, though.” How does that sentence change the direction of the article?",
+    c: [["It turns from climate to the part people played.", "Right. Everything before it was about climate. The sentences after it are about people choosing which horses to raise."],
+        ["It shows that climate does not matter at all.", "“Did not do ALL the work” means climate did some of it. The last sentence says both matter."],
+        ["It moves the article on to describe a fourth horse breed.", "No new breed comes after it. It is about people's choices."],
+        ["It returns to the law about horses leaving Iceland.", "The Iceland law is in the Icelandic horse section, not this one."]], sec: [4] }
+ ]
+}
+];
+
+const PENS={b:{name:"Big idea",color:"#c9a7ff",ink:"#26094d"},d:{name:"Key detail",color:"#7cc4ff",ink:"#06263f"}};
+const EV={name:"Evidence",color:"#ffb27a",ink:"#3f1a00"};
+const KEY="trail-notes.v1";
+const blank=()=>({best:{},cur:null});
+let S=blank();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const M=document.getElementById("main");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=n=>{const a=[...Array(n).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
+const art=()=>ARTICLES.find(a=>a.id===S.cur.id);
+/* S.cur = {id, sec, step, pen, marks:{sec:{i:k}}, labels:{sec:k}, score, results:[], sel, done, order, proof:{} , qi} */
+function start(id){
+  const old=S.cur&&S.cur.id===id?S.cur:null;
+  S.cur=old||{id,sec:0,step:"mark",pen:"",marks:{},labels:{},results:[],sel:null,done:false,order:null,proof:{},qi:0,lsel:null};
+  save();render();window.scrollTo({top:0,behavior:"smooth"});
+}
+const go=step=>{Object.assign(S.cur,{step,sel:null,done:false,order:null,lsel:null});save();render();window.scrollTo({top:0,behavior:"smooth"});};
+
+function secHtml(a,si,mode){
+  /* mode: "mark" tap to mark | "check" show answer key | "show" student's marks (key-corrected) | "proof" tap evidence */
+  const sec=a.secs[si],mk=S.cur.marks[si]||{},pr=S.cur.proof[si];
+  const lab=S.cur.labels[si]!=null?`<span class="label">${esc(sec.lab[0])}</span>`:"";
+  let h=`<div class="pass ${mode==="mark"||mode==="proof"?"":"lock"}"><h3>${si+1}. ${esc(sec.h)} ${mode==="mark"?"":lab}</h3><p>`;
+  sec.s.forEach((s,i)=>{
+    if(s[2]&&i>0)h+=`</p><p>`;
+    let k=mode==="check"||mode==="show"||mode==="proof"?(mode==="check"?mk[i]:(s[1]||"")):mk[i];
+    if(mode==="check"&&s[1]&&mk[i]!==s[1])k=s[1];
+    const p=k&&PENS[k];let st=p?` style="background:${p.color};color:${p.ink}"`:"",cls="sent",tag="";
+    if(mode==="check"){
+      if(s[1]&&mk[i]!==s[1])cls+=" miss";else if(!s[1]&&mk[i])cls+=" bad";
+      const t=s[1]||mk[i];if(t)tag=`<span class="tag" style="background:${PENS[t].color};color:${PENS[t].ink}">${esc(s[1]?PENS[t].name:"not "+PENS[t].name)}</span>`;
+    }
+    if(mode==="proof"&&pr&&pr.pick===i)cls+=" ev";
+    if(pr&&pr.shown&&sec.gq.proof.indexOf(i)>-1)cls+=" ev";
+    h+=`<span class="${cls}" data-i="${i}"${st}>${tag}${esc(s[0])}</span> `;
+  });
+  return h+`</p></div>`;
+}
+function bar(){const n=S.cur.results.filter(Boolean).length,t=S.cur.results.length;
+  return `<div class="bar"><i style="width:${n*10}%"></i><b title="8 of 10"></b></div><div class="barl"><span>${n} right so far (${t} of 10 answered)</span><span style="color:var(--good)">8 = XP line</span></div>`;}
+
+function viewSection(){
+  const a=art(),c=S.cur,si=c.sec,sec=a.secs[si],N=a.secs.length;
+  const stepName={mark:"Mark it",check:"Check your marks",label:"Name this section",q:"Guiding question",proof:"Prove it"}[c.step];
+  let h=`<div class="card"><div class="meta"><span class="ty">${esc(a.title)}</span><span>Section ${si+1} of ${N} &middot; ${stepName}</span></div>${bar()}`;
+  if(c.step==="mark"){
+    h+=`<div class="strat"><p><b>Big idea</b> = the one sentence the whole section is about. <b>Key details</b> = the facts that back it up. Fun facts and hooks get no mark.</p></div>
+      <p class="ask">Mark <b>1 Big idea</b> and the <b>Key details</b>. Leave the rest.</p>
+      <div class="pens">${Object.keys(PENS).map(k=>`<button data-pen="${k}" class="${c.pen===k?"sel":""}" style="background:${PENS[k].color};color:${PENS[k].ink}">${PENS[k].name}</button>`).join("")}</div>
+      <p class="hint" id="hint">${c.pen?"Tap a sentence to mark it. Tap again to undo.":"Pick a marker, then tap a sentence."}</p>
+      ${secHtml(a,si,"mark")}
+      <div class="row"><button class="big" id="doneMark" ${Object.keys(c.marks[si]||{}).length?"":"disabled"}>Done marking</button>
+      <button class="big ghost" id="say">&#128266; Read it to me</button><button class="big ghost" id="home">Back</button></div>`;
+  }else if(c.step==="check"){
+    const mk=c.marks[si]||{},need=sec.s.filter(s=>s[1]).length,found=sec.s.filter((s,i)=>s[1]&&mk[i]===s[1]).length,extra=sec.s.filter((s,i)=>!s[1]&&mk[i]).length;
+    h+=secHtml(a,si,"check")+`<div class="flash ${found===need&&!extra?"yes":"no"}">You found <b>${found} of ${need}</b>.${found<need?" Dashed = ones you missed.":""}${extra?" Crossed out = no mark needed.":""}${found===need&&!extra?" &#127881;":""} Marks don't cost points. They're your map for the questions.</div>
+      <div class="row"><button class="big" id="toLabel">Next: name this section</button></div>`;
+  }else if(c.step==="label"){
+    if(!c.order)c.order=shuffle(3);
+    h+=secHtml(a,si,"show")+`<p class="q">Write a margin note: what is this section about?</p>
+      <p class="hint">Look at your Big idea mark. The note goes next to the section heading.</p>`+
+      c.order.map(k=>{let cl="choice";if(c.done){if(k===0)cl+=" right";else if(c.lsel===k)cl+=" wrong";}else if(c.lsel===k)cl+=" on";
+        return `<button class="${cl}" data-l="${k}" ${c.done?"disabled":""}>${esc(sec.lab[k])}</button>`;}).join("");
+    if(c.done)h+=`<div class="flash ${c.lsel===0?"yes":"no"}">${c.lsel===0?"<b>Yes.</b> That's the Big idea in a few words.":"<b>Close, but no.</b> "+(()=>{const j=a.secs.findIndex((x,j)=>j!==si&&x.lab[0]===sec.lab[c.lsel]);return j>-1?"That note belongs to section "+(j+1)+". On the quiz, that mix-up is the trap.":"That's one detail, not what the whole section is about.";})()+" The note is <b>"+esc(sec.lab[0])+"</b>."}</div>
+      <div class="row"><button class="big" id="toQ">Next: the guiding question</button></div>`;
+    else h+=`<div class="row"><button class="big" id="chkL" ${c.lsel===null?"disabled":""}>Check</button></div>`;
+  }else if(c.step==="q"){
+    h+=secHtml(a,si,"show")+qHtml(sec.gq,`<p class="hint">Answer from <b>this section</b>. A true fact from another section is still the wrong answer.</p>`);
+  }else if(c.step==="proof"){
+    const pr=c.proof[si]||{};
+    h+=`<div class="strat"><p><b>Prove it.</b> Tap the sentence that proves the right answer: <b>${esc(sec.gq.c[0][0])}</b></p></div>`+secHtml(a,si,"proof");
+    if(pr.shown){const ok=sec.gq.proof.indexOf(pr.pick)>-1;
+      h+=`<div class="flash ${ok?"yes":"no"}">${ok?"<b>Found it.</b> That's your evidence.":"<b>Not that one.</b> The evidence is outlined in orange."}</div>
+      <div class="row"><button class="big" id="nextSec">${si+1<N?"Next section":"On to the article quiz"}</button></div>`;}
+    else h+=`<div class="row"><button class="big" id="chkP" ${pr.pick==null?"disabled":""}>Check</button></div>`;
+  }
+  return h+`</div>`;
+}
+function qHtml(q,hint){
+  const c=S.cur;if(!c.order)c.order=shuffle(q.c.length);
+  let h=`<p class="q">${esc(q.q)}</p>${hint||""}`+c.order.map(k=>{let cl="choice";
+    if(c.done){if(k===0)cl+=" right";else if(c.sel===k)cl+=" wrong";}else if(c.sel===k)cl+=" on";
+    return `<button class="${cl}" data-k="${k}" ${c.done?"disabled":""}>${esc(q.c[k][0])}</button>`;}).join("");
+  if(c.done)h+=`<div class="flash ${c.sel===0?"yes":"no"}"><b>${c.sel===0?"Yes! &#127881;":"Not this one."}</b> ${esc(q.c[c.sel][1])}${c.sel===0?"":"<br><b>Right answer:</b> "+esc(q.c[0][0])}</div>
+    <div class="row"><button class="big" id="afterQ">Next</button></div>`;
+  else h+=`<div class="row"><button class="big" id="chk" ${c.sel===null?"disabled":""}>Check</button></div>`;
+  return h;
+}
+function viewQuiz(){
+  const a=art(),c=S.cur,q=a.qs[c.qi];
+  let h=`<div class="card"><div class="meta"><span class="ty">${esc(a.title)}</span><span>Article quiz &middot; ${c.qi+1} of ${a.qs.length}</span></div>${bar()}
+    <div class="strat"><p><b>These questions mix sections.</b> Use your margin notes to find the right spot. Most wrong answers are a true detail from the wrong section, or two halves swapped.</p></div>
+    <details class="peek"><summary>Open the article with your marks</summary>${a.secs.map((_,i)=>secHtml(a,i,"show")).join("")}</details>
+    ${qHtml(q)}`;
+  if(c.done)h=h.replace(`<div class="row"><button class="big" id="afterQ">`,`<p class="hint">Look in: ${q.sec.map(i=>`<span class="look">${i+1}. ${esc(a.secs[i].lab[0])}</span>`).join("")}</p><div class="row"><button class="big" id="afterQ">`);
+  return h+`</div>`;
+}
+function viewEnd(){
+  const a=art(),n=S.cur.results.filter(Boolean).length,won=n>=8;
+  const shoes=S.cur.results.map(r=>r?"&#128052;":"&#9675;").join("");
+  return `<div class="card" style="text-align:center"><p class="kick">${esc(a.title)} &middot; done</p>
+    <p class="big-score" style="margin-top:8px">${n} / 10</p>
+    <p class="shoes">${shoes}</p>
+    ${won?`<p class="ribbon">&#127894; Over the XP line. That would earn XP in Alpha Read.</p>`:`<p style="color:var(--ink2);margin-top:10px">${8-n} more would cross the XP line. Run it again: your marks are the map.</p>`}
+    <div class="row" style="justify-content:center"><button class="big" id="again">Ride this one again</button><button class="big ghost" id="home2">All articles</button></div></div>`;
+}
+function viewHome(){
+  return `<div class="card"><p class="kick">How it works</p><p style="color:var(--ink2);margin-top:6px;font-size:15.5px">Each article has 5 sections. In each one: <b>mark it</b>, <b>name it</b>, answer the <b>guiding question</b>, and <b>prove it</b>. Then 5 quiz questions that mix sections, just like Alpha Read. 10 questions, first try counts. <b>8 = the XP line.</b></p></div>
+    <div class="arts">${ARTICLES.map(a=>{const b=S.best[a.id],mid=S.cur&&S.cur.id===a.id&&S.cur.step!=="end";
+      return `<button class="art" data-a="${a.id}"><span class="nm">&#128052; ${esc(a.title)}</span><span class="ds">${esc(a.blurb)}</span>
+      <span class="st ${b>=8?"won":""}">${mid?"IN PROGRESS &middot; TAP TO KEEP GOING":b!=null?"BEST "+b+"/10"+(b>=8?" &middot; OVER THE XP LINE":""):"NEW &middot; READY TO RIDE"}</span></button>`;}).join("")}</div>`;
+}
+function render(){
+  const c=S.cur;
+  if(!c||c.view==="home"){M.innerHTML=viewHome();}
+  else if(c.step==="quiz")M.innerHTML=viewQuiz();
+  else if(c.step==="end")M.innerHTML=viewEnd();
+  else M.innerHTML=viewSection();
+  wire();
+}
+function wire(){
+  const g=id=>document.getElementById(id),c=S.cur;
+  M.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(S.cur)S.cur.view=null;start(b.dataset.a);});
+  if(!c)return;
+  const a=ARTICLES.find(x=>x.id===c.id),si=c.sec;
+  M.querySelectorAll("[data-pen]").forEach(b=>b.onclick=()=>{c.pen=b.dataset.pen;render();});
+  if(c.step==="mark")M.querySelectorAll(".sent").forEach(sp=>sp.onclick=()=>{
+    if(!c.pen){g("hint").textContent="Pick a marker first.";return;}
+    const i=+sp.dataset.i,mk=c.marks[si]=c.marks[si]||{};if(mk[i]===c.pen)delete mk[i];else mk[i]=c.pen;save();render();});
+  if(c.step==="proof"&&!(c.proof[si]&&c.proof[si].shown))M.querySelectorAll(".sent").forEach(sp=>sp.onclick=()=>{c.proof[si]={pick:+sp.dataset.i};save();render();});
+  if(g("say"))g("say").onclick=()=>speak(a.secs[si].h+". "+a.secs[si].s.map(s=>s[0]).join(" "));
+  if(g("home"))g("home").onclick=()=>{c.view="home";save();render();};
+  if(g("home2"))g("home2").onclick=()=>{S.cur=null;save();render();};
+  if(g("again"))g("again").onclick=()=>{const id=c.id;S.cur=null;start(id);};
+  if(g("doneMark"))g("doneMark").onclick=()=>go("check");
+  if(g("toLabel"))g("toLabel").onclick=()=>go("label");
+  M.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(c.done)return;c.lsel=+b.dataset.l;render();});
+  if(g("chkL"))g("chkL").onclick=()=>{c.done=true;c.labels[si]=c.lsel;save();render();};
+  if(g("toQ"))g("toQ").onclick=()=>go("q");
+  M.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(c.done)return;c.sel=+b.dataset.k;render();});
+  if(g("chk"))g("chk").onclick=()=>{c.done=true;c.results.push(c.sel===0);save();render();};
+  if(g("afterQ"))g("afterQ").onclick=()=>{
+    if(c.step==="q")go("proof");
+    else{c.qi++;if(c.qi>=a.qs.length){const n=c.results.filter(Boolean).length;S.best[c.id]=Math.max(S.best[c.id]||0,n);go("end");}else go("quiz");}};
+  if(g("chkP"))g("chkP").onclick=()=>{c.proof[si].shown=true;save();render();};
+  if(g("nextSec"))g("nextSec").onclick=()=>{if(si+1<a.secs.length){c.sec++;go("mark");}else{c.qi=0;go("quiz");}};
+}
+let armed=false;
+document.getElementById("reset").onclick=function(){
+  if(!armed){armed=true;this.textContent="Tap again to start over";setTimeout(()=>{armed=false;this.textContent="Start over";},4000);return;}
+  S=blank();save();armed=false;this.textContent="Start over";render();};
+if(S.cur)S.cur.view="home";
+render();
+</script>
+</body>
+</html>
