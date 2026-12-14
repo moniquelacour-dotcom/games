@@ -64,19 +64,21 @@ h2{font-size:clamp(30px,5vw,44px)}
 <div id="app">
   <div id="hud" aria-live="polite">
     <span class="lvl" id="lvl"></span>
-    <span id="paws"></span>
+    <span id="paws"></span><span class="playnext" id="playNext"></span>
     <span id="total">Words you've read exactly right: <b id="totalN">0</b></span>
   </div>
 
   <!-- a. self-check prompt -->
   <section class="screen" id="s-prompt">
-    <button class="card ican" id="btnICan" type="button"><div class="big-q">I can read only the words on the page.</div><div class="ican-tap">Tap it and say it!</div></button>
+    <button class="card ican" id="btnICan" type="button"><div class="big-q">I can read <span class="only">only</span> the words on the page.</div><div class="ican-tap">Tap it and say it!</div></button>
     <button class="btn" id="btnReady" hidden>Ready</button>
     <div id="party" aria-hidden="true"></div>
   </section>
   <style>
     .ican{display:block;width:100%;border:3px solid #f2b84b;cursor:pointer;font:inherit;color:inherit;text-align:center}
     .ican:active{transform:scale(.98)}
+    .only{font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;color:#e0457b;font-size:1.25em;text-decoration:underline wavy #f2b84b;text-underline-offset:6px}
+    .playnext{font-size:15px;color:#7a5a2c;font-weight:700}
     .ican-tap{margin-top:10px;font-size:20px;color:#b06a1c}
     #party{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;overflow:hidden}
     #party.on{display:block}
@@ -280,6 +282,8 @@ function renderHud(){
   $("lvl").textContent = "Level " + state.level;
   var h = ""; for(var i=0;i<PERFECTS_TO_LEVEL;i++) h += pawSVG(i < state.perfect);
   $("paws").innerHTML = h;
+  var left = 3 - state.perfect;
+  $("playNext").textContent = "🦴 Play time with Echo in " + left + " perfect read" + (left===1?"":"s");
   $("paws").setAttribute("aria-label", state.perfect + " of 3 perfect reads");
   $("totalN").textContent = state.totalWords;
 }
@@ -331,10 +335,13 @@ function startPractice(){
   nextPassage();
   renderHud();
   $("recPassage").textContent = current.text;
+  if(icanDone){ $("btnReady").onclick(); return; }   /* the I can sentence is once per visit */
   show("prompt");
 }
 /* "I can" sentence: she taps it, confetti falls and Echo dances, then on to reading */
+var icanDone = false;
 $("btnICan").onclick = function(){
+  icanDone = true;
   var p = $("party"), colors = ["#f2b84b","#ef7c8e","#6fc3a8","#7aa7ff","#ffd35c","#c48bff"], h = '<div class="dancer">'+echoSVG()+'</div>';
   for(var i=0;i<60;i++){
     h += '<span class="cf" style="left:'+(Math.random()*100)+'%;background:'+colors[i%colors.length]+';animation-duration:'+(1.4+Math.random()*1.4)+'s;animation-delay:'+(Math.random()*.4)+'s"></span>';
