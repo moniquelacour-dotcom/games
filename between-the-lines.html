@@ -8,62 +8,63 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-:root{--bg:#14121c;--card:#1e1b29;--card2:#272336;--ink:#f1eef8;--mute:#a59fb8;--rule:#363047;--big:#c9a7ff;--key:#7cc4ff;--ev:#ffb27a;--ok:#7fe0a3;--no:#ff8a8a}
+:root{--bg:#fff8ef;--card:#ffffff;--card2:#f4f0fb;--ink:#2b2540;--mute:#6e6683;--rule:#e3dcef;--big:#7c4dff;--key:#1e88e5;--ev:#ef6c00;--ok:#2e9d5b;--no:#e05a5a;--ye:#f9c74f}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif}
-main{max-width:780px;margin:0 auto;padding:24px 16px 80px}
-.kick{font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--big)}
-h1{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:8px 0 6px;font-weight:800}
-h2{font-size:24px;margin:4px 0 2px;font-weight:800}
-.mute{color:var(--mute)}
-.small{font-size:14px}
-.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px;margin-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Figtree,system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:22px 16px 90px}
+.kick{font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--big)}
+h1{font-size:clamp(34px,7vw,48px);line-height:1;margin:8px 0 10px;font-weight:900;letter-spacing:-.02em}
+h2{font-size:26px;margin:4px 0 2px;font-weight:900}
+.mute{color:var(--mute)} .small{font-size:15px}
+.card{background:var(--card);border-radius:20px;padding:18px 20px;margin-top:16px;box-shadow:0 2px 0 rgba(43,37,64,.06)}
 .shelf{display:grid;gap:12px;margin-top:18px}
-.pick{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px;color:var(--ink);font:inherit;cursor:pointer}
-.pick:hover,.pick:focus-visible{border-color:var(--big)}
-.pick .ic{font-size:30px;width:44px;text-align:center}
-.pick b{display:block;font-size:19px}
-.stamp{margin-left:auto;font:700 12px "JetBrains Mono",monospace;padding:5px 9px;border-radius:999px;background:var(--card2);color:var(--mute);white-space:nowrap}
-.stamp.won{background:#1f3a2a;color:var(--ok)}
-.meter{display:flex;gap:6px;margin-top:10px}
-.meter i{width:26px;height:26px;border-radius:7px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:15px}
-.meter i.got{background:#1f3a2a}
-.text{background:#fbf8f1;color:#221f2b;border-radius:14px;padding:20px 22px;margin-top:14px;font-size:17.5px;line-height:1.7}
+.pick{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:#fff;border:0;border-radius:18px;padding:16px 18px;color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 2px 0 rgba(43,37,64,.07)}
+.pick:nth-child(1){border-left:8px solid #7c4dff}.pick:nth-child(2){border-left:8px solid #1e88e5}.pick:nth-child(3){border-left:8px solid #ef6c00}
+.pick:hover,.pick:focus-visible{outline:3px solid var(--big)}
+.pick .ic{font-size:32px;width:46px;text-align:center}
+.pick b{display:block;font-size:20px}
+.stamp{margin-left:auto;font-weight:800;font-size:13px;padding:6px 11px;border-radius:999px;background:#f1edf7;color:var(--mute);white-space:nowrap}
+.stamp.won{background:#e6f6ec;color:var(--ok)}
+.meter{display:flex;gap:6px;margin-top:12px;align-items:center}
+.meter i{width:30px;height:30px;border-radius:9px;background:#fff;border:2px solid #e3dcef;display:grid;place-items:center;font-style:normal;font-size:16px}
+.meter i.got{background:#fff3c4;border-color:var(--ye)}
+.text{background:#fff;color:#2b2540;border-radius:16px;padding:20px 22px;margin-top:14px;font-size:19px;line-height:1.75;border:3px solid #efe7fb}
 .text.poem .u{display:block}
 .text.story .u{display:inline}
 .text.story .para{margin:0 0 12px}
 .u{border-radius:6px;transition:background .15s}
-.proofing .u{cursor:pointer;background:#efe6d6;outline:1px dashed #c8b89a}
-.proofing .u:hover{background:#ffe3c8}
+.proofing .u{cursor:pointer;background:#fff3e0;outline:1px dashed #f0b27a}
+.proofing .u:hover{background:#ffe0b8}
 .u.hit{background:#c9f1d6 !important;outline:none}
 .u.miss{background:#ffd6d6 !important;outline:none}
-.vw{font:inherit;color:#4b2a9b;background:none;border:0;padding:0;border-bottom:2px dotted #8a63e0;cursor:pointer}
-.vw.saved{border-bottom-style:solid;border-bottom-color:#3aa86b}
-.q{font-weight:700;font-size:19px;margin:0 0 12px}
-.opt{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--rule);color:var(--ink);font:inherit;padding:12px 14px;border-radius:12px;margin-top:8px;cursor:pointer}
+.vw{font:inherit;color:#ef6c00;font-weight:800;background:none;border:0;padding:0;border-bottom:3px dotted #ef6c00;cursor:pointer}
+.vw.saved{border-bottom-style:solid;border-bottom-color:#2e9d5b;color:#2e9d5b}
+#qcard{border-left:8px solid var(--key);background:#e5f1fd}
+.q{font-weight:800;font-size:20px;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e3dcef;color:var(--ink);font:600 17px Figtree,sans-serif;padding:12px 14px;border-radius:12px;margin-top:8px;cursor:pointer}
 .opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--key)}
-.opt:disabled{cursor:default;opacity:.75}
-.opt.right{border-color:var(--ok);background:#1f3a2a;opacity:1}
-.opt.wrong{border-color:var(--no);background:#3d2026;opacity:1}
-.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--card2);font-size:15.5px}
+.opt:disabled{cursor:default;opacity:.8}
+.opt.right{border-color:var(--ok);background:#e6f6ec;opacity:1}
+.opt.wrong{border-color:var(--no);background:#fdeaea;opacity:1}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff;font-size:16.5px;border-left:5px solid var(--ye)}
 .why b{color:var(--ev)}
-.btn{display:inline-block;margin-top:14px;background:var(--big);color:#1a1326;border:0;font:700 16px Figtree,sans-serif;padding:12px 18px;border-radius:12px;cursor:pointer;min-height:46px}
-.btn.ghost{background:none;color:var(--ink);border:1px solid var(--rule)}
-.btn.key{background:var(--key)}
+.btn{display:inline-block;margin-top:14px;background:var(--big);color:#fff;border:0;font:800 16px Figtree,sans-serif;padding:12px 18px;border-radius:12px;cursor:pointer;min-height:46px;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid #e3dcef}
+.btn.key{background:var(--ev)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.back{background:none;border:0;color:var(--mute);font:600 15px Figtree,sans-serif;cursor:pointer;padding:6px 0}
-.tag{font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px}
-.t-ev{background:#3a2a1c;color:var(--ev)}.t-key{background:#1b2c3c;color:var(--key)}.t-big{background:#2a2140;color:var(--big)}
-#pop{position:fixed;inset:0;background:rgba(10,8,16,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.back{background:none;border:0;color:var(--mute);font:700 16px Figtree,sans-serif;cursor:pointer;padding:6px 0}
+.tag{display:inline-block;font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;color:#fff}
+.t-ev{background:var(--ev)}.t-key{background:var(--key)}.t-big{background:var(--big)}
+#pop{position:fixed;inset:0;background:rgba(43,37,64,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #pop.on{display:flex}
-#pop .card{max-width:460px;width:100%;margin:0}
-.big{font-size:22px;font-weight:800}
-.hint{font-size:14px;color:var(--mute);margin-top:6px}
-:focus-visible{outline:2px solid var(--key);outline-offset:2px}
-.score{font:700 15px "JetBrains Mono",monospace;color:var(--ev)}
+#pop .card{max-width:460px;width:100%;margin:0;border-top:8px solid var(--ev)}
+.big{font-size:24px;font-weight:900}
+.hint{font-size:15px;color:var(--mute);margin-top:6px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px}
+.score{font-weight:900;font-size:15px;color:#fff;background:var(--ev);padding:5px 12px;border-radius:999px}
 .end{text-align:center}
-.end .huge{font-size:56px}
+.end .huge{font-size:60px}
 </style>
 </head>
 <body>
@@ -303,7 +304,7 @@ function home(){
   var won = wordsWon();
   var h = '<div class="kick">Poems and stories · read between the lines</div><h1>Between the Lines</h1>';
   h += '<p class="mute">Each piece has 5 questions. Get 1 point for the right answer and 1 more for proving it: tap the line that shows it. <b style="color:var(--ink)">8 of 10 earns the stamp.</b> That\'s the same line as Alpha Read.</p>';
-  h += '<p class="mute small">Purple dotted words are the hard ones. Tap one to figure it out from the clues, then save it to your dictionary.</p>';
+  h += '<p class="mute small">Orange dotted words are the hard ones. Tap one to figure it out from the clues, then save it to your dictionary.</p>';
   h += '<div class="meter" aria-label="' + won + ' of 3 stamps">' + TEXTS.map(function(t){ return '<i class="' + (P[t.id] && P[t.id].won ? 'got' : '') + '">' + (P[t.id] && P[t.id].won ? '⭐' : '') + '</i>'; }).join('') + '<span class="mute small" style="align-self:center;margin-left:6px">' + won + ' of 3 stamps</span></div>';
   h += '<div class="shelf">' + TEXTS.map(function(t){
     var p = P[t.id] || {};
@@ -355,7 +356,7 @@ function draw(){
         h += '<button class="btn" data-a="toproof">Now prove it →</button>';
       }
     } else if(cur.phase === 'proof' || cur.phase === 'proved'){
-      h += '<span class="tag t-ev">Prove it</span><p class="q" style="margin-top:10px">Tap the ' + (t.poem ? 'line' : 'sentence') + ' above that proves: “' + esc(q.c[0][0]) + '”</p>';
+      h = h.replace('<div class="card" id="qcard">','<div class="card" id="qcard" style="border-left-color:#ef6c00;background:#fff0e0">'); h += '<span class="tag t-ev">Prove it</span><p class="q" style="margin-top:10px">Tap the ' + (t.poem ? 'line' : 'sentence') + ' above that proves: “' + esc(q.c[0][0]) + '”</p>';
       if(cur.phase === 'proof') h += '<p class="hint">' + esc(q.ptip) + '</p>';
       else {
         h += '<div class="why">' + (cur.proofOK ? '<b>+1.</b> That\'s your evidence.' : '<b>Not that one.</b> The green part is the proof.') + '</div>';
