@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before You Read</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{--bg:#fff8ef;--ink:#2b2540;--mute:#6e6683;--card:#ffffff;
+ --pu:#7c4dff;--puT:#f1ebff;--bl:#1e88e5;--blT:#e5f1fd;--or:#ef6c00;--orT:#fff0e0;--gr:#2e9d5b;--grT:#e6f6ec;--pk:#d81b60;--pkT:#fde7f0;--ye:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Figtree,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:22px 16px 90px}
+h1{font-size:clamp(34px,7vw,48px);line-height:1;margin:6px 0 10px;font-weight:900;letter-spacing:-.02em}
+h1 span{color:var(--pu)}
+h2{font-size:24px;line-height:1.2;margin:4px 0 6px;font-weight:900}
+h3{font-size:19px;margin:0 0 6px;font-weight:800}
+p{margin:0 0 10px}
+.mute{color:var(--mute)} .small{font-size:15px}
+.card{background:var(--card);border-radius:20px;padding:18px 20px;margin-top:16px;box-shadow:0 2px 0 rgba(43,37,64,.06)}
+.c-pu{background:var(--puT);border-left:8px solid var(--pu)} .c-bl{background:var(--blT);border-left:8px solid var(--bl)}
+.c-or{background:var(--orT);border-left:8px solid var(--or)} .c-gr{background:var(--grT);border-left:8px solid var(--gr)}
+.c-pk{background:var(--pkT);border-left:8px solid var(--pk)}
+.lab{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.c-pu .lab{color:var(--pu)} .c-bl .lab{color:var(--bl)} .c-or .lab{color:var(--or)} .c-gr .lab{color:var(--gr)} .c-pk .lab{color:var(--pk)}
+.lab .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px}
+.c-pu .dot{background:var(--pu)} .c-bl .dot{background:var(--bl)} .c-or .dot{background:var(--or)} .c-gr .dot{background:var(--gr)} .c-pk .dot{background:var(--pk)}
+ul.list{margin:0;padding:0;list-style:none} ul.list li{padding:6px 0 6px 28px;position:relative}
+ul.list li::before{content:"";position:absolute;left:6px;top:15px;width:10px;height:10px;border-radius:50%;background:currentColor;opacity:.35}
+.c-pu ul.list li::before{background:var(--pu)} .c-bl ul.list li::before{background:var(--bl)} .c-pk ul.list li::before{background:var(--pk)}
+.shelf{display:grid;gap:12px;margin-top:16px}
+.pick{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:0;border-radius:18px;padding:16px 18px;color:var(--ink);font:inherit;cursor:pointer;background:#fff;box-shadow:0 2px 0 rgba(43,37,64,.07)}
+.pick:hover,.pick:focus-visible{outline:3px solid var(--pu)}
+.pick .num{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;flex:none}
+.pick b{display:block;font-size:19px;line-height:1.25}
+.stamp{margin-left:auto;font-weight:800;font-size:13px;padding:6px 11px;border-radius:999px;background:#f1edf7;color:var(--mute);white-space:nowrap}
+.stamp.won{background:var(--grT);color:var(--gr)} .stamp.now{background:var(--orT);color:var(--or)}
+.swaps{display:grid;gap:10px}
+.sw{background:#fff;border-radius:16px;padding:12px 14px;border:2px solid #ffd9b3}
+.sw .line{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.word{font-weight:900;font-size:21px;color:var(--or)}
+.arrow{color:var(--mute);font-weight:700}
+.swap{font-weight:900;font-size:19px;background:var(--ye);color:#3b2a00;padding:2px 10px;border-radius:8px}
+.syl{font-size:14px;color:var(--mute)}
+.ex{margin-top:6px;font-size:16px;color:#4a4360}
+.ex mark{background:#ffe08a;color:inherit;padding:0 3px;border-radius:4px;font-weight:700}
+.more{display:none;margin-top:6px;font-size:16px;color:#4a4360}
+.sw.open .more{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn{display:inline-block;background:var(--pu);color:#fff;border:0;font:800 16px Figtree,sans-serif;padding:11px 18px;border-radius:12px;cursor:pointer;min-height:46px;text-decoration:none}
+.btn.or{background:var(--or)} .btn.gr{background:var(--gr)} .btn.bl{background:var(--bl)} .btn.pk{background:var(--pk)}
+.btn.line{background:#fff;color:var(--ink);border:2px solid #e3dcef}
+.btn.sm{font-size:14px;padding:6px 12px;min-height:36px}
+.btn:disabled{opacity:.6;cursor:default}
+textarea,input.in{width:100%;font:inherit;padding:11px 13px;border-radius:12px;border:2px solid #e3dcef;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e3dcef;color:var(--ink);font:700 18px Figtree,sans-serif;padding:12px 14px;border-radius:12px;margin-top:8px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--gr)}
+.opt.right{border-color:var(--gr);background:var(--grT)} .opt.wrong{border-color:#e05a5a;background:#fdeaea}
+.qsent{font-size:20px;line-height:1.5;background:#fff;border-radius:14px;padding:14px 16px}
+.qsent mark{background:#ffe08a;padding:0 4px;border-radius:5px;font-weight:800}
+.qsent .in-swap{background:var(--ye);padding:0 6px;border-radius:5px;font-weight:900}
+.meter{display:flex;gap:6px;margin:6px 0 10px}
+.meter i{width:24px;height:24px;border-radius:7px;background:#fff;border:2px solid #cfe9d8}
+.meter i.y{background:var(--gr);border-color:var(--gr)} .meter i.n{background:#e05a5a;border-color:#e05a5a}
+.back{background:none;border:0;color:var(--mute);font:700 16px Figtree,sans-serif;cursor:pointer;padding:6px 0}
+.big{font-size:26px;font-weight:900}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.steps span{font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;background:#fff;color:var(--mute)}
+.steps span.on{background:var(--gr);color:#fff}
+.passage{background:#fff;border-radius:14px;padding:16px 18px;font-size:19px;line-height:1.8}
+.passage .t{font-weight:800;color:var(--or)}
+.passage .s{background:var(--ye);color:#3b2a00;font-weight:800;padding:0 6px;border-radius:6px;margin-left:3px;font-size:16px}
+.strip{position:sticky;top:0;z-index:5}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* Before You Read: nonfiction launch pad for Alpha Read, built around SWAP WORDS.
+   The routine: learn a short swap word for each tricky word, then while reading in
+   Alpha Read, say the swap word in its place and keep going. Stay in the text.
+   Word lists come from her real articles (quoted in the quiz feedback). No quiz answers:
+   words a question asks her to define are left out. */
+var ARTS = [{"id":"scramble","title":"The Scramble for Africa: How European Powers Divided a Continent","short":"The Scramble for Africa","hook":"This one ends with two famous novels: Joseph Conrad's Heart of Darkness and Chinua Achebe's Things Fall Apart.","think":["What do you already know about how European countries got colonies in Africa or other places?","Think about a time someone told a story about you, and got it wrong. What did they leave out?","You'll meet two writers telling stories about Africa: one European, one African. What might each one notice that the other misses?"],"facts":["In 1884 to 1885, European leaders met at the Berlin Conference to set rules for claiming African land. No Africans were invited.","By 1914, European countries controlled about 90% of Africa. Only Ethiopia and Liberia stayed independent.","Joseph Conrad (Polish-born British writer) published Heart of Darkness in 1899. It's set on the Congo River.","Chinua Achebe (Nigerian writer) published Things Fall Apart in 1958. It's set in an Igbo village in Nigeria in the late 1800s, as missionaries and colonial officers arrive.","In 1975, Achebe gave a famous lecture criticizing how Heart of Darkness portrays Africans."],"words":[["humanitarian","hu·man·i·tar·i·an","about helping people and easing suffering","The aid group did humanitarian work after the flood.","helping"],["diplomatic","dip·lo·mat·ic","about official talks and deals between countries","The two nations solved it through diplomatic talks.","between nations"],["predatory","pred·a·to·ry","taking advantage of others, like a predator hunting prey","A predatory lender traps people in debt.","preying"],["profound","pro·found","very deep or very great","The move had a profound effect on her life.","deep"],["restructuring","re·struc·tur·ing","taking something apart and rebuilding it a new way","The company's restructuring changed every job.","rebuilding"],["instability","in·sta·bil·i·ty","being shaky and likely to change suddenly","Political instability made people afraid to invest.","shakiness"],["ratify","rat·i·fy","to officially approve an agreement","Each country had to ratify the treaty before it counted.","approve"],["romanticize","ro·man·ti·cize","to make something seem more perfect than it really was","People romanticize the 'good old days' and forget the hard parts.","make it seem perfect"]],"watch":"Watch for the author setting what Europeans SAID they were doing next to what they actually DID."},{"id":"postcol","title":"Post-Colonial Africa: Independence Movements and Nation-Building","short":"Post-Colonial Africa","hook":"Picks up right where the Scramble left off: Africans win independence, then have to build countries inside borders someone else drew.","think":["Look back at the Scramble article. What did Europeans leave behind when they left?","Winning independence is step one. What does a brand-new country have to build next?","Okonkwo from Things Fall Apart shows up again. What do you remember about him?"],"facts":["Ghana became the first country south of the Sahara to win independence from Britain, in 1957. Its leader was Kwame Nkrumah.","About 17 African countries became independent in 1960 alone.","Rhodesia (now Zimbabwe) was ruled by a small white minority government led by Ian Smith.","The Cold War (about 1947 to 1991) was a rivalry between the United States and the Soviet Union. Both competed for allies in Africa.","Okonkwo is the main character of Things Fall Apart, the novel from the last article."],"words":[["paradox","par·a·dox","a situation that seems to contradict itself but is true","It's a paradox: the more you rush, the slower you go.","contradiction"],["authoritarian","au·thor·i·tar·i·an","ruling with total control and little freedom for the people","An authoritarian leader shuts down newspapers that disagree.","controlling"],["suppress","sup·press","to hold down or stop something by force","The government tried to suppress the protest.","crush"],["coup","coup (say: koo)","a sudden, often violent takeover of a government","The army staged a coup and took over the capital.","takeover"],["extraction","ex·trac·tion","taking something out, like minerals from the ground","Oil extraction made the company rich.","taking out"],["sanctions","sanc·tions","penalties countries put on another country, like refusing to trade","Other nations used sanctions to pressure the government.","penalties"],["fluctuate","fluc·tu·ate","to go up and down, changing often","Gas prices fluctuate from week to week.","rise and fall"],["unilaterally","u·ni·lat·er·al·ly","done by one side alone, without the others agreeing","He unilaterally changed the rules of the game.","alone"]],"watch":"The middle of this article tells one country's story after another. As you read, ask: what pattern do these stories share?"},{"id":"apartheid","title":"Apartheid: The Architecture of Racial Separation","short":"Apartheid","hook":"South Africa's system of racial separation by law, and how people fought to end it.","think":["What do you already know about segregation in the United States? Apartheid will feel similar, and different.","What's the difference between people being unfair, and unfairness written into the law?","If someone hurt your community, what would 'justice' look like to you? What would 'healing' look like? Are they the same?"],"facts":["Apartheid means 'apartness' in Afrikaans. It was official law in South Africa from 1948 until the early 1990s.","Nelson Mandela spent 27 years in prison, was released in 1990, and became South Africa's first Black president in 1994.","Steve Biko led the Black Consciousness Movement. He died in police custody in 1977.","Archbishop Desmond Tutu was a church leader who won the Nobel Peace Prize in 1984.","After apartheid, a Truth and Reconciliation Commission held public hearings about what happened."],"words":[["framework","frame·work","a structure or set of rules that holds a system together","The new law set up a framework for the schools.","structure"],["classify","clas·si·fy","to sort into groups or categories","Librarians classify books by subject.","sort"],["disenfranchisement","dis·en·fran·chise·ment","taking away someone's right to vote or have a political voice","Disenfranchisement left millions with no say in their government.","losing the vote"],["designated","des·ig·nat·ed","officially assigned or named for a purpose","This is the designated area for parking.","assigned"],["insidious","in·sid·i·ous","harmful in a slow, quiet way that's hard to notice","Rust is insidious: it eats metal from the inside.","sneaky"],["disparities","dis·par·i·ties","big, unfair differences between groups","There are large disparities in pay between the two jobs.","gaps"],["vengeance","ven·geance","hurting someone back because they hurt you","He wanted justice, not vengeance.","revenge"],["apparatus","ap·pa·ra·tus","a whole system of parts working together to do a job","The state built an apparatus of offices, police and paperwork.","system"]],"watch":"This article both explains a system and tells how it ended. Keep track: what changed, and what stayed the same after the laws were gone?"},{"id":"culture","title":"Cultural Preservation in a Globalizing World","short":"Cultural Preservation","hook":"What happens to languages and traditions when the whole world is connected, and how communities try to keep them alive.","think":["Does your family have a tradition, recipe or saying that's been passed down? What would be lost if it disappeared?","Why might kids stop speaking their grandparents' language?","Is recording an elder on video the same as learning from them in person? What's missing?"],"facts":["About 7,000 languages are spoken in the world today. Experts estimate that roughly 40% of them are endangered.","UNESCO is the United Nations agency for education, science and culture. It keeps lists of heritage to protect.","Intangible heritage means traditions you can't touch: songs, stories, dances, festivals, crafts and the know-how behind them.","English is used around the world for business and the internet. Some call it today's global common language."],"words":[["erasure","e·ra·sure","wiping something out so it's forgotten","Banning a language can lead to the erasure of a culture.","wiping out"],["inadvertently","in·ad·vert·ent·ly","by accident, without meaning to","She inadvertently deleted the file.","accidentally"],["marginalized","mar·gin·al·ized","pushed to the edge of society, with less power or voice","Marginalized groups are often left out of decisions.","pushed aside"],["ancestral","an·ces·tral","from the people in your family who lived long ago","They visited their ancestral village in Italy.","family’s old"],["safeguard","safe·guard","to protect something from harm or loss","Passwords safeguard your account.","protect"],["irreplaceable","ir·re·place·a·ble","impossible to replace if lost","Grandma's letters are irreplaceable.","one of a kind"],["revitalization","re·vi·tal·i·za·tion","bringing something back to life and strength","Language revitalization programs teach kids an old language.","revival"],["nomination","nom·i·na·tion","officially putting something forward to be chosen","The film got a nomination for best picture.","proposal"]],"watch":"Notice the word 'Yet.' This author praises an idea, then turns to its problems. Mark each turn."},{"id":"relativity","title":"The Concept of Cultural Relativity: Margaret Mead, Franz Boas, and the Science of Culture","short":"Cultural Relativity","hook":"Two scientists who changed how we study other cultures, and the arguments about their work.","think":["Have you ever thought another family's way of doing something was 'weird,' then later understood it?","Can you understand why people do something without agreeing that it's right?","How might a scientist's own culture affect what they notice?"],"facts":["Anthropology is the study of human cultures and societies.","Franz Boas (1858 to 1942) was a German-American scientist at Columbia University, often called the father of American anthropology.","Margaret Mead was one of Boas's students. Her book Coming of Age in Samoa (1928) became a bestseller.","In 1983, anthropologist Derek Freeman published a book challenging Mead's Samoa findings, and a big debate followed.","In the 1800s, many Europeans believed cultures could be ranked from 'primitive' to 'civilized.'"],"words":[["immutable","im·mu·ta·ble","unable to change; fixed forever","Some people believed those traits were immutable.","unchangeable"],["methodological","meth·od·o·log·i·cal","about the method or steps used to study something","The scientist made a methodological change to her experiment.","about the method"],["superiority","su·pe·ri·or·i·ty","the belief or fact of being better than others","The team's superiority showed in the final score.","being better"],["distorted","dis·tort·ed","twisted out of its true shape or meaning","The rumor distorted what she really said.","twisted"],["fieldwork","field·work","research done in person, in the real place, not in a lab","She spent a year doing fieldwork in a fishing village.","on-site research"],["worldview","world·view","a person's whole way of seeing and understanding life","Travel changed his worldview.","outlook"],["discipline","dis·ci·pline","here: a field of study, like biology or history","Anthropology became its own discipline in the 1900s.","field of study"],["prioritize","pri·or·i·tize","to put one thing first because it matters most","Prioritize your homework before games.","put first"]],"watch":"This article has a 'because of Boas, then Mead' chain. When a new section starts, ask: how does this connect to the section before?"}];
+var COLORS=["#7c4dff","#ef6c00","#1e88e5","#2e9d5b","#d81b60"];
+
+/* ---------- dictionary bridge (Academic Vocabulary Dictionary, same site) ---------- */
+var DICT_AREAS="academicvocab.areas.v1", DICT_AREA="reading", DICT_NAME="Reading";
+function dKey(){ return "academicvocab.words."+DICT_AREA; }
+function dHas(w){ try{ return JSON.parse(localStorage.getItem(dKey())||"[]").some(function(e){ return (e.w||"").toLowerCase()===w.toLowerCase(); }); }catch(e){ return false; } }
+function dAdd(w, ch, from, meaning){
+  try{
+    var areas=JSON.parse(localStorage.getItem(DICT_AREAS)||"null");
+    if(!Array.isArray(areas)||!areas.length) areas=[{id:"government",name:"Government"}];
+    if(!areas.some(function(a){return a.id===DICT_AREA;})) areas.push({id:DICT_AREA,name:DICT_NAME});
+    localStorage.setItem(DICT_AREAS,JSON.stringify(areas)); localStorage.setItem(DICT_AREAS+".current",DICT_AREA);
+    var words=JSON.parse(localStorage.getItem(dKey())||"[]"); if(!Array.isArray(words)) words=[];
+    if(!words.some(function(e){return (e.w||"").toLowerCase()===w.toLowerCase();}))
+      words.push({w:w,ch:String(ch).split(/[·\s]+/).filter(Boolean),m:meaning||"",es:"",cog:false,where:"Before You Read: "+from,c:1,t:Date.now()});
+    localStorage.setItem(dKey(),JSON.stringify(words)); return dHas(w);
+  }catch(e){ return false; }
+}
+
+/* ---------- progress ---------- */
+var KEY="before-you-read.v2", P={};
+try{ P=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ P={}; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} }
+function st(id){ return P[id]=P[id]||{notes:"",check:null,ready:false}; }
+
+var app=document.getElementById("app"), cur=null, chk=null;
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function markWord(sent, w){ return esc(sent).replace(new RegExp("\\b("+w.replace(/[-]/g,"\\-")+"\\w*)","i"),"<mark>$1</mark>"); }
+
+/* ---------- home ---------- */
+function home(){
+  cur=null; chk=null;
+  var h='<h1>Before You <span>Read</span></h1>';
+  h+='<p class="mute">5 minutes before each Alpha Read article.</p>';
+  h+='<div class="card c-or"><div class="lab"><span class="dot">\u21c4</span>The swap-word routine</div>';
+  h+='<p style="margin:0">Hit a tricky word? <b>Say its swap word</b> in its place and <b>keep reading.</b></p>';
+  h+='<div class="qsent" style="margin-top:10px">The agreement had a <mark>predatory</mark> side. <span class="mute">\u2192</span> The agreement had a <span class="in-swap">preying</span> side.</div></div>';
+  h+='<div class="shelf">'+ARTS.map(function(a,i){
+    var s=st(a.id), stamp=s.ready?'<span class="stamp won">\u2713 Ready</span>':(s.check!=null?'<span class="stamp now">'+s.check+'/8</span>':'<span class="stamp">start</span>');
+    return '<button class="pick" data-go="'+a.id+'"><span class="num" style="background:'+COLORS[i%5]+'">'+(i+1)+'</span><span><b>'+esc(a.short)+'</b><span class="mute small">'+a.words.slice(0,3).map(function(w){return esc(w[0]);}).join(' \u00b7 ')+' \u2026</span></span>'+stamp+'</button>';
+  }).join('')+'</div>';
+  h+='<div class="card c-pu"><div class="lab"><span class="dot">\ud83d\udd0d</span>Word Hunt: any article</div><p>Paste a section from Alpha Read. Pick a swap word for each tricky word, then read it with your swaps in.</p><button class="btn" data-a="hunt">Start a Word Hunt</button></div>';
+  h+='<div class="card c-pk"><div class="lab"><span class="dot">2</span>Questions about two things</div><p style="margin:0 0 6px">Look for: <b>\u201cboth,\u201d \u201ctwo criticisms,\u201d \u201cwhile also,\u201d</b> paired texts.</p><ul class="list"><li>Name the two things: <b>A</b> and <b>B</b>.</li><li>Check every answer against A, then B.</li><li><b>Half right = wrong.</b> Cross it out.</li></ul></div>';
+  h+='<div class="row" style="margin-top:16px"><a class="btn line" href="academic-vocabulary.html">\ud83d\udcd6 Open my dictionary</a></div>';
+  app.innerHTML=h;
+}
+
+/* ---------- article ---------- */
+function open(id){
+  cur=ARTS.filter(function(a){return a.id===id;})[0]; chk=null;
+  var idx=ARTS.indexOf(cur), s=st(id), a=cur, h='';
+  h+='<button class="back" data-a="home">\u2190 All articles</button>';
+  h+='<h2><span style="color:'+COLORS[idx%5]+'">'+(idx+1)+'.</span> '+esc(a.short)+'</h2><p class="mute small" style="margin:0">'+esc(a.title)+'</p>';
+  h+='<div class="steps"><span class="'+(s.notes.trim()?'on':'')+'">1 Think</span><span class="on">2 Background</span><span class="on">3 Swaps</span><span class="'+(s.ready?'on':'')+'">4 Check</span><span>5 Read</span></div>';
+  h+='<div class="card c-pu"><div class="lab"><span class="dot">1</span>Think first</div><ul class="list">'+a.think.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul><textarea id="notes" placeholder="I already know\u2026   I wonder\u2026">'+esc(s.notes)+'</textarea></div>';
+  h+='<div class="card c-bl"><div class="lab"><span class="dot">2</span>Background in 60 seconds</div><ul class="list">'+a.facts.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ul></div>';
+  h+='<div class="card c-or"><div class="lab"><span class="dot">3</span>Your swap words</div><p class="small mute">From your article. Say the word, then its swap. Tap \u201cmore\u201d for the full meaning.</p><div class="swaps">'+a.words.map(function(w,i){
+    var have=dHas(w[0]);
+    return '<div class="sw" id="w'+i+'"><div class="line"><span class="word">'+esc(w[0])+'</span><span class="arrow">\u2192</span><span class="swap">'+esc(w[4])+'</span><span class="syl">'+esc(w[1])+'</span></div><div class="ex">'+markWord(w[3],w[0].split(" ")[0])+'</div><div class="more">'+esc(w[2])+'</div><div class="row"><button class="btn line sm" data-show="'+i+'">more</button><button class="btn or sm" data-add="'+i+'"'+(have?' disabled':'')+'>'+(have?'\u2713 In my dictionary':'+ My dictionary')+'</button></div></div>';
+  }).join('')+'</div></div>';
+  h+='<div class="card c-gr" id="check">'+checkIntro()+'</div>';
+  h+='<div class="card c-pk"><div class="lab"><span class="dot">5</span>Now read in Alpha Read</div><ul class="list"><li><b>Swap and keep going.</b> Tricky word? Say the swap word. Don\'t stop.</li><li><b>Section stamp.</b> After each section, say its point in about 6 words.</li><li>'+esc(a.watch)+'</li></ul><button class="btn pk" data-a="strip">\ud83d\udccc Open my swap strip</button><p class="small mute" style="margin:8px 0 0">Keep the strip open next to Alpha Read while you read.</p></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+  document.getElementById("notes").addEventListener("input",function(){ st(cur.id).notes=this.value; save(); });
+}
+function checkIntro(){
+  var s=st(cur.id);
+  return '<div class="lab"><span class="dot">4</span>Swap check</div>'+(s.ready?'<p class="big" style="margin:0;color:var(--gr)">\u2713 Ready to Read</p><p class="small mute">Best: '+s.check+' of 8</p>':'<p style="margin:0 0 4px">Pick the swap that fits. <b>6 of 8 = Ready to Read.</b></p>')+'<button class="btn gr" data-a="check">'+(s.check!=null?'Check again':'Start the swap check')+'</button>';
+}
+function drawCheck(){
+  var box=document.getElementById("check"), a=cur;
+  if(chk.i>=8){
+    var s=st(a.id); s.check=Math.max(s.check||0,chk.score); if(chk.score>=6) s.ready=true; save();
+    box.innerHTML='<div class="lab"><span class="dot">4</span>Swap check</div><p class="big" style="margin:0;color:'+(chk.score>=6?'var(--gr)':'var(--or)')+'">'+(chk.score>=6?'\u2713 Ready to Read':'Not yet: '+chk.score+' of 8')+'</p><p class="small mute">'+(chk.score>=6?'Go read it in Alpha Read. Swap and keep going.':'Look over your swap words, then try again.')+'</p><div class="row"><button class="btn line" data-a="check">Try again</button>'+(chk.score>=6?'<button class="btn pk" data-a="strip">\ud83d\udccc Swap strip</button>':'')+'</div>';
+    return;
+  }
+  var w=a.words[chk.order[chk.i]];
+  var others=shuffle(a.words.filter(function(x){return x!==w;})).slice(0,3).map(function(x){return x[4];});
+  chk.opts=shuffle([w[4]].concat(others)); chk.ans=w[4]; chk.w=w;
+  var h='<div class="lab"><span class="dot">4</span>Swap check \u00b7 '+(chk.i+1)+' of 8</div><div class="meter">'+chk.marks.map(function(m){return '<i class="'+m+'"></i>';}).join('')+'</div>';
+  h+='<div class="qsent" id="qs">'+markWord(w[3],w[0].split(" ")[0])+'</div><p class="small mute" style="margin:8px 0 0">Which swap fits the highlighted word?</p>';
+  chk.opts.forEach(function(o,k){ h+='<button class="opt" data-o="'+k+'">'+esc(o)+'</button>'; });
+  box.innerHTML=h;
+}
+
+/* ---------- swap strip ---------- */
+function strip(){
+  var a=cur, idx=ARTS.indexOf(a);
+  var h='<button class="back" data-a="open">\u2190 Back to '+esc(a.short)+'</button>';
+  h+='<div class="card c-or"><div class="lab"><span class="dot">\ud83d\udccc</span>Swap strip \u00b7 '+esc(a.short)+'</div><div class="swaps">'+a.words.map(function(w){
+    return '<div class="sw" style="padding:8px 12px"><div class="line"><span class="word" style="font-size:19px">'+esc(w[0])+'</span><span class="arrow">\u2192</span><span class="swap">'+esc(w[4])+'</span></div></div>';
+  }).join('')+'</div><p class="small mute" style="margin:10px 0 0">Tricky word? Say the swap. Keep reading.</p></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+}
+
+/* ---------- Word Hunt ---------- */
+var COMMON=("because between something different important government everything themselves together sometimes everyone anything including following questions answered beginning children families thinking remember possible probably actually business interested wonderful american national students information community countries president education experience understand understood especially political available beautiful situation relationship development increasingly particular according described describes director discussion yourself throughout whatever whenever wherever considered continued difficult direction distance eventually everybody excellent expensive extremely financial generally happened hospital however imagine immediately interesting language languages literature materials minister necessary officials organization paragraph passage perhaps personal physical population positive pressure previous problems processes programs provided published question reported research response schools security services several significant similarly standing statement strategy structure supported technology television therefore thousands tomorrow training treatment universities university yesterday morning evening brothers sisters mother father daughter thirteen fourteen fifteen sixteen seventeen eighteen nineteen seventy eighty twenty thirty hundred thousand million billion section sections article articles author authors chapter established territory territories agreement agreements conference independence independent resources movement movements economic economy nations populations communities traditional tradition position conditions decision decisions condition separate separated example examples").split(" ");
+function huntWords(txt){
+  var sents=txt.replace(/\s+/g," ").split(/(?<=[.!?])\s+/), seen={}, out=[];
+  sents.forEach(function(sn){
+    (sn.match(/[A-Za-z][a-z]+(?:-[a-z]+)*/g)||[]).forEach(function(w){
+      var lw=w.toLowerCase(); if(seen[lw]) return;
+      if(w[0]===w[0].toUpperCase() && sn.indexOf(w)>0) return;
+      var long=lw.replace(/-/g,"").length>=9, affix=/(tion|sion|ism|ity|ous|ive|ize|ise|ate|ence|ance|ment|ary|ial|ical)$/.test(lw)&&lw.length>=7;
+      if((long||affix) && COMMON.indexOf(lw)<0){ seen[lw]=1; out.push({w:lw,s:sn}); }
+    });
+  });
+  return out.slice(0,14);
+}
+var HUNT={text:"",list:[],swaps:{}};
+function hunt(){
+  cur=null; chk=null;
+  var h='<button class="back" data-a="home">\u2190 All articles</button><h2>\ud83d\udd0d Word Hunt</h2>';
+  h+='<div class="card c-pu"><div class="lab"><span class="dot">1</span>Paste a section</div><p class="small">In Alpha Read: select one section, copy (Ctrl+C), paste here (Ctrl+V).</p><textarea id="hunttxt" style="min-height:130px" placeholder="Paste a section here\u2026">'+esc(HUNT.text)+'</textarea><div class="row"><button class="btn" data-a="findw">Find the tricky words</button></div><p class="small mute" style="margin:8px 0 0">Can\'t copy? Type your tricky words, one per line.</p></div><div id="huntres"></div>';
+  app.innerHTML=h; window.scrollTo(0,0);
+  if(HUNT.list.length) huntShow();
+}
+function huntShow(){
+  var box=document.getElementById("huntres"), list=HUNT.list;
+  if(!list.length){ box.innerHTML='<div class="card c-or"><p style="margin:0">No tricky words found. Try a longer section.</p></div>'; return; }
+  box.innerHTML='<div class="card c-or"><div class="lab"><span class="dot">2</span>Pick a swap word for each</div><p class="small mute">Read the sentence. Type a short word or two that could go in its place. Not sure? Tap Check.</p><div class="swaps">'+list.map(function(x,i){
+    var have=dHas(x.w);
+    return '<div class="sw"><div class="line"><span class="word">'+esc(x.w)+'</span><span class="arrow">\u2192</span><input class="in hs" data-i="'+i+'" value="'+esc(HUNT.swaps[x.w]||"")+'" placeholder="my swap word" style="flex:1;min-width:150px;padding:6px 10px"></div>'+(x.s?'<div class="ex">'+markWord(x.s,x.w)+'</div>':'')+'<div class="row"><a class="btn line sm" target="_blank" rel="noopener" href="https://www.merriam-webster.com/dictionary/'+encodeURIComponent(x.w)+'">Check \u2197</a><button class="btn or sm" data-hsave="'+i+'"'+(have?' disabled':'')+'>'+(have?'\u2713 In my dictionary':'+ My dictionary')+'</button></div></div>';
+  }).join('')+'</div>'+(HUNT.text&&list.some(function(x){return x.s;})?'<div class="row" style="margin-top:14px"><button class="btn pk" data-a="readswaps">Read it with my swaps \u2192</button></div>':'')+'</div><div id="readout"></div>';
+}
+function readSwaps(){
+  var out=esc(HUNT.text);
+  HUNT.list.forEach(function(x){
+    var sw=HUNT.swaps[x.w]; if(!sw) return;
+    out=out.replace(new RegExp("\\b("+x.w+")\\b","i"),'<span class="t">$1</span><span class="s">'+esc(sw)+'</span>');
+  });
+  document.getElementById("readout").innerHTML='<div class="card c-pk"><div class="lab"><span class="dot">3</span>Read it with your swaps</div><div class="passage">'+out.replace(/\n/g,"<br>")+'</div><p class="small mute" style="margin:10px 0 0">Read it straight through. Say the yellow swap words. Then go back to Alpha Read and do the same in your head.</p></div>';
+  document.getElementById("readout").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- events ---------- */
+document.addEventListener("input",function(e){
+  if(e.target.classList.contains("hs")){ HUNT.swaps[HUNT.list[+e.target.dataset.i].w]=e.target.value.trim(); }
+  if(e.target.id==="hunttxt"){ HUNT.text=e.target.value; }
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.go){ open(b.dataset.go); return; }
+  if(b.dataset.show!=null){ var el=document.getElementById("w"+b.dataset.show); el.classList.toggle("open"); b.textContent=el.classList.contains("open")?"less":"more"; return; }
+  if(b.dataset.add!=null){ var w=cur.words[+b.dataset.add]; var ok=dAdd(w[0],w[1],cur.short,w[4]+" \u2014 "+w[2]); b.disabled=true; b.textContent=ok?"\u2713 Saved":"Couldn't save here"; return; }
+  if(b.dataset.hsave!=null){ var x=HUNT.list[+b.dataset.hsave]; var ok2=dAdd(x.w,x.w,"Word Hunt",HUNT.swaps[x.w]||""); b.disabled=true; b.textContent=ok2?"\u2713 Saved":"Couldn't save here"; return; }
+  if(b.dataset.o!=null && chk && !chk.locked){
+    chk.locked=true; var right=chk.opts[+b.dataset.o]===chk.ans;
+    if(right) chk.score++; chk.marks[chk.i]=right?"y":"n";
+    document.querySelectorAll("#check .opt").forEach(function(x){ x.disabled=true; if(chk.opts[+x.dataset.o]===chk.ans) x.classList.add("right"); else if(x===b) x.classList.add("wrong"); });
+    var w0=chk.w[0].split(" ")[0];
+    document.getElementById("qs").innerHTML=esc(chk.w[3]).replace(new RegExp("\\b("+w0+"\\w*)","i"),'<span class="in-swap">'+esc(chk.ans)+'</span>');
+    setTimeout(function(){ chk.i++; chk.locked=false; drawCheck(); }, right?1100:1900);
+    return;
+  }
+  var a=b.dataset.a;
+  if(a==="home"){ home(); window.scrollTo(0,0); return; }
+  if(a==="open"){ open(cur.id); return; }
+  if(a==="strip"){ strip(); return; }
+  if(a==="hunt"){ hunt(); return; }
+  if(a==="check"){ chk={i:0,score:0,order:shuffle([0,1,2,3,4,5,6,7]),marks:["","","","","","","",""]}; drawCheck(); document.getElementById("check").scrollIntoView({block:"start"}); return; }
+  if(a==="findw"){
+    var t=document.getElementById("hunttxt").value.trim(); if(!t) return; HUNT.text=t;
+    var lines=t.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);
+    var typed=lines.every(function(l){return /^[A-Za-z-]+$/.test(l);});
+    if(typed) HUNT.text="";
+    HUNT.list=typed?lines.map(function(l){return {w:l.toLowerCase(),s:""};}):huntWords(t); HUNT.swaps={};
+    huntShow(); return;
+  }
+  if(a==="readswaps"){ readSwaps(); return; }
+});
+home();
+</script>
+</body>
+</html>

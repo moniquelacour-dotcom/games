@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between the Lines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#14121c;--card:#1e1b29;--card2:#272336;--ink:#f1eef8;--mute:#a59fb8;--rule:#363047;--big:#c9a7ff;--key:#7cc4ff;--ev:#ffb27a;--ok:#7fe0a3;--no:#ff8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:24px 16px 80px}
+.kick{font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--big)}
+h1{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:8px 0 6px;font-weight:800}
+h2{font-size:24px;margin:4px 0 2px;font-weight:800}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px;margin-top:16px}
+.shelf{display:grid;gap:12px;margin-top:18px}
+.pick{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:16px;color:var(--ink);font:inherit;cursor:pointer}
+.pick:hover,.pick:focus-visible{border-color:var(--big)}
+.pick .ic{font-size:30px;width:44px;text-align:center}
+.pick b{display:block;font-size:19px}
+.stamp{margin-left:auto;font:700 12px "JetBrains Mono",monospace;padding:5px 9px;border-radius:999px;background:var(--card2);color:var(--mute);white-space:nowrap}
+.stamp.won{background:#1f3a2a;color:var(--ok)}
+.meter{display:flex;gap:6px;margin-top:10px}
+.meter i{width:26px;height:26px;border-radius:7px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:15px}
+.meter i.got{background:#1f3a2a}
+.text{background:#fbf8f1;color:#221f2b;border-radius:14px;padding:20px 22px;margin-top:14px;font-size:17.5px;line-height:1.7}
+.text.poem .u{display:block}
+.text.story .u{display:inline}
+.text.story .para{margin:0 0 12px}
+.u{border-radius:6px;transition:background .15s}
+.proofing .u{cursor:pointer;background:#efe6d6;outline:1px dashed #c8b89a}
+.proofing .u:hover{background:#ffe3c8}
+.u.hit{background:#c9f1d6 !important;outline:none}
+.u.miss{background:#ffd6d6 !important;outline:none}
+.vw{font:inherit;color:#4b2a9b;background:none;border:0;padding:0;border-bottom:2px dotted #8a63e0;cursor:pointer}
+.vw.saved{border-bottom-style:solid;border-bottom-color:#3aa86b}
+.q{font-weight:700;font-size:19px;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--rule);color:var(--ink);font:inherit;padding:12px 14px;border-radius:12px;margin-top:8px;cursor:pointer}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--key)}
+.opt:disabled{cursor:default;opacity:.75}
+.opt.right{border-color:var(--ok);background:#1f3a2a;opacity:1}
+.opt.wrong{border-color:var(--no);background:#3d2026;opacity:1}
+.why{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--card2);font-size:15.5px}
+.why b{color:var(--ev)}
+.btn{display:inline-block;margin-top:14px;background:var(--big);color:#1a1326;border:0;font:700 16px Figtree,sans-serif;padding:12px 18px;border-radius:12px;cursor:pointer;min-height:46px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--rule)}
+.btn.key{background:var(--key)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.back{background:none;border:0;color:var(--mute);font:600 15px Figtree,sans-serif;cursor:pointer;padding:6px 0}
+.tag{font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px}
+.t-ev{background:#3a2a1c;color:var(--ev)}.t-key{background:#1b2c3c;color:var(--key)}.t-big{background:#2a2140;color:var(--big)}
+#pop{position:fixed;inset:0;background:rgba(10,8,16,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#pop.on{display:flex}
+#pop .card{max-width:460px;width:100%;margin:0}
+.big{font-size:22px;font-weight:800}
+.hint{font-size:14px;color:var(--mute);margin-top:6px}
+:focus-visible{outline:2px solid var(--key);outline-offset:2px}
+.score{font:700 15px "JetBrains Mono",monospace;color:var(--ev)}
+.end{text-align:center}
+.end .huge{font-size:56px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="pop" role="dialog" aria-modal="true"><div class="card" id="popc"></div></div>
+<script>
+/* Between the Lines: poems and stories, read for the deeper meaning.
+   Per text: 5 questions. 1 point for the answer, 1 point for proving it (tap the line).
+   8 of 10 earns the stamp, same bar as Alpha Read.
+   Hard words: dotted underline. Tap, use the clues, then save it to the
+   Academic Vocabulary Dictionary (same site, same browser). */
+
+var TEXTS = [
+{ id:"hem", kind:"Poem", icon:"🧵", title:"The Hem", poem:true,
+  units:[
+   "My grandmother kept her needles in a tin",
+   "that once held butter cookies, a small {deception}",
+   "every grandchild fell for exactly once.",
+   "She mended without hurry, a {meticulous}",
+   "{procession} of stitches no one would ever see,",
+   "because, she said, the inside of a thing",
+   "is where it decides whether to last.",
+   "When the tin came to me, the needles were rusted,",
+   "the cookies forty years gone.",
+   "Still, last night I turned my {frayed} jeans",
+   "inside out and worked under the lamp",
+   "the way she did, slow, invisible,",
+   "and felt my hands remember",
+   "something I was never taught."
+  ],
+  words:{
+   deception:{m:"a trick that makes someone believe something that isn't true", ch:["de","cep","tion"], o:["a trick that makes someone believe something that isn't true","a special treat saved for guests","a family rule everyone has to follow"], clue:"The tin looks like cookies but holds needles. Every kid 'fell for' it once."},
+   meticulous:{m:"very careful about every small detail", ch:["me","tic","u","lous"], o:["very careful about every small detail","fast and a little sloppy","loud and easy to notice"], clue:"She mended 'without hurry,' with stitches 'no one would ever see.'"},
+   procession:{m:"a line of things moving forward one after another", ch:["pro","ces","sion"], o:["a line of things moving forward one after another","a mistake that has to be fixed","a tool used for cutting cloth"], clue:"It's a procession 'of stitches': one stitch after the next, in a row."},
+   frayed:{m:"worn so the threads are coming loose at the edges", ch:["frayed"], o:["worn so the threads are coming loose at the edges","brand new and stiff","dyed a darker color"], clue:"She has to turn them inside out and mend them."}
+  },
+  qs:[
+   {q:"What is the speaker doing in the last six lines?",
+    c:[["Mending her own jeans slowly and carefully, the way her grandmother did","Yes. She turns the jeans inside out and works 'the way she did, slow, invisible.'"],
+       ["Looking through the old tin for the cookies","The cookies are 'forty years gone.' She's using the needles, not hunting for cookies."],
+       ["Throwing away jeans that are too worn out to fix","She doesn't throw them out. She fixes them."],
+       ["Taking a sewing class to learn her grandmother's stitches","Trap: the poem says this is 'something I was never taught.' No class."]],
+    proof:[9,10,11], ptip:"Find the line where she starts working on the jeans."},
+   {q:"“The inside of a thing / is where it decides whether to last.” What does the grandmother mean?",
+    c:[["The hidden work no one sees is what makes something hold up","Yes. The unseen stitches are what make the clothes last. That's true of people too."],
+       ["Clothes should be worn inside out so they last longer","Too literal. 'Inside' means the hidden part, not how you wear it."],
+       ["How something looks on the outside never matters at all","Too extreme. She says the inside decides whether it lasts. She never says the outside doesn't matter."],
+       ["She cared most about making her mending look nice","Opposite: her stitches were ones 'no one would ever see.'"]],
+    proof:[5,6], ptip:"Tap the two lines with her saying."},
+   {q:"Why does the poet tell us the needles were rusted and the cookies were long gone?",
+    c:[["The things she left behind have worn out, so what really lasted must be something else","Yes. The objects faded. The habit in her hands is what lasted. The poem builds toward that."],
+       ["To show that the speaker doesn't take care of her things","Nothing says she's careless. Forty years would rust anyone's needles."],
+       ["To show that the grandmother was poor","The poem never talks about money. That's a guess with no evidence."],
+       ["To show that the speaker plans to buy a new sewing kit","There's no plan to buy anything. She sews 'still,' anyway."]],
+    proof:[7,8], ptip:"Find the lines about what happened to the tin."},
+   {q:"“My hands remember / something I was never taught.” What does this show?",
+    c:[["She picked up the habit by watching her grandmother, and it stayed with her","Yes. No one gave her lessons. She soaked it up, and now her hands know it."],
+       ["She learned by watching her grandmother, and now she sews for a living","Two-part trap: the first half is right, but nothing says she sews for a living. One wrong half makes it wrong."],
+       ["She has forgotten everything about her grandmother","Opposite: her hands remember."],
+       ["Her grandmother refused to teach anyone how to sew","Not stated. 'Never taught' means there were no lessons, not that the grandmother refused."]],
+    proof:[12,13], ptip:"Tap the last two lines."},
+   {q:"Which sentence best states the poem's theme (its big idea about life)?",
+    c:[["What we inherit most from people we love is how they did things, not what they owned","Yes. The tin and needles wore out. Her careful, patient way of working is what got passed down."],
+       ["Sewing is a useful skill that everyone should learn","That's a topic plus advice. A theme is a big idea about life, and the poem isn't telling you to learn sewing."],
+       ["Old things should be thrown away when they rust","Nothing in the poem says that. She kept the tin."],
+       ["Grandparents like to play tricks on their grandchildren","That's one small detail (the cookie tin), not the big idea of the whole poem."]],
+    proof:[9,10,11,12,13], ptip:"The theme lands at the end. Tap a line from the last part."}
+  ]},
+
+{ id:"ferry", kind:"Story", icon:"⛴️", title:"The Last Ferry", poem:false,
+  paras:[[0,1],[2,3],[4,5,6],[7,8],[9],[10,11,12],[13,14]],
+  units:[
+   "The ferry horn sounded twice, the signal that meant the ramp was rising, and Nadia was still half a block away with her backpack slamming against her spine.",
+   "By the time she reached the dock, the boat was a lit rectangle shrinking across the black water.",
+   "She had told her father she didn't need a ride, in the {indignant} voice she used when she wanted him to know she was fourteen, not nine.",
+   "He had raised both hands, the way people do to show they mean no harm, and said, “Then I'll see you at home.”",
+   "Now she stood under the single dock lamp and did the math.",
+   "The next ferry was at six in the morning, and her phone was at four percent.",
+   "Calling him meant admitting he had been right, and she was {reluctant} to give him that, even for something as large as getting home.",
+   "She typed three messages and deleted them all.",
+   "The fourth one just said, “Missed it.”",
+   "He answered before the screen dimmed: “Stay under the light. Twenty minutes.”",
+   "When his car pulled in, she {braced} for the speech.",
+   "It never came.",
+   "He handed her a thermos of the cocoa he always made too sweet, the kind she had told him last winter she was too old for, and drove. Halfway home she {conceded}, mostly to the window, that it was actually good cocoa.",
+   "He didn't say a word.",
+   "He only turned the heater up."
+  ],
+  words:{
+   indignant:{m:"annoyed because you feel you're being treated unfairly", ch:["in","dig","nant"], o:["annoyed because you feel you're being treated unfairly","quiet and a little scared","excited and grateful"], clue:"She used that voice to make him know she was 'fourteen, not nine.'"},
+   reluctant:{m:"not wanting to do something", ch:["re","luc","tant"], o:["not wanting to do something","proud and eager","too tired to move"], clue:"Calling meant admitting he was right, and she didn't want to give him that."},
+   braced:{m:"got ready for something hard or unpleasant", ch:["braced"], o:["got ready for something hard or unpleasant","fell asleep","laughed out loud"], clue:"She expected 'the speech.' What do you do right before a lecture you don't want?"},
+   conceded:{m:"admitted something was true, often without wanting to", ch:["con","ced","ed"], o:["admitted something was true, often without wanting to","argued loudly","forgot completely"], clue:"She'd said she was 'too old for' the cocoa, and now she says it's good."}
+  },
+  qs:[
+   {q:"Why doesn't Nadia call her father right away?",
+    c:[["Calling would mean admitting he was right about the ride","Yes. The story says it straight out: calling 'meant admitting he had been right.'"],
+       ["Her phone is dead","Trap: it's at four percent. Low, but it works. She texts him."],
+       ["She has decided to wait for the six o'clock ferry","She does the math, but she ends up texting him. She never decides to wait all night."],
+       ["She doesn't know his phone number","Nothing suggests that. She texts him easily."]],
+    proof:[6], ptip:"Find the sentence that gives her reason."},
+   {q:"What does it suggest when her father raises both hands and says, “Then I'll see you at home”?",
+    c:[["He's backing off and letting her make her own choice","Yes. Hands up 'to show they mean no harm': he isn't going to fight her about it."],
+       ["He's angry and refuses to ever help her again","Too strong. He helps the moment she asks."],
+       ["He's waving goodbye because he is leaving on a trip","He says he'll see her at home. No trip."],
+       ["He's surprised that she knows how to ride the ferry","Nothing shows surprise. The gesture is about not arguing."]],
+    proof:[3], ptip:"Tap the sentence with the gesture."},
+   {q:"Why does the author write “she braced for the speech. It never came”?",
+    c:[["To show that her father chose kindness over being right","Yes. He could have said 'I told you so.' He gives her cocoa instead."],
+       ["To show that her father was angry and saving the speech for later","Two-part trap: there's no sign of anger, and no later speech. He 'didn't say a word.'"],
+       ["To show that Nadia was too tired to listen","She's ready to listen. She's bracing for it. He just doesn't give one."],
+       ["To show that the car was too loud for talking","Nothing about noise. The silence is his choice."]],
+    proof:[11,13], ptip:"Find a sentence that shows there was no speech."},
+   {q:"She said she was “too old for” his cocoa, but now she admits it's good. What does this show about Nadia?",
+    c:[["She's letting go of some of her pride and accepting his care","Yes. Admitting the cocoa is good is a small way of admitting she needed him."],
+       ["She has always loved sweet drinks","Opposite: last winter she said she was too old for it."],
+       ["She's trying to trick her father into buying her more cocoa","No evidence of a trick. She says it 'mostly to the window,' half to herself."],
+       ["She's still angry, so she only pretends to like it","Nothing shows she's pretending. 'Conceded' means she admits it's true."]],
+    proof:[12], ptip:"Tap the sentence with the cocoa."},
+   {q:"Which sentence best states the story's theme?",
+    c:[["Accepting help from people who love you can matter more than proving you don't need it","Yes. Her pride almost kept her on the dock. Asking ('Missed it') is what brings her home."],
+       ["Teenagers should always leave early so they don't miss the ferry","That's advice about this one situation, not a big idea about life."],
+       ["Parents should give a lecture when kids make mistakes","Opposite: the father gives no lecture, and that's the point."],
+       ["A low phone battery can cause big problems","That's a detail, not what the story is really about."]],
+    proof:[8,9,11,12,13,14], ptip:"Tap a sentence from the moment she asks for help, or what he does after."}
+  ]},
+
+{ id:"maple", kind:"Poem", icon:"🍁", title:"December Maple", poem:true,
+  units:[
+   "The maple in our yard has quit performing.",
+   "All October it burned for anyone who drove past,",
+   "a {spectacle} of red the whole street photographed.",
+   "Now it stands there {unadorned}, a sketch of itself,",
+   "and the neighbors have stopped looking.",
+   "But underneath the frozen lawn its roots",
+   "are doing the work no one applauds,",
+   "storing what it needs, holding on, going deep.",
+   "I used to think a tree like that was {dormant},",
+   "which sounded to me like a polite word for finished.",
+   "Now I know it means waiting with a plan.",
+   "In April it will answer every question",
+   "the winter asked, one green word at a time."
+  ],
+  words:{
+   spectacle:{m:"an amazing sight that people stop to look at", ch:["spec","ta","cle"], o:["an amazing sight that people stop to look at","a small, hidden thing","a loud warning sound"], clue:"'The whole street photographed' it."},
+   unadorned:{m:"plain, with no decoration", ch:["un","a","dorned"], o:["plain, with no decoration","covered in bright lights","broken in half"], clue:"Its red leaves are gone. 'Un-' means not, and 'adorn' means decorate."},
+   dormant:{m:"resting and not active for a while, but still alive", ch:["dor","mant"], o:["resting and not active for a while, but still alive","dead and gone for good","growing very fast"], clue:"The roots are still 'holding on.' The poem says it means 'waiting with a plan.'"}
+  },
+  qs:[
+   {q:"What has changed about the maple since October?",
+    c:[["Its bright leaves are gone, so people stopped noticing it","Yes. It's 'unadorned' now, and 'the neighbors have stopped looking.'"],
+       ["It was cut down by the neighbors","Nothing is cut down. It 'stands there.'"],
+       ["It burned in a fire","Trap: 'burned' is a metaphor for blazing red leaves, not a real fire."],
+       ["It grew taller than the house","No mention of height."]],
+    proof:[3,4], ptip:"Find the lines about how it looks now."},
+   {q:"The poem says the maple “has quit performing.” What is the tree being compared to?",
+    c:[["A performer whose show is over, since its red leaves were like a show for an audience","Yes. It 'burned for anyone who drove past' and the whole street watched. Now the show's done."],
+       ["A worker who quit a job because it was too hard","Too literal about 'quit.' The poem is about a show and an audience."],
+       ["A singer who is getting ready for a concert","The show already happened in October. It's over now."],
+       ["A photographer taking pictures of the street","The street photographs the tree, not the other way around."]],
+    proof:[1,2], ptip:"Find the lines that describe the 'show.'"},
+   {q:"What is happening “underneath the frozen lawn”?",
+    c:[["The roots are quietly storing strength, even though no one sees it","Yes. They're 'storing what it needs, holding on, going deep.'"],
+       ["The roots are freezing and dying","Opposite: they're 'holding on.'"],
+       ["Animals are digging tunnels for the winter","No animals in the poem."],
+       ["The neighbors are planting new trees","Nothing about planting."]],
+    proof:[5,6,7], ptip:"Tap a line about the roots."},
+   {q:"What does the speaker come to understand about the word “dormant”?",
+    c:[["It doesn't mean finished. It means resting while getting ready","Yes. 'Now I know it means waiting with a plan.'"],
+       ["It means resting, and the tree probably won't survive the winter","Two-part trap: the resting part is right, but the poem says it will grow again in April."],
+       ["It is a polite word for a tree that is finished","That's what the speaker used to think. The poem says that was wrong."],
+       ["It means the tree is too old to grow anymore","Nothing about age. It will grow 'in April.'"]],
+    proof:[10], ptip:"Find the line where the speaker changes her mind."},
+   {q:"Which sentence best states the poem's theme?",
+    c:[["Growth often happens quietly, at times when no one is watching or praising you","Yes. The roots do 'the work no one applauds,' and it pays off in spring."],
+       ["Trees are most beautiful in October","That's an opinion about one detail. The poem is saying more than that."],
+       ["People should pay more attention to nature","That's advice. The poem doesn't tell readers what to do."],
+       ["Winter is a sad time when everything is lost","The speaker rejects this. Winter is 'waiting with a plan.'"]],
+    proof:[6,7,10,11,12], ptip:"Tap a line about the hidden work, or what it leads to."}
+  ]}
+];
+
+/* ---------- dictionary bridge (Academic Vocabulary Dictionary, same site) ---------- */
+var DICT_AREAS = "academicvocab.areas.v1", DICT_AREA = "reading", DICT_NAME = "Reading";
+function dictKey(){ return "academicvocab.words." + DICT_AREA; }
+function dictHas(w){
+  try{ var a = JSON.parse(localStorage.getItem(dictKey()) || "[]"); return a.some(function(e){ return (e.w||"").toLowerCase() === w.toLowerCase(); }); }catch(e){ return false; }
+}
+function dictAdd(w, info, from){
+  try{
+    var areas = JSON.parse(localStorage.getItem(DICT_AREAS) || "null");
+    if(!Array.isArray(areas) || !areas.length) areas = [{id:"government", name:"Government"}];
+    if(!areas.some(function(a){ return a.id === DICT_AREA; })) areas.push({id:DICT_AREA, name:DICT_NAME});
+    localStorage.setItem(DICT_AREAS, JSON.stringify(areas));
+    localStorage.setItem(DICT_AREAS + ".current", DICT_AREA);
+    var words = JSON.parse(localStorage.getItem(dictKey()) || "[]");
+    if(!Array.isArray(words)) words = [];
+    if(!words.some(function(e){ return (e.w||"").toLowerCase() === w.toLowerCase(); }))
+      words.push({w:w, ch:info.ch.slice(), m:"", es:"", cog:false, where:"Between the Lines: " + from, c:1, t:Date.now()});
+    localStorage.setItem(dictKey(), JSON.stringify(words));
+    return dictHas(w);
+  }catch(e){ return false; }
+}
+
+/* ---------- progress ---------- */
+var KEY = "between-the-lines.v1";
+var P = {};
+try{ P = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ P = {}; }
+function saveP(){ try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+var app = document.getElementById("app");
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function wordsWon(){ return TEXTS.filter(function(t){ return P[t.id] && P[t.id].won; }).length; }
+
+var cur = null; // {t, qi, score, phase:'read'|'ask'|'proof'|'end', order, picked, proofDone, marks}
+
+function unitHTML(t, i){
+  var s = esc(t.units[i]).replace(/\{([a-z]+)\}/g, function(_, w){
+    return '<button class="vw' + (dictHas(w) ? ' saved' : '') + '" data-w="' + w + '">' + w + '</button>';
+  });
+  var cls = "u";
+  if(cur && cur.marks && cur.marks[i]) cls += " " + cur.marks[i];
+  return '<span class="' + cls + '" data-u="' + i + '">' + s + '</span>';
+}
+function textHTML(t){
+  var h = '<div class="text ' + (t.poem ? 'poem' : 'story') + (cur && cur.phase === 'proof' ? ' proofing' : '') + '" id="txt">';
+  if(t.poem){ for(var i=0;i<t.units.length;i++) h += unitHTML(t, i); }
+  else { t.paras.forEach(function(p){ h += '<p class="para">' + p.map(function(i){ return unitHTML(t, i); }).join(' ') + '</p>'; }); }
+  return h + '</div>';
+}
+
+/* ---------- screens ---------- */
+function home(){
+  cur = null;
+  var won = wordsWon();
+  var h = '<div class="kick">Poems and stories · read between the lines</div><h1>Between the Lines</h1>';
+  h += '<p class="mute">Each piece has 5 questions. Get 1 point for the right answer and 1 more for proving it: tap the line that shows it. <b style="color:var(--ink)">8 of 10 earns the stamp.</b> That\'s the same line as Alpha Read.</p>';
+  h += '<p class="mute small">Purple dotted words are the hard ones. Tap one to figure it out from the clues, then save it to your dictionary.</p>';
+  h += '<div class="meter" aria-label="' + won + ' of 3 stamps">' + TEXTS.map(function(t){ return '<i class="' + (P[t.id] && P[t.id].won ? 'got' : '') + '">' + (P[t.id] && P[t.id].won ? '⭐' : '') + '</i>'; }).join('') + '<span class="mute small" style="align-self:center;margin-left:6px">' + won + ' of 3 stamps</span></div>';
+  h += '<div class="shelf">' + TEXTS.map(function(t){
+    var p = P[t.id] || {};
+    var st = p.won ? '<span class="stamp won">⭐ ' + p.best + '/10</span>' : (p.best != null ? '<span class="stamp">best ' + p.best + '/10</span>' : '<span class="stamp">new</span>');
+    return '<button class="pick" data-go="' + t.id + '"><span class="ic">' + t.icon + '</span><span><b>' + esc(t.title) + '</b><span class="mute small">' + t.kind + '</span></span>' + st + '</button>';
+  }).join('') + '</div>';
+  if(won === 3) h += '<div class="card end"><div class="huge">🏆</div><div class="big">All three stamps.</div><p class="mute">Same moves in Alpha Read: read for what\'s literally happening, ask what it stands for, then prove it.</p></div>';
+  h += '<div class="row" style="margin-top:18px"><a class="btn ghost" href="academic-vocabulary.html">Open my dictionary →</a></div>';
+  app.innerHTML = h;
+}
+
+function start(id){
+  var t = TEXTS.filter(function(x){ return x.id === id; })[0];
+  cur = {t:t, qi:0, score:0, phase:'read', marks:{}, got:[]};
+  draw();
+  window.scrollTo(0,0);
+}
+
+function draw(){
+  var t = cur.t, h = '';
+  h += '<div class="top"><button class="back" data-a="home">← All pieces</button>';
+  if(cur.phase !== 'read' && cur.phase !== 'end') h += '<span class="score">Question ' + (cur.qi+1) + ' of 5 · ' + cur.score + ' pts</span>';
+  h += '</div>';
+  h += '<div class="kick" style="margin-top:6px">' + t.kind + '</div><h2>' + esc(t.title) + '</h2>';
+  if(cur.phase === 'read'){
+    h += '<p class="mute small">Read it once all the way through. Tap any purple word you\'re not sure of.</p>';
+    h += textHTML(t);
+    h += '<div class="card"><span class="tag t-big">Before you start</span><p style="margin:10px 0 0">In one sentence, what is literally happening? Say it out loud, then go.</p><button class="btn" data-a="go">Start the questions</button></div>';
+  } else if(cur.phase === 'end'){
+    var won = cur.score >= 8;
+    h += '<div class="card end"><div class="huge">' + (won ? '⭐' : '🔁') + '</div><div class="big">' + cur.score + ' of 10</div>';
+    h += '<p class="mute">' + (won ? 'Stamp earned. You read between the lines and proved it.' : 'Not yet. You need 8 to earn the stamp. Read it again: the answer choices get mixed up each time.') + '</p>';
+    h += '<div class="row" style="justify-content:center"><button class="btn" data-a="again">' + (won ? 'Play it again' : 'Try it again') + '</button><button class="btn ghost" data-a="home">All pieces</button></div>';
+    h += '<p class="hint" style="margin-top:16px"><a href="academic-vocabulary.html" style="color:var(--key)">Open my dictionary</a> to write the words you saved in your own words.</p></div>';
+  } else {
+    var q = t.qs[cur.qi];
+    h += textHTML(t);
+    h += '<div class="card" id="qcard">';
+    if(cur.phase === 'ask' || cur.phase === 'answered'){
+      h += '<span class="tag t-key">Answer</span><p class="q" style="margin-top:10px">' + esc(q.q) + '</p>';
+      cur.order.forEach(function(ci){
+        var cls = 'opt', dis = cur.phase === 'answered' ? ' disabled' : '';
+        if(cur.phase === 'answered'){ if(ci === 0) cls += ' right'; else if(ci === cur.picked) cls += ' wrong'; }
+        h += '<button class="' + cls + '" data-c="' + ci + '"' + dis + '>' + esc(q.c[ci][0]) + '</button>';
+      });
+      if(cur.phase === 'answered'){
+        var ok = cur.picked === 0;
+        h += '<div class="why">' + (ok ? '<b>+1.</b> ' : '<b>Not this one.</b> ') + esc(q.c[cur.picked][1]) + (ok ? '' : '<br><br><b>The best answer:</b> ' + esc(q.c[0][0]) + '.') + '</div>';
+        h += '<button class="btn" data-a="toproof">Now prove it →</button>';
+      }
+    } else if(cur.phase === 'proof' || cur.phase === 'proved'){
+      h += '<span class="tag t-ev">Prove it</span><p class="q" style="margin-top:10px">Tap the ' + (t.poem ? 'line' : 'sentence') + ' above that proves: “' + esc(q.c[0][0]) + '”</p>';
+      if(cur.phase === 'proof') h += '<p class="hint">' + esc(q.ptip) + '</p>';
+      else {
+        h += '<div class="why">' + (cur.proofOK ? '<b>+1.</b> That\'s your evidence.' : '<b>Not that one.</b> The green part is the proof.') + '</div>';
+        h += '<button class="btn" data-a="next">' + (cur.qi < 4 ? 'Next question →' : 'See my score →') + '</button>';
+      }
+    }
+    h += '</div>';
+  }
+  app.innerHTML = h;
+}
+
+function wordPop(w){
+  var t = cur ? cur.t : null;
+  var info = null, from = "";
+  TEXTS.forEach(function(x){ if(x.words[w]){ info = x.words[w]; from = x.title; } });
+  if(!info) return;
+  var order = shuffle([0,1,2]);
+  var pc = document.getElementById("popc");
+  function body(picked){
+    var h = '<span class="tag t-big">Word</span><div class="big" style="margin-top:8px">' + esc(w) + '</div><div class="mute small">' + info.ch.join(' · ') + '</div>';
+    if(picked == null){
+      h += '<p style="margin:12px 0 4px"><b>Use the clues.</b> Which meaning fits here?</p><p class="hint">' + esc(info.clue) + '</p>';
+      order.forEach(function(i){ h += '<button class="opt" data-wp="' + i + '">' + esc(info.o[i]) + '</button>'; });
+    } else {
+      h += '<div class="why">' + (picked === 0 ? '<b>Yes.</b> ' : '<b>Close, but no.</b> ') + 'It means <b style="color:var(--ink)">' + esc(info.m) + '</b>.</div>';
+      var have = dictHas(w);
+      h += '<div class="row"><button class="btn key" data-dict="' + w + '"' + (have ? ' disabled' : '') + '>' + (have ? '✓ In my dictionary' : '+ Add to my dictionary') + '</button><button class="btn ghost" data-a="close">Back to reading</button></div>';
+      h += '<p class="hint" id="dmsg">' + (have ? 'It\'s in the Reading subject of your Academic Vocabulary Dictionary.' : 'It goes into a Reading subject in your Academic Vocabulary Dictionary. Write the meaning there in your own words.') + '</p>';
+    }
+    pc.innerHTML = h;
+    pc.dataset.w = w; pc.dataset.from = from;
+  }
+  body(null);
+  document.getElementById("pop").classList.add("on");
+  pc._body = body;
+  var f = pc.querySelector("button"); if(f) f.focus();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", function(e){
+  var b = e.target.closest("button, .u");
+  if(!b) return;
+  if(b.dataset.go){ start(b.dataset.go); return; }
+  if(b.dataset.w){ wordPop(b.dataset.w); return; }
+  if(b.dataset.wp != null){ document.getElementById("popc")._body(+b.dataset.wp); return; }
+  if(b.dataset.dict){
+    var pc = document.getElementById("popc"), w = b.dataset.dict, info = null;
+    TEXTS.forEach(function(x){ if(x.words[w]) info = x.words[w]; });
+    var ok = dictAdd(w, info, pc.dataset.from);
+    b.disabled = true; b.textContent = ok ? "✓ Saved to my dictionary" : "Couldn't save on this computer";
+    var m = document.getElementById("dmsg"); if(m) m.innerHTML = ok ? 'Saved. <a href="academic-vocabulary.html" style="color:var(--key)">Open my dictionary</a> to write it in your own words.' : 'This browser blocked saving. Write it down for now.';
+    document.querySelectorAll('.vw[data-w="' + w + '"]').forEach(function(x){ x.classList.add("saved"); });
+    return;
+  }
+  var a = b.dataset.a;
+  if(a === "close"){ document.getElementById("pop").classList.remove("on"); return; }
+  if(a === "home"){ home(); window.scrollTo(0,0); return; }
+  if(a === "go"){ cur.phase = "ask"; cur.order = shuffle([0,1,2,3]); draw(); document.getElementById("qcard").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if(a === "again"){ start(cur.t.id); return; }
+  if(b.dataset.c != null && cur && cur.phase === "ask"){
+    cur.picked = +b.dataset.c; if(cur.picked === 0) cur.score++;
+    cur.phase = "answered"; draw(); document.getElementById("qcard").scrollIntoView({block:"nearest"}); return;
+  }
+  if(a === "toproof"){ cur.phase = "proof"; cur.marks = {}; draw(); document.getElementById("txt").scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if(b.classList.contains("u") && cur && cur.phase === "proof"){
+    var i = +b.dataset.u, q = cur.t.qs[cur.qi];
+    cur.proofOK = q.proof.indexOf(i) > -1;
+    if(cur.proofOK){ cur.score++; cur.marks[i] = "hit"; }
+    else { cur.marks[i] = "miss"; q.proof.forEach(function(p){ cur.marks[p] = "hit"; }); }
+    cur.phase = "proved"; draw(); document.getElementById("qcard").scrollIntoView({behavior:"smooth", block:"nearest"}); return;
+  }
+  if(a === "next"){
+    cur.marks = {};
+    if(cur.qi < 4){ cur.qi++; cur.phase = "ask"; cur.order = shuffle([0,1,2,3]); draw(); document.getElementById("qcard").scrollIntoView({behavior:"smooth", block:"start"}); }
+    else {
+      var p = P[cur.t.id] || {}; p.best = Math.max(p.best || 0, cur.score); if(cur.score >= 8) p.won = true; P[cur.t.id] = p; saveP();
+      cur.phase = "end"; draw(); window.scrollTo(0,0);
+    }
+    return;
+  }
+});
+document.getElementById("pop").addEventListener("click", function(e){ if(e.target.id === "pop") this.classList.remove("on"); });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape") document.getElementById("pop").classList.remove("on"); });
+home();
+</script>
+</body>
+</html>
