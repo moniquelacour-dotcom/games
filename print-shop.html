@@ -65,7 +65,7 @@ p{margin:0 0 10px}
 <script src="maddie-words.js"></script>
 <script>
 /* Print Shop (Maddie). Every visit starts with a shop turn. Then practice: swap words from her real
-   Alpha Read articles (maddie-words.js). Every 3 right on the first try = one shop turn. A wrong pick shows what that pick really means, she tries again until right, then says what helped:
+   Alpha Read articles (maddie-words.js). Every 3 words solved (first try or after a miss) = one shop turn. A wrong pick shows what that pick really means, she tries again until right, then says what helped:
    pick ONE thing for the print, then back to practice. Progress saves on this device. */
 var NEED=3, KEY="print-shop.v1";
 var ANIMALS=[["manatee","🦭"],["axolotl","🦎"],["octopus","🐙"],["fox","🦊"],["turtle","🐢"],["dragon","🐉"],["bunny","🐰"],["whale","🐳"]];
@@ -168,7 +168,7 @@ function practice(){
       setTimeout(function(){ if(S.right>=NEED) shopTurn(false); else practice(); }, 1100);
       return;
     }
-    save();
+    S.right=Math.min(NEED,S.right+1); save();
     fb.innerHTML='<div class="order" style="border-left-color:var(--gr)"><b>You got it!</b>'+(kind==="mean"?' Swap word: <b style="background:var(--ye);padding:0 6px;border-radius:5px">'+esc(w[4])+'</b>':'')+'<p style="margin:8px 0 4px">What helped you solve <b>'+esc(w[0])+'</b>?</p><div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">'+HELPS.map(function(x,i){return '<button class="opt" data-h="'+i+'"><span class="em">'+x[0]+'</span>'+esc(x[1])+'</button>';}).join('')+'</div></div>';
     fb.querySelectorAll("[data-h]").forEach(function(hb){ hb.addEventListener("click",function(){
       S.helped=S.helped||[]; S.helped.push({w:w[0],h:HELPS[+hb.dataset.h][1],t:Date.now()}); save();
