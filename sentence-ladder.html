@@ -80,6 +80,7 @@ h2{font-size:clamp(30px,5vw,44px)}
     .ican:active{transform:scale(.98)}
     .only{font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;color:#e0457b;font-size:1.25em;text-decoration:underline wavy #f2b84b;text-underline-offset:6px}
     .playnext{font-size:15px;color:#7a5a2c;font-weight:700}
+    #chips.locked{opacity:.35;pointer-events:none}
     .coachset{display:block;margin:14px auto 0;font-size:20px;text-align:center}
     .coachset input{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #f2b84b;width:10em}
     .ican-tap{margin-top:10px;font-size:20px;color:#b06a1c}
@@ -96,6 +97,7 @@ h2{font-size:clamp(30px,5vw,44px)}
     <div class="card"><div class="passage plain" id="recPassage" style="visibility:hidden"></div></div>
     <button id="mic" aria-label="Record"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11z"/></svg></button>
     <p class="sub" id="recHint">Tap, then read it out loud.</p>
+    <button class="btn" id="btnReadDone" hidden>I read it all</button>
   </section>
 
   <!-- c. listen back -->
@@ -169,8 +171,8 @@ const SETUP = {
     ready: "I can read only the words on the page.",
     recordHint: "Tap the mic first. Then your words will show up.",
     recordingHint: "Read the whole thing out loud. Then tap the mic.",
-    coachRecorded: "Play your reading. Tap each word you hear just right.",
-    coachNoMic: "Read it out loud, then tap each word you read just right."
+    coachRecorded: "Press Play and listen. Tap each word you hear just right.",
+    coachNoMic: "Tap each word you read just right."
   },
   passages: {
     1: [
@@ -421,11 +423,22 @@ $("btnReady").onclick = function(){
   $("recPassage").textContent = current.text;
   setMicIdle();
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
-    goCoach(false); return;       /* no mic support: never block her */
+    readNoMic(); return;       /* no mic support: read here first, then coach */
   }
   show("record");
 };
+function readNoMic(){
+  /* no recording: she still reads the whole passage on THIS screen, then moves to the coach screen */
+  show("record");
+  $("mic").style.display = "none";
+  $("recPassage").style.visibility = "visible";
+  $("recHint").textContent = "Read the whole thing out loud. Then tap I read it all.";
+  $("btnReadDone").hidden = false;
+}
+$("btnReadDone").onclick = function(){ $("btnReadDone").hidden = true; goCoach(false); };
 function setMicIdle(){
+  $("mic").style.display = "";
+  $("btnReadDone").hidden = true;
   $("recPassage").style.visibility = "hidden";   /* words stay hidden until she taps the mic */
   $("mic").classList.remove("rec");
   $("mic").dataset.state = "idle";
@@ -439,7 +452,7 @@ $("mic").onclick = function(){
   var live = stream && stream.getAudioTracks().some(function(t){ return t.readyState === "live"; });
   (live ? Promise.resolve(stream) : navigator.mediaDevices.getUserMedia({audio:true})).then(function(s){
     stream = s; chunks = [];
-    try{ recorder = new MediaRecorder(stream); }catch(e){ releaseStream(); goCoach(false); return; }
+    try{ recorder = new MediaRecorder(stream); }catch(e){ releaseStream(); readNoMic(); return; }
     recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
     recorder.onstop = function(){
       var type = recorder.mimeType || "audio/webm";
@@ -449,13 +462,13 @@ $("mic").onclick = function(){
         audioURL = URL.createObjectURL(blob);
         haveRecording = true;
         goCoach(true);   /* straight to: listen as Coach and tap the words */
-      } else { goCoach(false); }
+      } else { readNoMic(); }
     };
     recorder.start();
     $("recPassage").style.visibility = "visible";   /* now she sees the words */
     $("mic").classList.add("rec"); $("mic").dataset.state = "rec";
     $("recHint").textContent = SETUP.prompts.recordingHint;
-  }).catch(function(){ goCoach(false); });      /* denied or no mic: skip straight to the coach step */
+  }).catch(function(){ readNoMic(); });      /* denied or no mic: skip straight to the coach step */
 };
 function releaseStream(){
   if(stream){ stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); stream = null; }
@@ -478,12 +491,14 @@ try{ $("coachIn").value = localStorage.getItem("reading-ladder.coach")||""; }cat
 $("coachIn").oninput = function(){ try{ localStorage.setItem("reading-ladder.coach", $("coachIn").value.trim()); }catch(e){} };
 $("btnPlay2").onclick = function(){
   var a = $("aud"); if(!a.src) return;
+  $("chips").classList.remove("locked"); $("btnDone").disabled = false;
   if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay2").textContent = "■ Stop"; }
   else { a.pause(); $("btnPlay2").textContent = "▶ Play my reading"; }
 };
 function goCoach(recorded){
   $("coachName").textContent = coachLabel();
-  if(recorded && audioURL){ $("aud").src = audioURL; $("btnPlay2").hidden = false; $("btnPlay2").textContent = "▶ Play my reading"; }
+  var locked = false;
+  if(recorded && audioURL){ $("aud").src = audioURL; $("btnPlay2").hidden = false; $("btnPlay2").textContent = "▶ Play my reading"; locked = true; }
   else { $("btnPlay2").hidden = true; }
   $("coachLine").textContent = recorded ? SETUP.prompts.coachRecorded : SETUP.prompts.coachNoMic;
   var box = $("chips"); box.innerHTML = "";
@@ -498,6 +513,7 @@ function goCoach(recorded){
     };
     box.appendChild(b);
   });
+  $("chips").classList.toggle("locked", locked); $("btnDone").disabled = locked;
   show("coach");
 }
 $("btnDone").onclick = function(){
