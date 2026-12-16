@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:search" content="Starlight Unicorn School: a reading practice game told like a movie. Read each scene of a story out loud, tap the words you read just right, earn a short star-catching game, and climb ten chapters.">
+<meta name="claude:search" content="Starlight Unicorn School: a story-world reading game. Ride a map of magic places with your rider friends, read each scene out loud, tap the words you read just right, choose your path, and play a 30 second gem game to save the school.">
 <title>Starlight Unicorn School</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,86 +20,200 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;back
 button{font-family:inherit;cursor:pointer;touch-action:manipulation}
 #app{width:100%;max-width:980px;padding:12px 16px 32px;display:flex;flex-direction:column;gap:14px;flex:1}
 #hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:20px}
-#hud .lvl{font-weight:700;font-size:24px}
-#stars{display:flex;gap:8px;align-items:center}
-.starI{width:36px;height:36px;fill:#e0d3f3;transition:fill .3s,transform .3s}
-.starI.on{fill:var(--gold);transform:scale(1.15)}
+#hud .lvl{font-weight:700;font-size:22px}
+#crownMini svg{width:130px;height:auto;display:block}
 #total b{font-size:26px;color:var(--accent)}
-.screen{display:none;flex-direction:column;align-items:center;gap:20px;text-align:center;flex:1;justify-content:center;animation:fade .35s ease}
+.screen{display:none;flex-direction:column;align-items:center;gap:18px;text-align:center;flex:1;justify-content:center;animation:fade .35s ease}
 .screen.active{display:flex}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.card{background:var(--card);border-radius:28px;padding:28px 24px;box-shadow:0 6px 0 var(--soft),0 10px 24px rgba(90,50,140,.14);width:100%}
+.card{background:var(--card);border-radius:28px;padding:24px 22px;box-shadow:0 6px 0 var(--soft),0 10px 24px rgba(90,50,140,.14);width:100%}
 h1,h2{margin:0;line-height:1.25}
-h2{font-size:clamp(30px,5vw,44px)}
+h2{font-size:clamp(28px,5vw,42px)}
 .big-q{font-size:clamp(32px,5.5vw,48px);font-weight:700}
-.sub{font-size:clamp(22px,3.4vw,30px);margin:0;line-height:1.5}
+.sub{font-size:clamp(20px,3.4vw,28px);margin:0;line-height:1.5}
 .btn{min-height:64px;min-width:160px;padding:14px 36px;border:0;border-radius:40px;background:var(--accent);color:#fff;font-size:28px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.18)}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn:disabled{opacity:.5}
 .btn.alt{background:var(--good)}
-.passage{font-size:clamp(32px,4.8vw,42px);line-height:2;text-align:left;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:flex-start}
+.passage{font-size:clamp(30px,4.6vw,40px);line-height:1.9;text-align:left;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:flex-start}
 .passage.plain{display:block}
-.chapter{font-size:clamp(24px,3.6vw,32px);font-weight:700;color:var(--accent);text-align:center;margin:0 0 4px}
-.sceneNo{font-size:18px;color:#8a6fb0;text-align:center;margin:0 0 12px}
+.chapter{font-size:clamp(22px,3.4vw,30px);font-weight:700;color:var(--accent);text-align:center;margin:0 0 2px}
+.sceneNo{font-size:18px;color:#8a6fb0;text-align:center;margin:0 0 10px}
+.bubble{position:relative;border:3px solid #e6d3fb}
+.bubble::before{content:"";position:absolute;top:-14px;left:48px;width:24px;height:24px;background:#fff;border-left:3px solid #e6d3fb;border-top:3px solid #e6d3fb;transform:rotate(45deg)}
 .word{font:inherit;font-size:inherit;border:0;background:transparent;color:inherit;padding:2px 8px;min-height:52px;border-radius:14px}
 .coach .word{background:#f6eeff;box-shadow:inset 0 0 0 2px #dcc8f6}
 .word.gold{background:var(--gold)!important;color:var(--goldInk);box-shadow:0 2px 0 #d9a91f!important;animation:pop .28s ease}
 @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
-#mic{width:170px;height:170px;border-radius:50%;border:0;background:var(--accent);color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
-#mic svg{width:84px;height:84px;fill:#fff}
+#mic{width:150px;height:150px;border-radius:50%;border:0;background:var(--accent);color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
+#mic svg{width:76px;height:76px;fill:#fff}
 #mic.rec{background:#d9534f;animation:pulse 1.2s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .banner{position:relative}
-.banner .uni{width:200px;height:auto;animation:bounce 1s ease infinite}
+.banner .uni{width:190px;height:auto;animation:bounce 1s ease infinite}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 .banner h2{color:var(--accent);animation:pop .5s ease}
-#gameTop{display:flex;justify-content:space-between;width:100%;font-size:26px;font-weight:700}
-#arena{position:relative;width:100%;height:min(62vh,520px);min-height:340px;background:radial-gradient(circle at 80% 14%,#fff7c9 0 28px,rgba(255,247,201,0) 30px),linear-gradient(#8f9cf0,#c9a9f2 55%,#ffc9e2 88%);border-radius:28px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 var(--soft)}
-#arena::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:90px 90px,53px 53px;background-position:10px 20px,30px 40px;opacity:.55;pointer-events:none}
-#arena::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:90px;background:#b9d9ff;border-radius:50% 50% 0 0;pointer-events:none}
-#arena .uniSpot{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:120px;pointer-events:none;z-index:2}
-.fstar{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1}
-.fstar svg{width:68px;height:68px;pointer-events:none}
-.fstar.caught{transition:left .3s ease-in,top .3s ease-in,opacity .3s,transform .3s;opacity:0;transform:scale(.4)}
+#chips.locked{opacity:.35;pointer-events:none}
 .sr{position:absolute;left:-9999px}
-@media (max-width:560px){.btn{font-size:24px;padding:12px 26px}#mic{width:140px;height:140px}.banner .uni{width:150px}}
+
+/* ---------- scene art ---------- */
+#recArt,#choiceArt,#beatArt{width:100%}
+.art{position:relative;width:100%;height:clamp(150px,30vh,240px);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 var(--soft);background:#bcd}
+.art svg.scene{width:100%;height:100%;display:block}
+.cast{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.port{position:relative;display:flex;flex-direction:column;align-items:center;width:72px;padding:3px 3px 4px;border-radius:16px;background:rgba(255,255,255,.9);border:3px solid var(--c);line-height:1.1;animation:popin .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}
+.port svg{width:44px;height:42px;display:block}
+.port b{font-size:12px}
+.port i{font-size:10px;font-style:normal;color:#5b4a7a}
+.port .pr{position:absolute;top:-10px;left:-8px;width:26px;height:26px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:15px}
+.port.big{width:96px}.port.big svg{width:60px;height:57px}.port.big b{font-size:15px}.port.big i{font-size:12px}
+@keyframes popin{0%{transform:translateY(40px) scale(.3);opacity:0}100%{transform:none;opacity:1}}
+.bridge,.door,.burst,.glow,.villain{opacity:0}
+.p-bridge .bridge,.b-bridge .bridge{opacity:1}
+.b-bridge .bridge{transform-box:fill-box;transform-origin:left center;animation:grow 1.7s ease-out}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.p-door .door,.b-door .door{opacity:1}
+.door .dl,.door .dr{transform-box:fill-box}
+.door .dl{transform-origin:left center}.door .dr{transform-origin:right center}
+.p-door .dl,.p-door .dr{transform:scaleX(.12)}
+.b-door .dl,.b-door .dr{animation:dooropen 1.6s .3s ease-in-out forwards}
+@keyframes dooropen{to{transform:scaleX(.12)}}
+.p-burst .burst{opacity:.8}
+.b-burst .burst{opacity:1;transform-box:fill-box;transform-origin:center;animation:bpop 1.6s ease-out}
+@keyframes bpop{0%{transform:scale(.1) rotate(0)}60%{transform:scale(1.15) rotate(40deg)}100%{transform:scale(1) rotate(60deg)}}
+.p-glow .glow{opacity:.85}
+.b-glow .glow{opacity:1;animation:glowp 1.6s ease-in-out}
+@keyframes glowp{0%{opacity:0}50%{opacity:1}100%{opacity:.85}}
+.b-villain .villain{animation:swoop 2.2s ease-in-out}
+@keyframes swoop{0%{transform:translate(260px,-120px);opacity:0}25%{opacity:1}50%{transform:translate(0,10px);opacity:1}75%{opacity:1}100%{transform:translate(-300px,-90px);opacity:0}}
+.fl{animation:snowfall 4s linear infinite}
+@keyframes snowfall{from{transform:translateY(-20px)}to{transform:translateY(230px)}}
+.lf{animation:leaffall 5s ease-in-out infinite}
+@keyframes leaffall{0%{transform:translate(0,-20px) rotate(0)}50%{transform:translate(30px,100px) rotate(120deg)}100%{transform:translate(-10px,230px) rotate(260deg)}}
+.sp{animation:sparkrise 2.6s ease-out infinite}
+@keyframes sparkrise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-120px);opacity:0}}
+.cl{animation:clouddrift 9s ease-in-out infinite alternate}
+@keyframes clouddrift{from{transform:translateX(-20px)}to{transform:translateX(30px)}}
+.zap{animation:zapflash 5s linear infinite;opacity:0}
+@keyframes zapflash{0%,88%,94%,100%{opacity:0}90%,92%{opacity:1}}
+.cr{transform-box:fill-box;transform-origin:bottom center;animation:crpulse 2.4s ease-in-out infinite}
+@keyframes crpulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.08);filter:brightness(1.4)}}
+.tw{animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+.sh{animation:clouddrift 6s ease-in-out infinite alternate}
+.floeA{animation:clouddrift 6s ease-in-out infinite alternate}
+
+/* ---------- map ---------- */
+#crownBig svg{width:min(330px,80vw);height:auto}
+#mapBox{width:100%;max-width:620px;border-radius:26px;overflow:hidden;box-shadow:0 6px 0 var(--soft);background:#7cc4f0}
+#mapBox svg{width:100%;height:auto;display:block}
+.node-pulse{animation:nodepulse 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes nodepulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.25);opacity:.4}}
+#story{font-size:clamp(18px,2.6vw,22px);line-height:1.5;margin:0}
+#team{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#team .port{animation:none;margin-top:8px}
+#powers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:17px;font-weight:700}
+#powers span{background:#eaf6ff;border:2px solid #9fd0ee;border-radius:20px;padding:4px 12px;color:#245a7a}
+#powers span.off{background:#f3f0f8;border-color:#ddd3ee;color:#a99ec0}
+.pgem{animation:gempop 1.2s cubic-bezier(.2,1.2,.4,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes gempop{0%{transform:translateY(-110px) scale(3);opacity:0}30%{opacity:1}100%{transform:none}}
+
+/* ---------- choice ---------- */
+.pick{display:block;width:100%;min-height:90px;border:0;border-radius:26px;font:inherit;font-size:clamp(28px,4.4vw,38px);font-weight:700;color:#fff;padding:18px 22px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.pick:active{transform:translateY(3px)}
+.pick.a{background:#4aa8e8}.pick.b{background:#e0679a}
+
+/* ---------- party / confetti ---------- */
+.ican{display:block;width:100%;border:3px solid #f2b84b;cursor:pointer;font:inherit;color:inherit;text-align:center}
+.ican:active{transform:scale(.98)}
+.only{font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;color:#e0457b;font-size:1.25em;text-decoration:underline wavy #f2b84b;text-underline-offset:6px}
+.ican-tap{margin-top:10px;font-size:20px;color:#8a4bc2}
+#party{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;overflow:hidden}
+#party.on{display:block}
+#party .dancer{position:absolute;top:50%;width:170px;margin-top:-85px;animation:dance .45s ease-in-out infinite alternate}
+@keyframes dance{0%{transform:translateY(0) rotate(-12deg)}100%{transform:translateY(-36px) rotate(12deg)}}
+#party .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* ---------- games ---------- */
+#gameTop{display:flex;justify-content:space-between;width:100%;font-size:26px;font-weight:700}
+#gHow{font-size:19px;margin:0;color:#6b3fa0}
+#arena{position:relative;width:100%;height:min(62vh,520px);min-height:340px;border-radius:28px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 var(--soft);background:#99c}
+#arena.g-hop{background:linear-gradient(#bfe9ff,#7cc4f0)}
+#arena.g-leaves{background:linear-gradient(#d9f5c0,#8fd18a 80%,#5aa860)}
+#arena.g-sparks{background:linear-gradient(#ffcf9e,#ff8f6a 70%,#b84a3a)}
+#arena.g-steer{background:linear-gradient(#8fa3d6,#cdd8f2)}
+#arena.g-crystals{background:radial-gradient(circle at 50% 40%,#5a3d9a,#2a1d4e 75%)}
+#arena.g-blast{background:linear-gradient(#2a1d4e,#5a3f8f 80%,#8a6fc0)}
+#arena .abs{position:absolute;touch-action:none}
+.bank{left:0;right:0;height:52px;background:#e9f6ff;border-top:4px solid #b7defa}
+.bank.bot{bottom:0}.bank.top{top:0;background:#cfeeb5;border-color:#a6d985;border-top:0;border-bottom:4px solid #a6d985}
+.floe{width:120px;height:46px;border-radius:50%;background:#fff;border:4px solid #b7defa;box-shadow:0 5px 0 rgba(90,140,190,.35)}
+.floe.next{border-color:#ffd24a;animation:nodepulse 1s ease-in-out infinite}
+.hero{width:56px;height:54px;transition:left .15s,top .25s;pointer-events:none;z-index:3}
+.hero svg{width:56px;height:54px}
+.hero.wobble{animation:wob .4s}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.lvf{width:76px;height:76px;font-size:54px;line-height:76px;text-align:center;margin:-38px 0 0 -38px}
+.lvf.gold{filter:drop-shadow(0 0 10px #ffe27a) drop-shadow(0 0 6px #fff)}
+.lvf.caught,.spark.caught,.cloudS.caught{transition:transform .3s,opacity .3s;transform:scale(1.6) translateY(-30px);opacity:0}
+.spark{width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(#fff6b0 20%,#ffb02e 55%,rgba(255,90,40,.5));box-shadow:0 0 16px #ff9a3c}
+.gemc{width:84px;height:84px;left:50%;bottom:10px;margin-left:-42px;pointer-events:none}
+.gemc.hit{animation:wob .3s}
+.cloudS{width:100px;height:66px;margin:-33px 0 0 -50px;border-radius:50px;background:#4e5a7a;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18),0 0 0 4px #6c7aa0}
+.cloudS.poof{transition:transform .3s,opacity .3s;transform:scale(1.5);opacity:0}
+.cry{width:92px;height:110px;margin:-55px 0 0 -46px;opacity:.55;transition:transform .2s,opacity .2s,filter .2s}
+.cry.lit{opacity:1;transform:scale(1.18);filter:drop-shadow(0 0 16px #fff) brightness(1.4)}
+.cry.got{transform:scale(.7);opacity:.3}
+.shade{width:104px;height:72px;margin:-36px 0 0 -52px;border-radius:50px;background:#1b1034;box-shadow:0 0 0 4px #5b3f93,0 0 20px #7b4fd0;display:flex;align-items:center;justify-content:center;gap:14px}
+.shade::before,.shade::after{content:"";width:14px;height:14px;border-radius:50%;background:#ffe27a}
+.shade.cracked{background:#5b4a85}
+.shade.poof{transition:transform .3s,opacity .3s;transform:scale(1.6);opacity:0}
+.beam{height:8px;border-radius:4px;transform-origin:0 50%;z-index:2;pointer-events:none;opacity:.95;box-shadow:0 0 12px currentColor}
+#bar{left:0;right:0;bottom:4px;display:flex;justify-content:space-around;pointer-events:none}
+#bar .port{animation:none;width:76px}
+#bar .port.on{transform:scale(1.2)}
+#gemCrown svg{width:min(380px,86vw);height:auto}
+@media (max-width:560px){.btn{font-size:24px;padding:12px 26px}#mic{width:130px;height:130px}.banner .uni{width:150px}.port{width:60px}.port svg{width:36px;height:34px}.port b{font-size:11px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="skyL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#f1f9ff"/></linearGradient>
+  <linearGradient id="skyW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f5ff"/><stop offset="1" stop-color="#e6f9c8"/></linearGradient>
+  <linearGradient id="skyP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a7a"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient>
+  <linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8fc2"/><stop offset="1" stop-color="#d5def2"/></linearGradient>
+  <linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a4a"/><stop offset="1" stop-color="#6b4aa6"/></linearGradient>
+  <linearGradient id="skyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8cf0"/><stop offset="0.6" stop-color="#e3a7ee"/><stop offset="1" stop-color="#ffd0e0"/></linearGradient>
+  <radialGradient id="glowG"><stop offset="0" stop-color="#fff7c2" stop-opacity="1"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+</defs></svg>
 <div id="app">
   <div id="hud" aria-live="polite">
     <span class="lvl" id="lvl"></span>
-    <span id="stars"></span><span class="playnext" id="playNext"></span>
+    <span id="crownMini"></span>
     <span id="total">Words you've read exactly right: <b id="totalN">0</b></span>
-    <div id="gemBar"></div>
   </div>
 
   <!-- a. self-check prompt -->
   <section class="screen" id="s-prompt">
     <button class="card ican" id="btnICan" type="button"><div class="big-q">I can read <span class="only">only</span> the words on the page.</div><div class="ican-tap">Tap it and say it!</div></button>
-    <button class="btn" id="btnReady" hidden>Ready</button>
     <div id="party" aria-hidden="true"></div>
   </section>
-  <style>
-    .ican{display:block;width:100%;border:3px solid #f2b84b;cursor:pointer;font:inherit;color:inherit;text-align:center}
-    .ican:active{transform:scale(.98)}
-    .only{font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;color:#e0457b;font-size:1.25em;text-decoration:underline wavy #f2b84b;text-underline-offset:6px}
-    .playnext{font-size:16px;color:#6b3fa0;font-weight:700}
-    #chips.locked{opacity:.35;pointer-events:none}
-    #gemBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;font-size:18px;font-weight:700;color:#6b3fa0}
-    .gemI{width:26px;height:26px}
-    .coachset input{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #cdb2f0;width:10em}
-    .ican-tap{margin-top:10px;font-size:20px;color:#8a4bc2}
-    #party{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;overflow:hidden}
-    #party.on{display:block}
-    #party .dancer{position:absolute;left:50%;top:50%;width:200px;margin:-100px 0 0 -100px;animation:dance .45s ease-in-out infinite alternate}
-    @keyframes dance{0%{transform:translateY(0) rotate(-12deg)}100%{transform:translateY(-36px) rotate(12deg)}}
-    #party .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
-    @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-  </style>
 
-  <!-- b. record -->
+  <!-- b. world map -->
+  <section class="screen" id="s-map">
+    <div id="crownBig"></div>
+    <div id="mapBox"></div>
+    <p id="story"></p>
+    <div id="powers"></div>
+    <div id="team"></div>
+    <button class="btn" id="btnGo">Go!</button>
+  </section>
+
+  <!-- c. read and record -->
   <section class="screen" id="s-record">
-    <div class="card">
+    <div id="recArt"></div>
+    <div class="card bubble">
       <div class="chapter" id="chapterTitle"></div>
       <div class="sceneNo" id="sceneNo"></div>
       <div class="passage plain" id="recPassage" style="visibility:hidden"></div>
@@ -109,24 +223,31 @@ h2{font-size:clamp(30px,5vw,44px)}
     <button class="btn" id="btnReadDone" hidden>I read it all</button>
   </section>
 
-  <!-- c. listen back -->
-  <section class="screen" id="s-listen">
-    <h2>Listen to your reading.</h2>
-    <button class="btn alt" id="btnPlay">Play</button>
-    <audio id="aud" preload="auto"></audio>
-    <button class="btn" id="btnToCoach">Next</button>
-  </section>
-
-  <!-- d. be your own reading coach -->
+  <!-- d. be your own reading coach: listen and tap -->
   <section class="screen coach" id="s-coach">
     <h2 id="coachName">Coach</h2>
     <button class="btn alt" id="btnPlay2" hidden>▶ Play my reading</button>
+    <audio id="aud" preload="auto"></audio>
     <p class="sub" id="coachLine"></p>
     <div class="card"><div class="passage" id="chips"></div></div>
     <button class="btn" id="btnDone">Done</button>
   </section>
 
-  <!-- banners (perfect, partial, level up, gate, thanks) -->
+  <!-- e. choose a path -->
+  <section class="screen" id="s-choice">
+    <div id="choiceArt"></div>
+    <h2>Which way? Tap one!</h2>
+    <button class="pick a" id="pickA"></button>
+    <button class="pick b" id="pickB"></button>
+  </section>
+
+  <!-- f. story beat (animation between scenes) -->
+  <section class="screen" id="s-beat">
+    <div id="beatArt"></div>
+    <h2 id="beatCap"></h2>
+  </section>
+
+  <!-- g. banners -->
   <section class="screen banner" id="s-banner">
     <div id="bannerUni"></div>
     <h2 id="bTitle"></h2>
@@ -134,145 +255,139 @@ h2{font-size:clamp(30px,5vw,44px)}
     <button class="btn" id="bBtn"></button>
   </section>
 
-  <!-- game -->
+  <!-- h. gem game -->
   <section class="screen" id="s-game">
-    <div id="gameTop"><span id="gTime">0:30</span><span id="gStars">Stars: 0</span></div>
-    <div id="arena"><div class="uniSpot" id="gameUni"></div></div>
+    <div id="gameTop"><span id="gTime">0:30</span><span id="gScore"></span></div>
+    <p id="gHow"></p>
+    <div id="arena"></div>
+  </section>
+
+  <!-- i. gem flies into the crown -->
+  <section class="screen banner" id="s-gem">
+    <div id="gemCrown"></div>
+    <h2 id="gemTitle"></h2>
+    <p class="sub" id="gemSub"></p>
   </section>
 </div>
 
 <script>
 /* ==========================================================================
-   HOW TO FILL THIS IN FOR A NEW STUDENT
+   HOW THIS WORKS (a story world for one reader)
    --------------------------------------------------------------------------
-   Everything about one student lives in SETUP below. To make a new student's
-   game, copy this file and change ONLY the SETUP block (the code under it
-   does not change).
+   Everything about the story lives in SETUP. The code under it does not change.
 
-   - id: a short unique label. Progress is saved under
-     localStorage "unicorn-school.v1.<id>", so each student needs their own id.
-   - readerName: leave "you". Never put a student's name in the file.
-   - character / gameTitle / any text: use the tokens {unicorn} and {rider}. The real
-     names come from the link (?rider=Name&unicorn=Name), never from this file.
-     Default when absent: Jade and Gem. The link also takes ?coach=Name and ?level=N.
-   - gems: one hidden gem per chapter (10 in all), shown in the top bar.
-   - sequence: true = the story plays IN ORDER. Each level has 3 scenes. Scene 1,
-     then 2, then 3, and then it loops back to scene 1 if she needs more reads
-     to get 3 perfect ones. false = random order like the Sentence Ladder.
-   - chapters: the chapter title shown above the passage for each level.
-   - colors: CSS colors for the page.
-   - perfectPhrases / partialPhrase / levelUpPhrase / gatePhrase / thanksPhrase:
-     banner text. Only praise, never a miss count. {n} is filled in for her.
-   - passages: keyed by level 1..10. Level N must have passages of EXACTLY N
-     sentences. In story mode, write exactly 3 per level, in story order.
-     Keep sentences short, plain punctuation, no hyphens, and decodable.
+   - NAMES COME FROM THE LINK, never from this file:
+       ?rider=Name&unicorn=Name&coach=Name&level=N
+     Use the tokens {rider} and {unicorn} in any text. Defaults when absent:
+     Jade and Pearl. Names keep only letters, spaces, hyphens, apostrophes, 20 max.
+   - id: progress is saved in localStorage "unicorn-school.v2.<id>".
+   - eps: the episodes, in order. Episode N is reading level N: every scene has
+     EXACTLY N sentences. (Choice lines are one short sentence each.)
+       A = arrival scene, choice = two short paths she reads then taps,
+       B = the scene after her choice (one per path), game = the 30 second
+       gem game, C = the scene after the gem. The last episode is the finale.
+   - One episode = a place on the map, one hidden gem, one new ice power.
    ========================================================================== */
 const SETUP = {
   id: "unicorn-first",
   readerName: "you",
   character: "{unicorn}",
-  gameTitle: "Stars for {unicorn}",
-  sequence: true,
-  colors: { bg:"#f4eaff", card:"#ffffff", ink:"#35294f", accent:"#9a52d6", gold:"#ffd24a", goldInk:"#5a3d00", soft:"#e3d2fa", good:"#2fa58a" },
+  schoolName: "Starlight School",
+  story: [
+    "Dame Dusk hid six gems.",
+    "The school magic is fading.",
+    "Find the gems. Save the school!"
+  ],
   perfectPhrases: ["Strong reader!", "You read every word!", "That's a strong reader move!", "Every word, just right!", "Wow, a perfect read!"],
   partialPhrase: "You read {n} just right! On we go!",
   partialZero: "Good reading! On we go!",
-  levelUpPhrase: "Chapter complete! On to Chapter {n}!",
-  topLevelPhrase: "Chapter complete! Strong reader!",
-  gemFoundPhrase: "You found the {gem}!",
-  allGemsPhrase: "All ten gems are yours!",
-  gatePhrase: "You earned star time!",
-  thanksPhrase: "{unicorn} says thanks!",
   prompts: {
-    ready: "I can read only the words on the page.",
     recordHint: "Tap the mic first. Then your words will show up.",
     recordingHint: "Read the whole thing out loud. Then tap the mic.",
     coachRecorded: "Press Play and listen. Tap each word you hear just right.",
     coachNoMic: "Tap each word you read just right."
   },
-  /* one hidden gem per chapter, found at the end of the chapter */
-  gems: [
-    { name: "Pink Gem",    color: "#ff8fb1" },
-    { name: "Blue Gem",    color: "#6db8ff" },
-    { name: "Gold Gem",    color: "#ffc93c" },
-    { name: "Lilac Gem",   color: "#b98cf0" },
-    { name: "Mint Gem",    color: "#5fd6b0" },
-    { name: "Red Gem",     color: "#f2616f" },
-    { name: "Ice Gem",     color: "#a8e4f5" },
-    { name: "Sun Gem",     color: "#ff9a3c" },
-    { name: "Moon Gem",    color: "#cfd3f2" },
-    { name: "Rainbow Gem", color: "#e86fd0" }
+  team: [
+    { id:"rider", name:"{rider}", uni:"{unicorn}", power:"Ice",    icon:"👧", color:"#4aa8e8", manes:["#8fd0ff","#d8f1ff","#7aa8ff"] },
+    { id:"kate",  name:"Kate",    uni:"Moss",      power:"Nature", icon:"👩", color:"#3fb865", manes:["#6fd37f","#b8f0a0","#2f9e63"] },
+    { id:"june",  name:"June",    uni:"Blaze",     power:"Fire",   icon:"🧒", color:"#ff7a45", manes:["#ff7a45","#ffb347","#ff4d6d"] },
+    { id:"luke",  name:"Luke",    uni:"Bolt",      power:"Storm",  icon:"👦", color:"#e0b020", manes:["#ffd23a","#8f6bff","#ffffff"] }
   ],
-  chapters: {
-    1: "The Gem Map",
-    2: "Rose Lake",
-    3: "Pine Cave",
-    4: "Kite Hill",
-    5: "Plum Glade",
-    6: "Stone Bridge",
-    7: "Snow Hill",
-    8: "Bee Grove",
-    9: "Star Dome",
-    10: "Starlight Hill"
-  },
-  passages: {
-    1: [
-      "Miss Rose gave {rider} a map of ten gems.",
-      "{rider} and {unicorn} rode to the Pine Gate.",
-      "Under a stone, they found a pink gem!"
-    ],
-    2: [
-      "Kate and Luke came to help, and so did a small pup named Jessie. They all went to Rose Lake.",
-      "The lake was blue and calm. {unicorn} bent to take a sip.",
-      "A blue gem was shining in the water. {rider} dipped her hand in and grabbed it!"
-    ],
-    3: [
-      "The next gem was in Pine Cave. It was dark inside, so they went slow. {unicorn}'s horn made a soft glow.",
-      "On the wall was a note. It said, look for the gold glow. Jessie sniffed and led them on.",
-      "Jessie stopped and began to dig. Something gold was in the dirt. It was the third gem, and it shone like the sun."
-    ],
-    4: [
-      "Next, the map said Kite Hill. The wind was blowing hard. Luke made a kite from a bag. They all ran up the hill.",
-      "The kite rose up and up. Kate held the string and giggled. A clue was tied to the tail. It said, the gem is where the kite ends.",
-      "The kite came down on a tall stone. {rider} and {unicorn} rode up to look. A lilac gem sat on the stone. It was the fourth gem!"
-    ],
-    5: [
-      "The fifth gem was in Plum Glade. The trees there had sweet plums. Luke picked a bunch for a snack. Jessie ate one and made a funny face. Everyone laughed.",
-      "Kate spotted a ring of stones. In the middle was a tiny gate. It was too small for a kid or a unicorn. Then Jessie wiggled right through. She came back with a note in her mouth.",
-      "The note had a fun riddle. It said, look where the plums take a nap. Luke found a pile of plums by a log. Under the pile was a mint gem. Everyone cheered for Jessie."
-    ],
-    6: [
-      "The sixth gem was past Stone Bridge. The bridge was old and had a few gaps. {unicorn} stepped with care. Kate held Jessie so she would not slip. Luke made a joke to help them stay calm. They all got across just fine.",
-      "On the far side was a quiet stream. A fish hopped and made a splash. Jessie jumped back and let out a yelp. Everyone giggled. {rider} spotted a red glow in the water. It came from under a flat stone.",
-      "{unicorn} nudged the stone with her horn. It rolled over with a plop. There was the red gem, shining like a rose. {rider} gave it a gentle rub. It felt warm in her hand. She put it in the bag with the rest."
-    ],
-    7: [
-      "It was a cold day, and snow was falling. They went to Snow Hill to hunt for the next gem. {rider} wore a big pink hat. Luke made a snowman by the gate. Kate made a snow cube and put it on top. Jessie hopped in the snow and sneezed. {unicorn} blew puffs of mist from her nose.",
-      "The map was wet and hard to read. Kate wiped it and held it up. It said, slide down to find the gem. Luke and Kate rode a sled. {rider} and {unicorn} went the same way. The slope was long and the snow was soft. They slid and giggled all the way down.",
-      "At the bottom, the snow was bumpy. Jessie began to dig in one spot. Soon there was a pale blue shine. {rider} brushed off the snow. It was the seventh gem, a gem of ice. It glowed like a little moon. Everyone rode home with cold noses and big smiles."
-    ],
-    8: [
-      "The eighth gem was in Bee Grove. The trees there were tall and green. Tiny bees buzzed from flower to flower. Kate was a bit nervous, but the bees were gentle. {unicorn} stood still and let them rest on her mane. Luke hummed a little tune. The bees seemed to like it. Soon they flew in a line to a hive.",
-      "The hive was in an old tree. A kind bee flew up to {rider}. It dropped a dot of honey in her hand. {rider} tasted it and it was so sweet. The bee flew in a circle and then back to the hive. Jessie tried to follow it. Luke held her back with a hug. {rider} knew the bee was trying to help.",
-      "{rider} looked in the hole of the old tree. Something was shining in there. She reached in and felt a smooth stone. It was warm like a hug. The bees buzzed in a happy way. {rider} said thank you to every bee. Then she held up the eighth gem. It was the sun gem, round and bright."
-    ],
-    9: [
-      "The ninth gem was the hardest to find. The map said it was in the Star Dome. The dome sat on top of a high hill. They had to ride up a long, windy path. Kate held on to Luke. Luke held on to his unicorn. {rider} hummed a quiet tune to stay calm. {unicorn} climbed up and up with care. Soon the dome came in sight.",
-      "The Star Dome was made of glass. Inside, the night sky was painted on the roof. Tiny lights blinked like real stars. In the middle was a pool of still water. The lights shone in the water too. {rider} looked down into the pool. Something at the bottom was glowing. It was too deep to reach. Kate said they needed a plan.",
-      "Luke had a plan. He said they could use a long rope with a hook. Kate made a hook from a bent stick. {rider} dropped the rope into the pool. It was hard and she had to be calm. The rope slipped three times. On the fourth time, it caught the gem. {rider} pulled it up slow and steady. The moon gem was pale and bright, and she did not quit."
-    ],
-    10: [
-      "Nine gems were safe in {rider}'s bag. The map had one last mark, and it was at home. It showed Starlight Hill, right by the school. {rider} and {unicorn} rode back as the sun went down. Kate and Luke rode next to them. Jessie ran in front, wagging her tail. The hill was glowing pink and gold. Miss Rose stood at the top and waved. She was smiling, as if she knew a secret. {rider} felt her heart skip with joy.",
-      "Miss Rose held out a small box. It had ten slots, and nine were full. {rider} set each gem in its place. The pink gem, the blue gem, and the gold gem went in. Then the lilac gem, the mint gem, and the red gem. Last were the ice gem, the sun gem, and the moon gem. One slot was still empty. Everyone looked at {rider}. Miss Rose said the last gem was not in a cave or a lake. She said it would come to the one who was kind and brave.",
-      "{unicorn} bent down and touched her horn to the empty slot. A soft light began to glow. It grew into a rainbow gem, with every color in it. Kate gasped and Luke let out a cheer. Jessie hopped up and down. Miss Rose said {rider} had been kind and brave all week. That was the magic that woke the gem. {rider} hugged {unicorn} and smiled with happy tears. All ten gems were found at last. The stars came out and the whole hill shone."
-    ]
-  }
+  villain: { name: "Dame Dusk", icon: "🧙‍♀️", color: "#4a3470" },
+  eps: [
+    { place:"Frost Lake", key:"lake", game:"hop", cast:["rider"],
+      gem:{ name:"Frost Gem", color:"#6db8ff" }, power:"Ice Bridge",
+      how:"Tap the floe ahead of you to hop across the lake!",
+      A:"{rider} and {unicorn} came to Frost Lake.",
+      beat1:{ k:"villain", cap:"A shadow zooms by!" },
+      choice:["Cross the ice bridge.", "Ride past the pines."],
+      beat2:[{ k:"bridge", cap:"{unicorn} freezes the lake into a bridge!" }, { k:"glow", cap:"The lake begins to glow!" }],
+      B:["{unicorn} made an ice bridge, and it shone.", "They rode past the pines and the lake began to shine."],
+      C:"{rider} held the blue gem and {unicorn} gained ice power!" },
+    { place:"Whisper Woods", key:"woods", game:"leaves", cast:["rider","kate"],
+      gem:{ name:"Wood Gem", color:"#4fd07a" }, power:"Snow Shield",
+      how:"Tap the glowing leaves as they fall. Find the gem!",
+      A:"They rode into Whisper Woods. Kate and her unicorn Moss met them there.",
+      beat1:{ k:"glow", cap:"The woods wake up!" },
+      choice:["Fly over the trees.", "Ride the mossy path."],
+      beat2:[{ k:"burst", cap:"Up, up, up they go!" }, { k:"door", cap:"A door in a tree swings open!" }],
+      B:["{unicorn} glided up above the trees. From there, they spotted a green glow.", "They rode the mossy path in a line. Kate hummed, and a green glow led them on."],
+      C:"Under the glowing leaves was a green gem. {unicorn} made a snow shield." },
+    { place:"Ember Peak", key:"peak", game:"sparks", cast:["rider","kate","june"],
+      gem:{ name:"Ember Gem", color:"#ff6a4a" }, power:"Frost Cloak",
+      how:"Tap the sparks before they hit the gem!",
+      A:"Next was Ember Peak, and the rocks were hot. June and her unicorn Blaze came to help. A dark shape zipped by and hid in a cloud.",
+      beat1:{ k:"villain", cap:"Dame Dusk swoops in!" },
+      choice:["Climb the rock steps.", "Glide up the hot wind."],
+      beat2:[{ k:"door", cap:"A rock door slides open!" }, { k:"burst", cap:"Whoosh! Up they glide!" }],
+      B:["They went up the rock steps, one by one. {unicorn} felt the heat, but she did not quit. At the top, a red gem sat in a ring of sparks.",
+         "They glided up on the hot wind. Blaze zoomed past the clouds in a flash. At the top, a red gem sat in a ring of sparks."],
+      C:"The sparks died down, and the red gem was safe. {unicorn} made a cool frost cloak. June gave a big cheer." },
+    { place:"Thunder Cliffs", key:"cliffs", game:"steer", cast:["rider","kate","june","luke"],
+      gem:{ name:"Thunder Gem", color:"#ffc93c" }, power:"Ice Wings",
+      how:"Drag to steer. Glide between the storm clouds!",
+      A:"Then they rode to Thunder Cliffs. Luke and his storm horse Bolt met them on the ridge. The wind was strong and the clouds rolled by. Dame Dusk hid in a cloud, and she was not glad to see them.",
+      beat1:{ k:"villain", cap:"Dame Dusk zooms past!" },
+      choice:["Ride the high ridge.", "Go in the rock gap."],
+      beat2:[{ k:"glow", cap:"Bolt lights up the sky!" }, { k:"door", cap:"The rock gap opens wide!" }],
+      B:["They rode the high ridge, and the wind pushed hard. Bolt lit up the sky with a bolt of gold. The clouds split and a path was clear. At the end, a gold gem shone on a stone.",
+         "They went in the rock gap, and it was quiet. Luke hummed to stay calm, and Bolt hummed too. Soon the gap came out on a high cliff. There, a gold gem shone on a stone."],
+      C:"{rider} grabbed the gold gem, and the clouds went still. Luke cheered, and Bolt gave a happy snort. {unicorn} made wings of ice. Now the friends rode on to the Crystal Caves." },
+    { place:"Crystal Caves", key:"caves", game:"crystals", cast:["rider","kate","june","luke"],
+      gem:{ name:"Crystal Gem", color:"#b07cf0" }, power:"Light Beam",
+      how:"Tap each crystal when it lights up!",
+      A:"The Crystal Caves were dim and cold. {unicorn}'s horn lit the way, and it glowed like a lamp. Kate, June, and Luke came in right behind. Jessie hid in {rider}'s bag and let out a yip. Far in the dark, a soft hum came from the cave.",
+      beat1:{ k:"glow", cap:"The cave starts to shine!" },
+      choice:["Follow the blue light.", "Follow the soft hum."],
+      beat2:[{ k:"glow", cap:"The blue light grows!" }, { k:"burst", cap:"The crystals ring like bells!" }],
+      B:["They went toward the blue light. The cave walls shone with pink and blue. Each crystal rang like a bell. Jessie hopped and made them glow. Ahead, a purple gem lay in the dust.",
+         "They went toward the soft hum. It came from the crystals, and it was a sweet tune. Kate hummed along with the tune. The crystals lit up, one by one. Ahead, a purple gem sat in a nest of crystals."],
+      C:"{rider} reached out and took the purple gem. The cave lit up with a happy glow. Jessie gave a big wag and a lick. {unicorn} made a beam of ice light. Now one gem was left, in the Shadow Tower." },
+    { place:"Shadow Tower", key:"tower", game:"blast", cast:["rider","kate","june","luke"],
+      gem:{ name:"Moon Gem", color:"#d6d9f7" }, power:"Blizzard",
+      how:"Tap the shadow clouds. Every friend blasts one!",
+      A:"The Shadow Tower stood dark and tall. Dame Dusk stood at the top with a smile. She said the school magic would fade for good. {rider} held up the five gems and they began to shine. The friends rode up in a line and did not run. Jessie stayed close to {rider}.",
+      beat1:{ k:"villain", cap:"Dame Dusk sends her shadows!" },
+      choice:["Go in the front gate.", "Climb up the side."],
+      beat2:[{ k:"door", cap:"The big gate swings wide!" }, { k:"burst", cap:"Up the tower they go!" }],
+      B:["They rode right in the front gate. Shadows rushed at them, but the gems shone bright. Kate made vines, and June made flames. Luke made lightning, and {unicorn} made ice. Then the shadows shook and began to melt. Dame Dusk let out a loud gasp.",
+         "They climbed up the side of the tower. Shadows reached for them, but the gems shone bright. Kate made vines, and June made flames. Luke made lightning, and {unicorn} made ice. Then the shadows shook and began to melt. Dame Dusk let out a loud gasp."],
+      C:"The last shadow melted away. A silver gem sat on the floor. Dame Dusk was not scary any more. She said she just felt lonely. {rider} gave her a kind smile, and she gave a small one back. Now all six gems were found, and it was time to go home." },
+    { place:"Starlight School", key:"school", game:null, cast:["rider","kate","june","luke"], finale:true,
+      gem:{ name:"Starlight", color:"#ffd24a" }, power:"Star Ice",
+      A:"The friends rode home as the sun went down. Starlight School was dark and quiet. Miss Rose stood at the gate with a lamp. {rider} set the six gems in the big gold crown. Each gem gave a bright flash. The crown rose up and lit the whole school. The magic was back!",
+      beat1:{ k:"burst", cap:"The magic is back!" },
+      C:"Kate, June, and Luke gave a big cheer. Jessie ran in a circle and let out a yip. Miss Rose said they had saved the school. {unicorn} bent down and nudged {rider} with her nose. {rider} was brave, and her friends were brave too. Dame Dusk came to the gate and said thank you. Then the stars came out, and the best day ever came to an end." }
+  ]
 };
 /* ======================== END OF SETUP (do not edit below) ======================== */
 
 (function(){
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
+var GAME_SECONDS = 30, GEMS = 6;
+var KEY = "unicorn-school.v2." + SETUP.id;
+
 /* ---------- names come from the link, never the file ---------- */
 var TEMPLATE = JSON.parse(JSON.stringify(SETUP));
 function linkParam(name){
@@ -293,174 +408,279 @@ function fillTokens(v, r, u){
   return v;
 }
 function fillSetup(rider, unicorn){
-  var r = cleanName(rider, "Jade"), u = cleanName(unicorn, "Gem");
+  var r = cleanName(rider, "Jade"), u = cleanName(unicorn, "Pearl");
   var f = fillTokens(TEMPLATE, r, u);
   Object.keys(f).forEach(function(k){ SETUP[k] = f[k]; });
   SETUP.character = u; SETUP.riderName = r;
 }
 fillSetup(linkParam("rider"), linkParam("unicorn"));
-var MAX_LEVEL = 10, PERFECTS_TO_LEVEL = 3, GAME_SECONDS = 30;
-var KEY = "unicorn-school.v1." + SETUP.id;
-
-/* colors from SETUP */
-Object.keys(SETUP.colors).forEach(function(k){ document.documentElement.style.setProperty("--"+k, SETUP.colors[k]); });
+var EPS = function(){ return SETUP.eps; };
 
 /* ---------- state ---------- */
-var state = { level:1, perfect:0, used:{}, totalWords:0, stars:0, lastIdx:{}, scene:{}, gems:0 };
-var resume = false;   /* true right after loading a saved game: show the same scene again */
+var state = { ep:0, step:0, choice:{}, gems:[false,false,false,false,false,false], round:0, totalWords:0 };
 function load(){
   try{
     var raw = localStorage.getItem(KEY);
     if(raw){
       var s = JSON.parse(raw);
       if(s && typeof s === "object"){
-        state.level = Math.min(MAX_LEVEL, Math.max(1, s.level|0 || 1));
-        state.perfect = Math.min(PERFECTS_TO_LEVEL-1, Math.max(0, s.perfect|0));
-        state.used = (s.used && typeof s.used === "object") ? s.used : {};
+        state.ep = Math.min(EPS().length-1, Math.max(0, s.ep|0));
+        state.step = Math.min(5, Math.max(0, s.step|0));
+        state.choice = (s.choice && typeof s.choice === "object") ? s.choice : {};
+        if(Array.isArray(s.gems)) for(var i=0;i<GEMS;i++) state.gems[i] = !!s.gems[i];
+        state.round = Math.max(0, s.round|0);
         state.totalWords = Math.max(0, s.totalWords|0);
-        state.stars = Math.max(0, s.stars|0);
-        state.gems = Math.min(MAX_LEVEL, Math.max(0, s.gems|0));
-        state.lastIdx = (s.lastIdx && typeof s.lastIdx === "object") ? s.lastIdx : {};
-        state.scene = (s.scene && typeof s.scene === "object") ? s.scene : {};
-        resume = true;
       }
     }
   }catch(e){ /* storage blocked: carry on without saving */ }
 }
-function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
-}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function EP(){ return EPS()[state.ep]; }
+function diff(){ return 1 + 0.25*state.round; }
 
 /* ---------- helpers ---------- */
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-var screens = ["prompt","record","listen","coach","banner","game"];
+function rnd(a,b){ return a + Math.random()*(b-a); }
+var screens = ["prompt","map","record","coach","choice","beat","banner","game","gem"];
 function show(name){
   screens.forEach(function(n){ $("s-"+n).classList.toggle("active", n===name); });
-  $("hud").style.display = (name==="game") ? "none" : "flex";
+  $("hud").style.display = (name==="game" || name==="prompt") ? "none" : "flex";
+  $("crownMini").style.display = (name==="map" || name==="gem") ? "none" : "";
   window.scrollTo(0,0);
 }
-function starIcon(on){
-  return '<svg class="starI'+(on?' on':'')+'" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l8.5 17.6 19.3 2.7-14 13.5 3.4 19.2L32 48l-17.2 9 3.4-19.2-14-13.5 19.3-2.7z" stroke="#e0b32a" stroke-width="2" stroke-linejoin="round"/></svg>';
-}
-function renderHud(){
-  $("lvl").textContent = "Level " + state.level;
-  var h = ""; for(var i=0;i<PERFECTS_TO_LEVEL;i++) h += starIcon(i < state.perfect);
-  $("stars").innerHTML = h;
-  var left = 3 - state.perfect;
-  $("playNext").textContent = "⭐ Star game with " + SETUP.character + " in " + left + " perfect read" + (left===1?"":"s");
-  $("stars").setAttribute("aria-label", state.perfect + " of 3 perfect reads");
-  $("totalN").textContent = state.totalWords;
-  var found = gemsFound(), g = "Gems found: " + found + " of " + MAX_LEVEL + " ";
-  SETUP.gems.forEach(function(gm, k){ g += gemIcon(k < found ? gm.color : ""); });
-  $("gemBar").innerHTML = g;
-  $("gemBar").setAttribute("aria-label", "Gems found: " + found + " of " + MAX_LEVEL);
-}
-function gemsFound(){ return Math.min(MAX_LEVEL, Math.max(state.gems|0, state.level-1)); }
-function gemIcon(color){
-  return '<svg class="gemI" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16l6 8-14 17L2 12z" fill="'+(color||"#ece4f7")+'" stroke="'+(color?"#7a4fb0":"#cdbfe3")+'" stroke-width="2" stroke-linejoin="round"/>'+(color?'<path d="M2 12h28M11 4l-3 8 8 17 8-17-3-8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>':"")+'</svg>';
-}
-function unicornSVG(){
-  return '<svg class="uni" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+SETUP.character+' the unicorn">'+
-  '<ellipse cx="100" cy="176" rx="60" ry="10" fill="rgba(80,50,140,.12)"/>'+
-  /* rainbow mane, left and right */
-  '<path d="M52 58 C8 62 0 130 30 168 C50 148 58 110 62 78Z" fill="#ff8fb1"/>'+
-  '<path d="M56 64 C22 72 16 122 38 152 C52 134 58 104 62 82Z" fill="#ffd36b"/>'+
-  '<path d="M58 72 C36 84 32 116 46 138 C56 122 60 102 62 88Z" fill="#8fd9c4"/>'+
-  '<path d="M148 58 C192 62 200 130 170 168 C150 148 142 110 138 78Z" fill="#ff8fb1"/>'+
-  '<path d="M144 64 C178 72 184 122 162 152 C148 134 142 104 138 82Z" fill="#ffd36b"/>'+
-  '<path d="M142 72 C164 84 168 116 154 138 C144 122 140 102 138 88Z" fill="#8fd9c4"/>'+
-  /* ears */
+var timers = [];
+function later(fn, ms){ var t = setTimeout(fn, ms); timers.push(t); return t; }
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+/* ---------- art: unicorns, gems, crown, portraits ---------- */
+function unicornInner(m){
+  m = m || ["#ff8fb1","#ffd36b","#8fd9c4"];
+  return '<ellipse cx="100" cy="176" rx="60" ry="10" fill="rgba(80,50,140,.12)"/>'+
+  '<path d="M52 58 C8 62 0 130 30 168 C50 148 58 110 62 78Z" fill="'+m[0]+'"/>'+
+  '<path d="M56 64 C22 72 16 122 38 152 C52 134 58 104 62 82Z" fill="'+m[1]+'"/>'+
+  '<path d="M58 72 C36 84 32 116 46 138 C56 122 60 102 62 88Z" fill="'+m[2]+'"/>'+
+  '<path d="M148 58 C192 62 200 130 170 168 C150 148 142 110 138 78Z" fill="'+m[0]+'"/>'+
+  '<path d="M144 64 C178 72 184 122 162 152 C148 134 142 104 138 82Z" fill="'+m[1]+'"/>'+
+  '<path d="M142 72 C164 84 168 116 154 138 C144 122 140 102 138 88Z" fill="'+m[2]+'"/>'+
   '<path d="M60 62 L56 22 L88 46Z" fill="#fff" stroke="#e4d9f7" stroke-width="3" stroke-linejoin="round"/><path d="M62 54 L60 33 L78 46Z" fill="#ffc3d8"/>'+
   '<path d="M140 62 L144 22 L112 46Z" fill="#fff" stroke="#e4d9f7" stroke-width="3" stroke-linejoin="round"/><path d="M138 54 L140 33 L122 46Z" fill="#ffc3d8"/>'+
-  /* head */
   '<circle cx="100" cy="104" r="56" fill="#fff" stroke="#e4d9f7" stroke-width="3"/>'+
-  /* horn */
   '<path d="M100 0 L87 56 L113 56Z" fill="#ffd24a" stroke="#e0a91c" stroke-width="2" stroke-linejoin="round"/>'+
   '<path d="M94 30 L106 24 M92 40 L108 34 M90 49 L110 43" stroke="#e0a91c" stroke-width="2.5" stroke-linecap="round"/>'+
-  /* forelock curls */
-  '<path d="M72 62 C80 44 100 50 100 62 C100 48 122 44 130 62 C118 56 108 66 100 70 C92 66 82 56 72 62Z" fill="#ff8fb1"/>'+
-  '<circle cx="86" cy="62" r="6" fill="#c9a7f2"/><circle cx="116" cy="62" r="6" fill="#8fd9c4"/>'+
-  /* muzzle */
+  '<path d="M72 62 C80 44 100 50 100 62 C100 48 122 44 130 62 C118 56 108 66 100 70 C92 66 82 56 72 62Z" fill="'+m[0]+'"/>'+
+  '<circle cx="86" cy="62" r="6" fill="'+m[2]+'"/><circle cx="116" cy="62" r="6" fill="'+m[1]+'"/>'+
   '<ellipse cx="100" cy="132" rx="30" ry="21" fill="#ffeef5"/>'+
   '<circle cx="90" cy="130" r="3" fill="#d58aa8"/><circle cx="110" cy="130" r="3" fill="#d58aa8"/>'+
   '<path d="M88 141 C95 150 105 150 112 141" stroke="#8a5a7a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
-  /* eyes and cheeks */
   '<circle cx="76" cy="100" r="10" fill="#45346b"/><circle cx="124" cy="100" r="10" fill="#45346b"/>'+
   '<circle cx="79" cy="96" r="3.6" fill="#fff"/><circle cx="127" cy="96" r="3.6" fill="#fff"/>'+
-  '<circle cx="62" cy="122" r="8" fill="#ffb3cb" opacity=".8"/><circle cx="138" cy="122" r="8" fill="#ffb3cb" opacity=".8"/>'+
-  '</svg>';
+  '<circle cx="62" cy="122" r="8" fill="#ffb3cb" opacity=".8"/><circle cx="138" cy="122" r="8" fill="#ffb3cb" opacity=".8"/>';
 }
-function starSVG(){
-  return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l8.5 17.6 19.3 2.7-14 13.5 3.4 19.2L32 48l-17.2 9 3.4-19.2-14-13.5 19.3-2.7z" fill="#ffe27a" stroke="#f0b92a" stroke-width="3" stroke-linejoin="round"/></svg>';
+function unicornSVG(manes, cls){
+  return '<svg class="'+(cls||"uni")+'" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="unicorn">'+unicornInner(manes)+'</svg>';
 }
-
-/* ---------- passages ---------- */
-var current = { level:1, idx:-1, text:"", words:[] };
-function nextPassage(){
-  var lvl = state.level;
-  var list = SETUP.passages[lvl];
-  var idx;
-  if(SETUP.sequence){
-    /* story mode: scene 1, 2, 3 IN ORDER, then loop back to scene 1 */
-    var seen = (state.scene[lvl] != null) ? (state.scene[lvl]|0) : -1;
-    if(resume && seen >= 0 && seen < list.length) idx = seen;      /* reopened: same scene again */
-    else idx = (seen + 1) % list.length;
-    state.scene[lvl] = idx;
-    state.lastIdx[lvl] = idx;
-  } else {
-    var used = state.used[lvl] = (state.used[lvl] || []).filter(function(i){ return i>=0 && i<list.length; });
-    var last = (state.lastIdx[lvl] != null) ? state.lastIdx[lvl] : -1;
-    var fresh = [];
-    for(var i=0;i<list.length;i++) if(used.indexOf(i) < 0 && i !== last) fresh.push(i);
-    if(!fresh.length){            /* used them all: start the cycle again, still never the same one back to back */
-      used = state.used[lvl] = [];
-      for(var j=0;j<list.length;j++) if(j !== last) fresh.push(j);
-      if(!fresh.length) fresh.push(0);
+function gemSVG(color){
+  return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16l6 8-14 17L2 12z" fill="'+color+'" stroke="#7a4fb0" stroke-width="2" stroke-linejoin="round"/><path d="M2 12h28M11 4l-3 8 8 17 8-17-3-8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>';
+}
+function gemsCount(){ var n=0; state.gems.forEach(function(g){ if(g) n++; }); return n; }
+function crownSVG(newIdx){
+  var h = '<svg viewBox="0 0 300 120" role="img" aria-label="Gem crown: '+gemsCount()+' of '+GEMS+' gems">'+
+    '<path d="M30 76 L46 18 L98 58 L150 8 L202 58 L254 18 L270 76Z" fill="#ffd24a" stroke="#d9a91f" stroke-width="4" stroke-linejoin="round"/>'+
+    '<rect x="26" y="70" width="248" height="38" rx="12" fill="#ffd24a" stroke="#d9a91f" stroke-width="4"/>'+
+    '<circle cx="46" cy="16" r="7" fill="#fff6c4"/><circle cx="150" cy="6" r="7" fill="#fff6c4"/><circle cx="254" cy="16" r="7" fill="#fff6c4"/>';
+  for(var i=0;i<GEMS;i++){
+    var x = 52 + i*39.2, on = state.gems[i];
+    h += '<circle cx="'+x+'" cy="89" r="15" fill="'+(on?'#fff':'#f1e6a8')+'" stroke="#d9a91f" stroke-width="2.5"/>';
+    if(on){
+      h += '<svg class="'+(i===newIdx?'pgem':'')+'" x="'+(x-12)+'" y="77" width="24" height="24" viewBox="0 0 32 32"><path d="M8 4h16l6 8-14 17L2 12z" fill="'+EPS()[i].gem.color+'" stroke="#7a4fb0" stroke-width="2" stroke-linejoin="round"/><path d="M2 12h28" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></svg>';
     }
-    idx = pick(fresh);
-    used.push(idx);
-    state.lastIdx[lvl] = idx;
   }
-  resume = false;
-  current.level = lvl; current.idx = idx; current.text = list[idx];
-  current.words = list[idx].split(/\s+/).filter(Boolean);   /* punctuation stays attached to its word */
-  $("chapterTitle").textContent = "Chapter " + lvl + ": " + ((SETUP.chapters && SETUP.chapters[lvl]) || "");
-  $("sceneNo").textContent = SETUP.sequence ? ("Scene " + (idx+1) + " of " + list.length) : "";
-  save();
+  return h + '</svg>';
 }
+function portrait(ch, i, big){
+  return '<div class="port'+(big?' big':'')+'" style="--c:'+ch.color+';--d:'+(i*0.18)+'s">'+unicornSVG(ch.manes,"pu")+'<span class="pr">'+ch.icon+'</span><b>'+ch.uni+'</b><i>'+ch.name+' · '+ch.power+'</i></div>';
+}
+function teamById(id){ return SETUP.team.filter(function(t){ return t.id===id; })[0]; }
 
-/* ---------- practice flow ---------- */
-var recorder = null, stream = null, chunks = [], audioURL = null, haveRecording = false;
+/* ---------- place art (animated SVG) ---------- */
+function mkdots(n, fn){ var s=""; for(var i=0;i<n;i++) s += fn(i); return s; }
+function placeArt(key){
+  var bg = "";
+  if(key==="lake"){
+    bg = '<rect width="400" height="200" fill="url(#skyL)"/>'+
+      '<polygon points="0,115 60,55 110,100 170,40 240,105 300,60 400,115 400,200 0,200" fill="#dcecfb"/>'+
+      '<polygon points="60,55 72,74 48,74" fill="#fff"/><polygon points="170,40 184,66 156,66" fill="#fff"/><polygon points="300,60 312,80 288,80" fill="#fff"/>'+
+      '<rect y="120" width="400" height="80" fill="#7cc4f0"/><path d="M0 130 Q50 122 100 130 T200 130 T300 130 T400 130" stroke="#bfe6ff" stroke-width="3" fill="none"/>'+
+      '<ellipse class="floeA" cx="80" cy="160" rx="44" ry="12" fill="#fff"/><ellipse class="floeA" cx="250" cy="175" rx="52" ry="13" fill="#fff" style="animation-delay:-2s"/><ellipse class="floeA" cx="340" cy="148" rx="34" ry="9" fill="#fff" style="animation-delay:-4s"/>'+
+      mkdots(18,function(i){ return '<circle class="fl" cx="'+((i*47+11)%400)+'" cy="0" r="'+(2+i%3)+'" fill="#fff" style="animation-duration:'+(3+(i%4))+'s;animation-delay:-'+((i*0.9)%5)+'s"/>'; });
+  } else if(key==="woods"){
+    bg = '<rect width="400" height="200" fill="url(#skyW)"/><rect y="150" width="400" height="50" fill="#79c46a"/>'+
+      mkdots(6,function(i){ var x=20+i*68; return '<rect x="'+(x+17)+'" y="120" width="12" height="50" fill="#8a5a33"/><polygon points="'+x+',130 '+(x+23)+',55 '+(x+46)+',130" fill="#3f9f5a"/><polygon points="'+(x+4)+',105 '+(x+23)+',40 '+(x+42)+',105" fill="#52b86b"/>'; })+
+      mkdots(9,function(i){ return '<ellipse class="lf" cx="'+((i*53+20)%400)+'" cy="0" rx="7" ry="4" fill="'+(i%2?'#a6e07a':'#7ad06a')+'" style="animation-duration:'+(4+(i%3))+'s;animation-delay:-'+((i*0.8)%5)+'s"/>'; })+
+      mkdots(6,function(i){ return '<circle class="tw" cx="'+((i*71+30)%400)+'" cy="'+(70+(i*29)%70)+'" r="3" fill="#fffbb0" style="animation-delay:-'+(i*0.4)+'s"/>'; });
+  } else if(key==="peak"){
+    bg = '<rect width="400" height="200" fill="url(#skyP)"/>'+
+      '<polygon points="0,200 80,115 160,150 240,48 330,140 400,100 400,200" fill="#8a3a3a"/><polygon points="240,48 262,88 218,88" fill="#ff7a3a"/>'+
+      '<circle cx="240" cy="44" r="26" fill="url(#glowG)"/>'+
+      mkdots(12,function(i){ return '<circle class="sp" cx="'+(200+(i*13)%80)+'" cy="'+(80+(i*7)%40)+'" r="'+(2+i%3)+'" fill="#ffb02e" style="animation-delay:-'+((i*0.5)%2.6)+'s"/>'; });
+  } else if(key==="cliffs"){
+    bg = '<rect width="400" height="200" fill="url(#skyC)"/>'+
+      '<polygon points="0,200 0,90 60,70 90,120 150,60 200,130 260,50 320,110 400,70 400,200" fill="#5f6a86"/><polygon points="0,200 40,140 120,160 200,150 300,165 400,140 400,200" fill="#454e68"/>'+
+      '<ellipse class="cl" cx="90" cy="40" rx="60" ry="22" fill="#4e5a7a"/><ellipse class="cl" cx="250" cy="30" rx="70" ry="24" fill="#3f4a6a" style="animation-delay:-3s"/><ellipse class="cl" cx="340" cy="60" rx="46" ry="16" fill="#5a6688" style="animation-delay:-5s"/>'+
+      '<polygon class="zap" points="210,50 190,100 208,100 192,150 230,92 212,92 226,50" fill="#fff6a8"/>';
+  } else if(key==="caves"){
+    bg = '<rect width="400" height="200" fill="#2a1d4e"/><polygon points="0,0 400,0 400,30 360,10 330,50 290,15 240,60 200,12 150,55 110,14 70,48 40,12 0,40" fill="#1a1236"/>'+
+      '<rect y="165" width="400" height="35" fill="#1a1236"/>'+
+      mkdots(8,function(i){ var x=25+i*48, h=40+(i*17)%40, c=["#ff8fd0","#8fd0ff","#b07cf0","#7af0c8"][i%4]; return '<polygon class="cr" points="'+x+',170 '+(x+12)+','+(170-h)+' '+(x+24)+',170" fill="'+c+'" style="animation-delay:-'+(i*0.5)+'s"/>'; });
+  } else if(key==="tower"){
+    bg = '<rect width="400" height="200" fill="url(#skyT)"/><circle cx="330" cy="40" r="22" fill="#f1ecff"/>'+
+      mkdots(10,function(i){ return '<circle class="tw" cx="'+((i*61+15)%300)+'" cy="'+(10+(i*23)%70)+'" r="2" fill="#fff" style="animation-delay:-'+(i*0.3)+'s"/>'; })+
+      '<rect y="170" width="400" height="30" fill="#1b1034"/><rect x="170" y="50" width="60" height="130" fill="#2c1b4a"/><polygon points="160,52 200,5 240,52" fill="#3a2563"/><rect x="190" y="80" width="20" height="28" fill="#ffe27a"/><rect x="190" y="125" width="20" height="28" fill="#ffe27a"/>'+
+      '<ellipse class="sh" cx="90" cy="110" rx="55" ry="20" fill="#241545"/><ellipse class="sh" cx="320" cy="130" rx="60" ry="22" fill="#241545" style="animation-delay:-3s"/><ellipse class="sh" cx="150" cy="160" rx="44" ry="14" fill="#32205a" style="animation-delay:-2s"/>';
+  } else {
+    bg = '<rect width="400" height="200" fill="url(#skyS)"/>'+
+      mkdots(12,function(i){ return '<circle class="tw" cx="'+((i*37+10)%400)+'" cy="'+(8+(i*19)%70)+'" r="2.4" fill="#fff" style="animation-delay:-'+(i*0.3)+'s"/>'; })+
+      '<ellipse cx="200" cy="215" rx="300" ry="70" fill="#9ad88a"/><rect x="150" y="80" width="100" height="90" fill="#f6ecff"/><rect x="130" y="60" width="34" height="110" fill="#efe1ff"/><rect x="236" y="60" width="34" height="110" fill="#efe1ff"/>'+
+      '<polygon points="125,62 147,20 169,62" fill="#ffd24a"/><polygon points="231,62 253,20 275,62" fill="#ffd24a"/><polygon points="150,82 200,36 250,82" fill="#ffc43a"/>'+
+      '<rect x="188" y="125" width="24" height="45" rx="12" fill="#7a5aa8"/><rect x="164" y="100" width="14" height="18" fill="#fff0a0"/><rect x="222" y="100" width="14" height="18" fill="#fff0a0"/>';
+  }
+  return bg;
+}
+function overlayArt(){
+  return '<g class="bridge"><rect x="30" y="126" width="340" height="24" rx="10" fill="#e8f7ff" stroke="#9fd0ee" stroke-width="3"/><path d="M80 128v20M130 128v20M180 128v20M230 128v20M280 128v20M330 128v20" stroke="#bfe6ff" stroke-width="3"/></g>'+
+    '<g class="door"><rect x="150" y="50" width="100" height="120" rx="12" fill="#ffe9a8" stroke="#3b2a6b" stroke-width="5"/><rect class="dl" x="150" y="50" width="50" height="120" rx="8" fill="#6a4a9a" stroke="#3b2a6b" stroke-width="4"/><rect class="dr" x="200" y="50" width="50" height="120" rx="8" fill="#6a4a9a" stroke="#3b2a6b" stroke-width="4"/></g>'+
+    '<g class="glow"><circle cx="200" cy="100" r="86" fill="url(#glowG)"/></g>'+
+    '<g class="burst"><circle cx="200" cy="100" r="22" fill="#fff6a8"/>'+mkdots(8,function(i){ var a=i*Math.PI/4; return '<line x1="'+(200+Math.cos(a)*30)+'" y1="'+(100+Math.sin(a)*30)+'" x2="'+(200+Math.cos(a)*74)+'" y2="'+(100+Math.sin(a)*74)+'" stroke="#ffd24a" stroke-width="8" stroke-linecap="round"/>'; })+'</g>'+
+    '<g class="villain"><g transform="translate(300 40)"><path d="M0 0 C-30 20 -34 60 -20 80 C-6 70 6 70 20 80 C34 60 30 20 0 0Z" fill="#3a2a60" stroke="#241545" stroke-width="3"/><polygon points="-18,6 0,-30 18,6" fill="#241545"/><circle cx="-7" cy="18" r="4" fill="#ffe27a"/><circle cx="7" cy="18" r="4" fill="#ffe27a"/><path d="M-30 50 L-60 30 M30 50 L60 30" stroke="#3a2a60" stroke-width="6" stroke-linecap="round"/></g></g>';
+}
+function artHTML(e, o){
+  o = o || {};
+  var cls = "art" + (o.beat ? " b-"+o.beat : "") + (o.persist ? " p-"+o.persist : "");
+  var cast = (e.cast||[]).map(function(id,i){ return portrait(teamById(id), i); }).join("");
+  return '<div class="'+cls+'"><svg class="scene" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+placeArt(e.key)+overlayArt()+'</svg><div class="cast">'+cast+'</div></div>';
+}
+function persistKind(){ var e = EP(); var c = state.choice[state.ep]; return (e.beat2 && c != null && e.beat2[c]) ? e.beat2[c].k : null; }
 
-function startPractice(){
-  clearTimers();
-  nextPassage();
+/* ---------- world map ---------- */
+var NODES = [{x:68,y:244},{x:86,y:160},{x:170,y:216},{x:262,y:228},{x:336,y:150},{x:270,y:84},{x:160,y:54}];
+function nodeOf(ep){ return ep < 6 ? ep+1 : 0; }
+var SEQ = [0,1,2,3,4,5,6,0];
+function segPath(k){
+  var a = NODES[SEQ[k]], b = NODES[SEQ[k+1]], cx, cy;
+  if(k === 6){ cx = 14; cy = 150; }
+  else { var mx=(a.x+b.x)/2, my=(a.y+b.y)/2, dx=b.x-a.x, dy=b.y-a.y, L=Math.sqrt(dx*dx+dy*dy)||1, s=(k%2?1:-1)*26; cx = mx - dy/L*s; cy = my + dx/L*s; }
+  return "M"+a.x+" "+a.y+" Q"+cx.toFixed(1)+" "+cy.toFixed(1)+" "+b.x+" "+b.y;
+}
+function mapSVG(curEp){
+  var h = '<svg viewBox="0 0 400 300" role="img" aria-label="Map of the magic island">'+
+   '<rect width="400" height="300" fill="#7cc4f0"/>'+
+   '<path d="M20 140 C10 60 110 16 220 24 C340 20 392 90 380 170 C392 250 300 290 200 286 C100 296 20 250 20 140Z" fill="#bdeba3" stroke="#8fcf74" stroke-width="5"/>'+
+   '<ellipse cx="80" cy="146" rx="36" ry="24" fill="#f4fbff"/><circle cx="150" cy="205" r="26" fill="#6cc07a" opacity=".6"/><polygon points="236,238 262,196 288,238" fill="#c9604a" opacity=".6"/><polygon points="316,170 336,120 356,170" fill="#8b94b0" opacity=".6"/><ellipse cx="276" cy="68" rx="30" ry="18" fill="#c7a5f0" opacity=".6"/><ellipse cx="160" cy="44" rx="30" ry="16" fill="#6a5a9a" opacity=".6"/>';
+  for(var k=0;k<7;k++){
+    var done = k < curEp;
+    h += '<path id="seg'+k+'" d="'+segPath(k)+'" fill="none" stroke="'+(done?'#ffd24a':'#fffbe8')+'" stroke-width="'+(done?6:4)+'" stroke-linecap="round" '+(done?'':'stroke-dasharray="2 9"')+'/>';
+  }
+  for(var n=0;n<7;n++){
+    var p = NODES[n], epIdx = (n===0) ? 6 : n-1, ep = EPS()[epIdx];
+    var cur = epIdx === curEp, gemOn = (n>0 && state.gems[n-1]), locked = (n===0) ? (curEp<6 ? false : false) : (epIdx > curEp);
+    if(n===0) locked = false;
+    h += '<g opacity="'+(locked?'.5':'1')+'">';
+    if(cur) h += '<circle class="node-pulse" cx="'+p.x+'" cy="'+p.y+'" r="27" fill="#ffd24a"/>';
+    h += '<circle cx="'+p.x+'" cy="'+p.y+'" r="21" fill="#fff" stroke="'+(gemOn?'#ffd24a':'#9a52d6')+'" stroke-width="4"/>'+
+      '<text x="'+p.x+'" y="'+(p.y+9)+'" font-size="24" text-anchor="middle">'+['🏫','❄️','🌳','🔥','⚡','💎','🏰'][n]+'</text>'+
+      '<text x="'+p.x+'" y="'+(p.y+37)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#35294f" stroke="#fff" stroke-width="3" paint-order="stroke">'+ep.place+'</text>';
+    if(locked) h += '<text x="'+(p.x+15)+'" y="'+(p.y-14)+'" font-size="16" text-anchor="middle">🔒</text>';
+    if(gemOn) h += '<svg x="'+(p.x-12)+'" y="'+(p.y-48)+'" width="24" height="24" viewBox="0 0 32 32"><path d="M8 4h16l6 8-14 17L2 12z" fill="'+ep.gem.color+'" stroke="#7a4fb0" stroke-width="2" stroke-linejoin="round"/></svg>';
+    h += '</g>';
+  }
+  h += '<g id="token"><svg x="-22" y="-38" width="44" height="42" viewBox="0 0 200 190">'+unicornInner(teamById("rider").manes)+'</svg></g>';
+  return h + '</svg>';
+}
+function placeToken(x, y, bob){ var t = $("token"); if(t) t.setAttribute("transform", "translate("+x.toFixed(1)+" "+(y + (bob||0)).toFixed(1)+")"); }
+var mapRun = 0;
+function showMap(epTo, manual, then){
+  clearTimers(); mapRun++; var my = mapRun, finished = false;
+  var e = EPS()[epTo];
   renderHud();
-  $("recPassage").textContent = current.text;
-  if(icanDone){ $("btnReady").onclick(); return; }   /* the I can sentence is once per visit */
-  show("prompt");
-}
-/* "I can" sentence: she taps it, confetti falls and the unicorn dances, then on to reading */
-var icanDone = false;
-$("btnICan").onclick = function(){
-  icanDone = true;
-  var p = $("party"), colors = ["#f2b84b","#ef7c8e","#6fc3a8","#7aa7ff","#ffd35c","#c48bff"], h = '<div class="dancer">'+unicornSVG()+'</div>';
-  for(var i=0;i<60;i++){
-    h += '<span class="cf" style="left:'+(Math.random()*100)+'%;background:'+colors[i%colors.length]+';animation-duration:'+(1.4+Math.random()*1.4)+'s;animation-delay:'+(Math.random()*.4)+'s"></span>';
+  $("mapBox").innerHTML = mapSVG(epTo);
+  $("crownBig").innerHTML = crownSVG(-1);
+  $("story").innerHTML = SETUP.story.join(" ");
+  var pw = '<span style="background:none;border:0;color:#6b3fa0">'+SETUP.character+"'s ice powers:</span>";
+  EPS().forEach(function(x, i){ if(i<GEMS) pw += '<span class="'+(state.gems[i]?'':'off')+'">'+(state.gems[i]?'❄ '+x.power:'? ? ?')+'</span>'; });
+  $("powers").innerHTML = pw;
+  $("team").innerHTML = SETUP.team.map(function(t,i){ return portrait(t, i, true); }).join("") +
+    '<div class="port big" style="--c:'+SETUP.villain.color+'"><svg viewBox="0 0 200 190" class="pu"><circle cx="100" cy="100" r="70" fill="'+SETUP.villain.color+'"/><text x="100" y="125" font-size="80" text-anchor="middle">'+SETUP.villain.icon+'</text></svg><span class="pr" style="font-size:12px">😈</span><b>'+SETUP.villain.name+'</b><i>Shadow villain</i></div>';
+  var fromN = (epTo===0) ? 0 : nodeOf(epTo-1);
+  var pt = NODES[fromN]; placeToken(pt.x, pt.y);
+  $("btnGo").textContent = manual ? "Gallop to " + e.place + "!" : "Go!";
+  $("btnGo").disabled = false;
+  show("map");
+  function arrive(){ if(finished || my !== mapRun) return; finished = true; $("btnGo").disabled = true; then(); }
+  function gallop(){
+    var path = $("seg"+epTo), L = 0;
+    try{ L = path.getTotalLength(); }catch(err){ L = 0; }
+    if(!L){ var q = NODES[nodeOf(epTo)]; placeToken(q.x, q.y); later(arrive, 600); return; }
+    var t0 = performance.now(), dur = 2300;
+    (function frame(now){
+      if(finished || my !== mapRun) return;
+      var p = Math.min(1, (now - t0)/dur), pe = p<.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;
+      var q = path.getPointAtLength(L*pe);
+      placeToken(q.x, q.y, Math.sin(now/55)*2.2);
+      if(p < 1) requestAnimationFrame(frame); else { placeToken(q.x, q.y); later(arrive, 500); }
+    })(performance.now());
   }
+  $("btnGo").onclick = function(){
+    if(started){ arrive(); return; }          /* second tap skips the ride */
+    started = true; gallop();
+  };
+  var started = false;
+  if(!manual){ started = true; later(gallop, 500); }
+}
+
+/* ---------- confetti / party ---------- */
+function party(ms, dancers){
+  var p = $("party"), colors = ["#f2b84b","#ef7c8e","#6fc3a8","#7aa7ff","#ffd35c","#c48bff"], h = "";
+  var team = SETUP.team;
+  for(var d=0; d<(dancers||1); d++){
+    var tm = dancers ? team[d % team.length] : null;
+    h += '<div class="dancer" style="left:'+(dancers ? (8 + d*(84/Math.max(1,dancers-1))*1) : 50)+'%;margin-left:-85px;animation-delay:'+(d*0.1)+'s">'+unicornSVG(tm ? tm.manes : null,"uni")+'</div>';
+  }
+  for(var i=0;i<70;i++) h += '<span class="cf" style="left:'+(Math.random()*100)+'%;background:'+colors[i%colors.length]+';animation-duration:'+(1.4+Math.random()*1.4)+'s;animation-delay:'+(Math.random()*.6)+'s"></span>';
   p.innerHTML = h; p.classList.add("on");
-  $("btnICan").disabled = true;
-  setTimeout(function(){ p.classList.remove("on"); p.innerHTML = ""; $("btnICan").disabled = false; $("btnReady").onclick(); }, 2400);
-};
-$("btnReady").onclick = function(){
+  setTimeout(function(){ p.classList.remove("on"); p.innerHTML = ""; }, ms);
+}
+
+/* ---------- read: record, then listen and tap ---------- */
+var current = { text:"", words:[], after:null, label:"" };
+var recorder = null, stream = null, chunks = [], audioURL = null, haveRecording = false;
+var icanDone = false;
+
+function renderHud(){
+  var e = EP();
+  $("lvl").textContent = (e.finale ? "" : "Chapter " + (state.ep+1) + ": ") + e.place + (state.round ? " · Season " + (state.round+1) : "");
+  $("crownMini").innerHTML = crownSVG(-1);
+  $("totalN").textContent = state.totalWords;
+}
+function beginRead(text, label, after, opts){
+  clearTimers();
+  var e = EP();
+  current.text = text; current.after = after; current.label = label;
+  current.words = text.split(/\s+/).filter(Boolean);   /* punctuation stays attached to its word */
+  $("chapterTitle").textContent = (e.finale ? "" : "Chapter " + (state.ep+1) + ": ") + e.place;
+  $("sceneNo").textContent = label;
+  $("recPassage").textContent = text;
+  $("recArt").innerHTML = artHTML(e, opts || {});
+  renderHud();
+  openRecord();
+}
+function openRecord(){
   haveRecording = false;
-  $("recPassage").textContent = current.text;
   setMicIdle();
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
     readNoMic(); return;       /* no mic support: read here first, then coach */
   }
   show("record");
-};
+}
 function readNoMic(){
   /* no recording: she still reads the whole passage on THIS screen, then moves to the coach screen */
   show("record");
@@ -481,7 +701,7 @@ function setMicIdle(){
 $("mic").onclick = function(){
   if($("mic").dataset.state === "rec"){ if(recorder && recorder.state !== "inactive") recorder.stop(); return; }
   /* PRIVACY: the recording stays in this browser (a local Blob URL used only for playback).
-     It is never uploaded or sent anywhere. Nothing on screen needs to say so. */
+     It is never uploaded or sent anywhere. */
   /* Reuse one mic stream for the whole visit, so the browser asks for the mic only once */
   var live = stream && stream.getAudioTracks().some(function(t){ return t.readyState === "live"; });
   (live ? Promise.resolve(stream) : navigator.mediaDevices.getUserMedia({audio:true})).then(function(s){
@@ -507,19 +727,7 @@ $("mic").onclick = function(){
 function releaseStream(){
   if(stream){ stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); stream = null; }
 }
-function goListen(){
-  var a = $("aud"); a.src = audioURL;
-  $("btnPlay").textContent = "Play";
-  show("listen");
-}
-$("btnPlay").onclick = function(){
-  var a = $("aud");
-  if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay").textContent = "Stop"; }
-  else { a.pause(); $("btnPlay").textContent = "Play"; }
-};
-$("aud").onended = function(){ $("btnPlay").textContent = "Play"; $("btnPlay2").textContent = "▶ Play my reading"; };
-$("btnToCoach").onclick = function(){ try{ $("aud").pause(); }catch(e){} goCoach(true); };
-
+$("aud").onended = function(){ $("btnPlay2").textContent = "▶ Play my reading"; };
 function coachLabel(){ var m = /[?&]coach=([^&#]+)/.exec(location.search); var n = m ? decodeURIComponent(m[1].replace(/\+/g," ")).slice(0,20) : ""; return n ? "Coach " + n : "Reading Coach"; }
 $("btnPlay2").onclick = function(){
   var a = $("aud"); if(!a.src) return;
@@ -553,43 +761,20 @@ $("btnDone").onclick = function(){
   var gold = document.querySelectorAll("#chips .word.gold").length;
   finishRead(gold, current.words.length);
 };
-
-/* ---------- results ---------- */
 function finishRead(gold, total){
   state.totalWords += gold;                 /* the running total only ever grows */
-  if(gold >= total && total > 0){
-    state.perfect++;
-    if(state.perfect >= PERFECTS_TO_LEVEL){
-      var leveled = state.level < MAX_LEVEL, doneLevel = state.level;
-      var newGem = state.gems < doneLevel;                    /* first time finishing this chapter: a new gem */
-      state.gems = Math.max(state.gems, doneLevel);
-      if(leveled){ state.level++; delete state.scene[state.level]; }   /* next chapter starts at scene 1 */
-      state.perfect = 0;
-      save(); renderHud();
-      banner({
-        title: leveled ? SETUP.levelUpPhrase.replace("{n}", state.level) : SETUP.topLevelPhrase,
-        sub: newGem ? SETUP.gemFoundPhrase.replace("{gem}", SETUP.gems[doneLevel-1].name) : (leveled ? "" : SETUP.allGemsPhrase), button: "Keep going", onNext: openGate
-      });
-    } else {
-      save(); renderHud();
-      banner({ title: pick(SETUP.perfectPhrases), sub: "", button: "Next scene", onNext: startPractice });
-    }
-  } else {
-    save(); renderHud();
-    banner({
-      title: gold > 0 ? SETUP.partialPhrase.replace("{n}", gold + (gold===1 ? " word" : " words")) : SETUP.partialZero,
-      sub: "", button: "Go", onNext: startPractice
-    });
-  }
+  save(); renderHud();
+  var perfect = gold >= total && total > 0;
+  banner({
+    title: perfect ? pick(SETUP.perfectPhrases) : (gold > 0 ? SETUP.partialPhrase.replace("{n}", gold + (gold===1 ? " word" : " words")) : SETUP.partialZero),
+    sub: "", button: "Next", onNext: current.after, auto: 2200
+  });
 }
 
-/* ---------- banners ---------- */
-var timers = [];
-function later(fn, ms){ var t = setTimeout(fn, ms); timers.push(t); return t; }
-function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+/* ---------- banners and story beats ---------- */
 function banner(o){
   clearTimers();
-  $("bannerUni").innerHTML = unicornSVG();
+  $("bannerUni").innerHTML = unicornSVG(teamById("rider").manes, "uni");
   $("bTitle").textContent = o.title;
   $("bSub").textContent = o.sub || "";
   $("bSub").style.display = o.sub ? "block" : "none";
@@ -601,102 +786,352 @@ function banner(o){
   if(o.auto) later(go, o.auto);
   show("banner");
 }
-function openGate(){
-  banner({ title: SETUP.gatePhrase, sub: "", button: "Play now", onNext: startGame, auto: 2000 });
+function playBeat(b, next, ms){
+  clearTimers();
+  var e = EP();
+  $("beatArt").innerHTML = artHTML(e, { beat: b.k });
+  $("beatCap").textContent = b.cap;
+  renderHud();
+  show("beat");
+  var fired = false;
+  later(function(){ if(fired) return; fired = true; next(); }, ms || 2400);
 }
 
-/* ---------- game: Stars for Gem (30 seconds, then straight back to reading) ---------- */
-var game = { running:false, stars:[], caught:0, raf:0, endAt:0, lastT:0, spawnIn:0, tick:null };
-function startGame(){
+/* ---------- the story engine: one episode = A, choice, B, gem game, C ---------- */
+function runStep(){
   clearTimers();
-  $("gameUni").innerHTML = unicornSVG();
-  var arena = $("arena");
-  Array.prototype.slice.call(arena.querySelectorAll(".fstar")).forEach(function(n){ n.remove(); });
-  game.stars = []; game.caught = 0; game.running = true;
-  game.endAt = Date.now() + GAME_SECONDS*1000;
-  game.lastT = performance.now(); game.spawnIn = 0.3;
+  var e = EP(), s = state.step;
+  renderHud();
+  if(s === 0){
+    beginRead(e.A, e.finale ? "The finale" : "Scene 1", function(){
+      playBeat(e.beat1, function(){
+        if(e.finale){ celebrate(function(){ state.step = 5; save(); runStep(); }); return; }
+        state.step = 1; save(); runStep();
+      });
+    });
+  } else if(s === 1){
+    beginRead(e.choice[0] + " " + e.choice[1], "Two paths: read both!", function(){ state.step = 2; save(); runStep(); });
+  } else if(s === 2){
+    $("choiceArt").innerHTML = artHTML(e, {});
+    $("pickA").textContent = e.choice[0]; $("pickB").textContent = e.choice[1];
+    function choose(k){
+      state.choice[state.ep] = k; state.step = 3; save();
+      playBeat(e.beat2[k], runStep);
+    }
+    $("pickA").onclick = function(){ choose(0); };
+    $("pickB").onclick = function(){ choose(1); };
+    renderHud(); show("choice");
+  } else if(s === 3){
+    var c = state.choice[state.ep] || 0;
+    beginRead(e.B[c], "Scene 2", function(){ state.step = 4; save(); startGame(e); }, { persist: persistKind() });
+  } else if(s === 4){
+    startGame(e);
+  } else {
+    beginRead(e.C, e.finale ? "The end" : "Scene 3", finishEpisode, e.finale ? { persist:"burst" } : { persist: persistKind() });
+  }
+}
+function finishEpisode(){
+  var e = EP();
+  if(e.finale){ endSeason(); return; }
+  state.ep++; state.step = 0; save();
+  showMap(state.ep, false, runStep);
+}
+function celebrate(next){
+  clearTimers();
+  $("beatArt").innerHTML = artHTML(EP(), { beat:"burst", persist:"glow" });
+  $("beatCap").textContent = "The school magic returns!";
+  show("beat");
+  party(4200, 4);
+  later(next, 4400);
+}
+function endSeason(){
+  banner({
+    title: "You saved " + SETUP.schoolName + "!",
+    sub: "All six gems are home. Season " + (state.round+2) + " is next!",
+    button: "Play again", onNext: function(){
+      state.round++; state.ep = 0; state.step = 0; state.choice = {}; state.gems = [false,false,false,false,false,false]; save();
+      showMap(0, false, runStep);
+    }, auto: 5500
+  });
+}
+
+/* ---------- gem games: 30 seconds each, then straight back to reading ---------- */
+var G = { running:false, raf:0, endAt:0, lastT:0, tick:null, score:0, t:0, game:null, items:[], spawnIn:0, diff:1, W:0, H:0 };
+var GAMES = {};
+function mk(cls, html){ var d = document.createElement("div"); d.className = "abs " + cls; if(html) d.innerHTML = html; $("arena").appendChild(d); return d; }
+function startGame(e){
+  clearTimers();
+  var a = $("arena");
+  a.innerHTML = ""; a.onpointermove = null; a.onpointerdown = null;
+  a.className = "g-" + e.game;
+  show("game");               /* show first so the arena has a size */
+  G.W = a.clientWidth; G.H = a.clientHeight; G.score = 0; G.t = 0; G.items = []; G.spawnIn = 0.3; G.diff = diff(); G.running = true;
+  G.game = GAMES[e.game]; G.label = G.game.label;
+  $("gHow").textContent = e.how || "";
+  G.game.init(G);
+  G.endAt = Date.now() + GAME_SECONDS*1000;
+  G.lastT = performance.now();
   updateGameHud();
-  show("game");
-  game.raf = requestAnimationFrame(loop);
-  clearInterval(game.tick);
-  game.tick = setInterval(updateGameHud, 250);
+  cancelAnimationFrame(G.raf); G.raf = requestAnimationFrame(loop);
+  clearInterval(G.tick); G.tick = setInterval(updateGameHud, 250);
 }
 function updateGameHud(){
-  var left = Math.max(0, Math.ceil((game.endAt - Date.now())/1000));
+  var left = Math.max(0, Math.ceil((G.endAt - Date.now())/1000));
   $("gTime").textContent = Math.floor(left/60) + ":" + ("0"+(left%60)).slice(-2);
-  $("gStars").textContent = "Stars for " + SETUP.character + ": " + game.caught;
-  if(game.running && Date.now() >= game.endAt) endGame();
-}
-function spawnStar(){
-  var arena = $("arena"), w = arena.clientWidth;
-  var el = document.createElement("div");
-  el.className = "fstar"; el.innerHTML = starSVG();
-  var b = { el:el, x: 50 + Math.random()*(w-100), y:-40, vy: 70 + Math.random()*70 + Math.min(40, game.caught*1.2), done:false };
-  el.style.left = b.x+"px"; el.style.top = b.y+"px";
-  el.addEventListener("pointerdown", function(ev){ ev.preventDefault(); catchStar(b); });
-  arena.appendChild(el); game.stars.push(b);
-}
-function catchStar(b){
-  if(b.done || !game.running) return;
-  b.done = true; game.caught++;
-  var arena = $("arena");
-  b.el.classList.add("caught");
-  b.el.style.left = (arena.clientWidth/2)+"px";
-  b.el.style.top = (arena.clientHeight-50)+"px";
-  setTimeout(function(){ if(b.el.parentNode) b.el.remove(); }, 350);
-  updateGameHud();
+  $("gScore").textContent = G.label + ": " + G.score;
+  if(G.running && Date.now() >= G.endAt) endGame();
 }
 function loop(t){
-  if(!game.running) return;
-  var dt = Math.min(0.05, (t - game.lastT)/1000); game.lastT = t;
-  var h = $("arena").clientHeight;
-  game.spawnIn -= dt;
-  if(game.spawnIn <= 0){ spawnStar(); game.spawnIn = 0.7 + Math.random()*0.6; }
-  game.stars.forEach(function(b){
-    if(b.done) return;
-    b.y += b.vy*dt; b.el.style.top = b.y+"px";
-    if(b.y > h + 50){ b.done = true; b.el.remove(); }   /* a star that lands is simply gone: no miss count */
-  });
-  game.stars = game.stars.filter(function(b){ return !b.done || b.el.parentNode; });
-  game.raf = requestAnimationFrame(loop);
+  if(!G.running) return;
+  var dt = Math.min(0.05, (t - G.lastT)/1000); G.lastT = t; G.t += dt;
+  G.game.tick(G, dt);
+  G.raf = requestAnimationFrame(loop);
 }
 function endGame(){
-  if(!game.running){ /* allow the tester hook to force the end screen */ }
-  game.running = false;
-  cancelAnimationFrame(game.raf); clearInterval(game.tick);
-  state.stars += game.caught; game.caught = 0;
-  save();
-  banner({
-    title: SETUP.thanksPhrase,
-    sub: "Back to the story",
-    button: "Back to reading",
-    onNext: startPractice,
-    auto: 1500
-  });
+  G.running = false;
+  cancelAnimationFrame(G.raf); clearInterval(G.tick);
+  var a = $("arena"); a.onpointermove = null; a.onpointerdown = null;
+  var i = state.ep;
+  state.gems[i] = true; state.step = 5; save(); renderHud();
+  var e = EP();
+  $("gemCrown").innerHTML = crownSVG(i);
+  $("gemTitle").textContent = "You found the " + e.gem.name + "!";
+  $("gemSub").textContent = SETUP.character + " gained " + e.power + "!";
+  show("gem");
+  later(runStep, 1500);        /* straight back to reading: no menu, no extra taps */
+}
+function dist(ax,ay,bx,by){ var dx=ax-bx, dy=ay-by; return Math.sqrt(dx*dx+dy*dy); }
+function popAway(el, cls, ms){ el.classList.add(cls); setTimeout(function(){ if(el.parentNode) el.remove(); }, ms||320); }
+
+/* 1. Frost Lake: hop across the ice floes */
+GAMES.hop = {
+  label: "Lake crossings",
+  init: function(g){
+    var W = g.W, H = g.H; g.rowY = function(r){ return H - 30 - r*(H-60)/4; };
+    g.bankT = mk("bank top"); g.bankB = mk("bank bot");
+    g.floes = [];
+    for(var r=1;r<=3;r++){
+      var dir = (r%2) ? 1 : -1, sp = (36 + r*16) * g.diff * dir;
+      for(var i=0;i<3;i++){
+        var f = { el: mk("floe"), row:r, x: i*W/3 + rnd(0,40), sp: sp };
+        f.el.style.top = (g.rowY(r) - 23) + "px";
+        (function(fl){ fl.el.addEventListener("pointerdown", function(ev){ ev.preventDefault(); hopTo(g, fl); }); })(f);
+        g.floes.push(f);
+      }
+    }
+    g.hero = mk("hero", unicornSVG(teamById("rider").manes, "hu")); g.row = 0; g.floe = null; g.hx = W/2;
+    g.bankT.addEventListener("pointerdown", function(ev){ ev.preventDefault(); if(g.row === 3){ g.score++; g.row = 0; g.floe = null; g.hx = W/2; } });
+  },
+  tick: function(g, dt){
+    var W = g.W;
+    g.floes.forEach(function(f){
+      f.x += f.sp*dt;
+      if(f.sp > 0 && f.x > W+70){ f.x = -70; if(g.floe === f){ g.floe = null; g.row = 0; g.hx = W/2; } }
+      if(f.sp < 0 && f.x < -70){ f.x = W+70; if(g.floe === f){ g.floe = null; g.row = 0; g.hx = W/2; } }
+      f.el.style.left = (f.x - 60) + "px";
+      f.el.classList.toggle("next", f.row === g.row+1);
+    });
+    if(g.floe) g.hx = g.floe.x;
+    g.hero.style.left = (g.hx - 28) + "px";
+    g.hero.style.top = (g.rowY(g.row) - 42) + "px";
+    g.bankT.style.outline = (g.row === 3) ? "4px solid #ffd24a" : "none";
+  }
+};
+function hopTo(g, f){ if(!g.running && !G.running) return; if(f.row === g.row+1){ g.row = f.row; g.floe = f; g.hx = f.x; } }
+
+/* 2. Whisper Woods: catch falling glowing leaves, find the gem under one */
+GAMES.leaves = {
+  label: "Leaves caught",
+  init: function(g){ g.n = 0; },
+  tick: function(g, dt){
+    g.spawnIn -= dt;
+    if(g.spawnIn <= 0){
+      g.n++; var gold = (g.n % 7 === 0);
+      var el = mk("lvf" + (gold ? " gold" : ""), "🍃");
+      var it = { el:el, x0: rnd(50, g.W-50), y:-40, vy: rnd(95,150)*g.diff, ph: rnd(0,6), gold:gold, done:false };
+      el.addEventListener("pointerdown", function(ev){
+        ev.preventDefault(); if(it.done) return; it.done = true; g.score += gold ? 3 : 1;
+        if(gold) el.innerHTML = "💎";
+        popAway(el, "caught", 350);
+      });
+      g.items.push(it); g.spawnIn = 0.5/g.diff + rnd(0, .35);
+    }
+    g.items.forEach(function(it){
+      if(it.done) return;
+      it.y += it.vy*dt; it.el.style.left = (it.x0 + Math.sin(g.t*2 + it.ph)*26) + "px"; it.el.style.top = it.y + "px";
+      if(it.y > g.H + 60){ it.done = true; it.el.remove(); }
+    });
+    g.items = g.items.filter(function(it){ return !it.done; });
+  }
+};
+
+/* 3. Ember Peak: tap the sparks before they reach the gem */
+GAMES.sparks = {
+  label: "Sparks stopped",
+  init: function(g){ g.gemEl = mk("gemc", gemSVG(EP().gem.color)); g.tx = g.W/2; g.ty = g.H - 52; },
+  tick: function(g, dt){
+    g.spawnIn -= dt;
+    if(g.spawnIn <= 0){
+      var side = Math.floor(Math.random()*3), x, y;
+      if(side === 0){ x = rnd(20, g.W-20); y = -30; } else if(side === 1){ x = -30; y = rnd(0, g.H*.55); } else { x = g.W+30; y = rnd(0, g.H*.55); }
+      var sp = rnd(70,110)*g.diff, d = dist(x,y,g.tx,g.ty) || 1;
+      var el = mk("spark"), it = { el:el, x:x, y:y, vx:(g.tx-x)/d*sp, vy:(g.ty-y)/d*sp, done:false };
+      el.addEventListener("pointerdown", function(ev){ ev.preventDefault(); if(it.done) return; it.done = true; g.score++; popAway(el, "caught", 320); });
+      g.items.push(it); g.spawnIn = 0.55/g.diff + rnd(0,.25);
+    }
+    g.items.forEach(function(it){
+      if(it.done) return;
+      it.x += it.vx*dt; it.y += it.vy*dt; it.el.style.left = it.x + "px"; it.el.style.top = it.y + "px";
+      if(dist(it.x, it.y, g.tx, g.ty) < 36){            /* a spark that lands just fizzles: no miss count */
+        it.done = true; it.el.remove(); g.gemEl.classList.add("hit"); setTimeout(function(){ g.gemEl.classList.remove("hit"); }, 300);
+      }
+    });
+    g.items = g.items.filter(function(it){ return !it.done; });
+  }
+};
+
+/* 4. Thunder Cliffs: steer between the storm clouds */
+GAMES.steer = {
+  label: "Clouds passed",
+  init: function(g){
+    g.hero = mk("hero", unicornSVG(teamById("rider").manes, "hu")); g.hero.style.transition = "none"; g.hx = g.W/2; g.tx = g.W/2; g.hy = g.H - 70;
+    var a = $("arena");
+    function setX(ev){ var r = a.getBoundingClientRect(); g.tx = Math.max(30, Math.min(g.W-30, ev.clientX - r.left)); }
+    a.onpointermove = setX; a.onpointerdown = setX;
+  },
+  tick: function(g, dt){
+    g.hx += (g.tx - g.hx) * Math.min(1, dt*9);
+    g.hero.style.left = (g.hx - 28) + "px"; g.hero.style.top = (g.hy - 27) + "px";
+    g.spawnIn -= dt;
+    if(g.spawnIn <= 0){
+      var el = mk("cloudS"), it = { el:el, x: rnd(50, g.W-50), y:-50, vy: rnd(120,170)*g.diff, done:false };
+      g.items.push(it); g.spawnIn = 0.75/g.diff + rnd(0,.3);
+    }
+    g.items.forEach(function(it){
+      if(it.done) return;
+      it.y += it.vy*dt; it.el.style.left = it.x + "px"; it.el.style.top = it.y + "px";
+      if(Math.abs(it.x - g.hx) < 74 && Math.abs(it.y - g.hy) < 56){          /* a bump just puffs the cloud away: no penalty */
+        it.done = true; popAway(it.el, "poof", 300); g.hero.classList.add("wobble"); setTimeout(function(){ g.hero.classList.remove("wobble"); }, 420);
+      } else if(it.y > g.H + 50){ it.done = true; it.el.remove(); g.score++; }
+    });
+    g.items = g.items.filter(function(it){ return !it.done; });
+  }
+};
+
+/* 5. Crystal Caves: tap each crystal when it lights up */
+GAMES.crystals = {
+  label: "Crystals lit",
+  init: function(g){
+    var cols = ["#ff8fd0","#8fd0ff","#b07cf0","#7af0c8","#ffd36b","#ff9a7a"];
+    g.cry = [];
+    for(var i=0;i<6;i++){
+      var el = mk("cry", '<svg viewBox="0 0 92 110" width="92" height="110"><polygon points="46,4 84,40 70,106 22,106 8,40" fill="'+cols[i]+'" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><polygon points="46,4 46,106 22,106 8,40" fill="#fff" opacity=".25"/></svg>');
+      el.style.left = (18 + (i%3)*32) + "%"; el.style.top = (i<3 ? 32 : 70) + "%";
+      var c = { el:el, lit:false, until:0 };
+      (function(cr){ cr.el.addEventListener("pointerdown", function(ev){
+        ev.preventDefault();
+        if(!cr.lit) return;
+        cr.lit = false; g.score++; cr.el.classList.remove("lit"); cr.el.classList.add("got"); setTimeout(function(){ cr.el.classList.remove("got"); }, 260);
+      }); })(c);
+      g.cry.push(c);
+    }
+  },
+  tick: function(g, dt){
+    g.spawnIn -= dt;
+    if(g.spawnIn <= 0){
+      var off = g.cry.filter(function(c){ return !c.lit; });
+      if(off.length){ var c = pick(off); c.lit = true; c.until = g.t + 1.8/g.diff; c.el.classList.add("lit"); }
+      g.spawnIn = 0.8/g.diff;
+    }
+    g.cry.forEach(function(c){ if(c.lit && g.t > c.until){ c.lit = false; c.el.classList.remove("lit"); } });
+  }
+};
+
+/* 6. Shadow Tower: every friend's power blasts the shadow clouds */
+GAMES.blast = {
+  label: "Shadows cleared",
+  init: function(g){
+    g.turn = 0;
+    g.bar = mk("", ""); g.bar.id = "bar";
+    g.bar.innerHTML = SETUP.team.map(function(t,i){ return '<div class="port" id="bp'+i+'" style="--c:'+t.color+'">'+unicornSVG(t.manes,"pu")+'<span class="pr">'+t.icon+'</span><b>'+t.uni+'</b><i>'+t.power+'</i></div>'; }).join("");
+  },
+  tick: function(g, dt){
+    g.spawnIn -= dt;
+    if(g.spawnIn <= 0){
+      var el = mk("shade"), it = { el:el, x: rnd(70, g.W-70), y:-50, vy: rnd(38,62)*g.diff, hp:2, done:false };
+      el.addEventListener("pointerdown", function(ev){ ev.preventDefault(); if(it.done) return; blast(g, it); });
+      g.items.push(it); g.spawnIn = 1.0/g.diff + rnd(0,.4);
+    }
+    g.items.forEach(function(it){
+      if(it.done) return;
+      it.y += it.vy*dt; it.el.style.left = it.x + "px"; it.el.style.top = it.y + "px";
+      if(it.y > g.H - 96){ it.done = true; popAway(it.el, "poof", 300); }       /* a shadow that arrives just fades: no miss count */
+    });
+    g.items = g.items.filter(function(it){ return !it.done; });
+  }
+};
+function blast(g, it){
+  var f = g.turn++ % SETUP.team.length, t = SETUP.team[f];
+  var sx = (f + .5) * g.W / SETUP.team.length, sy = g.H - 60;
+  var dx = it.x - sx, dy = it.y - sy, L = Math.sqrt(dx*dx + dy*dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  var beam = mk("beam"); beam.style.left = sx + "px"; beam.style.top = sy + "px"; beam.style.width = L + "px"; beam.style.background = t.color; beam.style.color = t.color; beam.style.transform = "rotate(" + ang + "deg)";
+  setTimeout(function(){ beam.remove(); }, 260);
+  var bp = $("bp"+f); if(bp){ bp.classList.add("on"); setTimeout(function(){ bp.classList.remove("on"); }, 300); }
+  it.hp--;
+  if(it.hp > 0){ it.el.classList.add("cracked"); }
+  else { it.done = true; g.score++; popAway(it.el, "poof", 300); }
 }
 
 /* ---------- start ---------- */
 load();
-/* ?level=N in the link starts at that level */
-(function(){ var m = /[?&]level=(\d+)/.exec(location.search || ""); if(m){ var n = Math.max(1, Math.min(MAX_LEVEL, +m[1])); if(n !== state.level){ state.level = n; state.perfect = 0; delete state.scene[n]; resume = false; save(); } } })();
+/* ?level=N in the link starts at episode N (reading level N) */
+(function(){
+  var m = /[?&]level=(\d+)/.exec(location.search || "");
+  if(m){
+    var n = Math.max(1, Math.min(EPS().length, +m[1])) - 1;
+    if(n !== state.ep || state.step !== 0){
+      state.ep = n; state.step = 0; state.choice = {};
+      for(var i=0;i<GEMS;i++) state.gems[i] = i < n;
+      save();
+    }
+  }
+})();
+function enterWorld(){
+  var e = EP();
+  if(state.step === 0 && !state.gems.some(function(g){ return g; }) && state.ep === 0 && !state.round){
+    showMap(0, true, runStep);                       /* home: the map first, then a tap to gallop */
+  } else if(state.step === 0 && state.ep > 0){
+    showMap(state.ep, false, runStep);               /* ride to the next place */
+  } else {
+    runStep();
+  }
+}
+$("btnICan").onclick = function(){
+  icanDone = true;
+  party(2400, 0);
+  $("btnICan").disabled = true;
+  setTimeout(function(){ $("btnICan").disabled = false; enterWorld(); }, 2400);
+};
 renderHud();
-startPractice();
+show("prompt");
 
 /* hidden test hook so a tester can drive the loop without a mic */
 window.__ladder = {
   state: state,
   SETUP: SETUP,
   fill: fillSetup,
-  applyLevel: function(n){ state.level = Math.max(1, Math.min(MAX_LEVEL, n|0)); state.perfect = 0; delete state.scene[state.level]; resume = false; save(); renderHud(); },
+  G: G,
   getCurrent: function(){ return current; },
-  forcePerfect: function(){
-    if(!current.words.length) nextPassage();
-    finishRead(current.words.length, current.words.length);
-  },
-  endGame: function(){ if(!$("s-game").classList.contains("active")) startGame(); endGame(); },
+  runStep: runStep,
+  showMap: showMap,
+  forcePerfect: function(){ finishRead(current.words.length, current.words.length); },
+  endGame: function(){ if(!$("s-game").classList.contains("active")) startGame(EP()); endGame(); },
+  startGame: function(i){ if(i != null){ state.ep = i; } startGame(EP()); },
   setLevel: function(n){
-    state.level = Math.min(MAX_LEVEL, Math.max(1, n|0)); state.perfect = 0; delete state.scene[state.level];
-    save(); startPractice();
+    var k = Math.max(1, Math.min(EPS().length, n|0)) - 1;
+    state.ep = k; state.step = 0; state.choice = {};
+    for(var i=0;i<GEMS;i++) state.gems[i] = i < k;
+    save(); runStep();
   }
 };
 })();
