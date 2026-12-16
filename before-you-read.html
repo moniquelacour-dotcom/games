@@ -123,12 +123,12 @@ function home(){
   h+='<p class="mute">5 minutes before each Alpha Read article.</p>';
   h+='<div class="card c-or"><div class="lab"><span class="dot">\u21c4</span>The swap-word routine</div>';
   h+='<p style="margin:0">Hit a tricky word? <b>Say its swap word</b> in its place and <b>keep reading.</b></p>';
-  h+='<div class="qsent" style="margin-top:10px">The agreement had a <mark>predatory</mark> side. <span class="mute">\u2192</span> The agreement had a <span class="in-swap">preying</span> side.</div></div>';
+  h+='<div class="qsent" style="margin-top:10px">The agreement had a <mark>predatory</mark> side. <span class="mute">\u2192</span> The agreement had an <span class="in-swap">exploiting</span> side.</div></div>';
   h+='<div class="shelf">'+ARTS.map(function(a,i){
-    var s=st(a.id), stamp=s.ready?'<span class="stamp won">\u2713 Ready</span>':(s.check!=null?'<span class="stamp now">'+s.check+'/8</span>':'<span class="stamp">start</span>');
+    var s=st(a.id), stamp=a.done?'<span class="stamp won">\u2713 Done</span>':s.ready?'<span class="stamp won">\u2713 Ready</span>':(s.check!=null?'<span class="stamp now">'+s.check+'/8</span>':'<span class="stamp">start</span>');
     return '<button class="pick" data-go="'+a.id+'"><span class="num" style="background:'+COLORS[i%5]+'">'+(i+1)+'</span><span><b>'+esc(a.short)+'</b><span class="mute small">'+a.words.slice(0,3).map(function(w){return esc(w[0]);}).join(' \u00b7 ')+' \u2026</span></span>'+stamp+'</button>';
   }).join('')+'</div>';
-  h+='<div class="card c-pu"><div class="lab"><span class="dot">\ud83d\udd0d</span>Word Hunt: any article</div><p>Paste a section from Alpha Read. Pick a swap word for each tricky word, then read it with your swaps in.</p><button class="btn" data-a="hunt">Start a Word Hunt</button></div>';
+  h+='<div class="card c-pu"><div class="lab"><span class="dot">\ud83d\udd0d</span>Word Hunt: any article</div><p>Paste a section from the article you\'re on in Alpha Read. Pick a swap word for each tricky word, then read it with your swaps in. <b>Your swap words also show up in Print Shop.</b></p><button class="btn" data-a="hunt">Start a Word Hunt</button></div>';
   h+='<div class="card c-pk"><div class="lab"><span class="dot">2</span>Questions about two things</div><p style="margin:0 0 6px">Look for: <b>\u201cboth,\u201d \u201ctwo criticisms,\u201d \u201cwhile also,\u201d</b> paired texts.</p><ul class="list"><li>Name the two things: <b>A</b> and <b>B</b>.</li><li>Check every answer against A, then B.</li><li><b>Half right = wrong.</b> Cross it out.</li></ul></div>';
   h+='<div class="row" style="margin-top:16px"><a class="btn line" href="academic-vocabulary.html">\ud83d\udcd6 Open my dictionary</a></div>';
   app.innerHTML=h;
@@ -223,8 +223,12 @@ function readSwaps(){
 }
 
 /* ---------- events ---------- */
+function saveMine(x,sw){
+  try{ var k="maddie.myWords", m=JSON.parse(localStorage.getItem(k)||"[]"); m=m.filter(function(e){return e.w!==x.w;});
+    if(sw) m.push({w:x.w,s:x.s||"",swap:sw,t:Date.now()}); localStorage.setItem(k,JSON.stringify(m.slice(-60))); }catch(err){}
+}
 document.addEventListener("input",function(e){
-  if(e.target.classList.contains("hs")){ HUNT.swaps[HUNT.list[+e.target.dataset.i].w]=e.target.value.trim(); }
+  if(e.target.classList.contains("hs")){ var hx=HUNT.list[+e.target.dataset.i]; HUNT.swaps[hx.w]=e.target.value.trim(); saveMine(hx,HUNT.swaps[hx.w]); var same=HUNT.swaps[hx.w].length>3 && HUNT.swaps[hx.w].toLowerCase().slice(0,4)===hx.w.slice(0,4); e.target.style.borderColor=same?"#e05a5a":""; e.target.title=same?"Pick a swap from a different word family":""; var nt=e.target.parentNode.parentNode.querySelector(".samebase"); if(same&&!nt){ e.target.parentNode.insertAdjacentHTML("afterend","<div class=\"samebase small\" style=\"color:#c62828;margin-top:4px\">Same word family. Try a different word.</div>"); } else if(!same&&nt){ nt.remove(); } }
   if(e.target.id==="hunttxt"){ HUNT.text=e.target.value; }
 });
 document.addEventListener("click",function(e){
