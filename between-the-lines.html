@@ -270,6 +270,8 @@ function dictAdd(w, info, from){
 }
 
 /* ---------- progress ---------- */
+/* #new on the link = start over on this device (keeps dictionary and Word Hunt words) */
+if(location.hash==="#new"){ try{ localStorage.removeItem("between-the-lines.v1"); }catch(e){} try{ history.replaceState(null,"",location.pathname); }catch(e){} }
 var KEY = "between-the-lines.v1";
 var P = {};
 try{ P = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ P = {}; }

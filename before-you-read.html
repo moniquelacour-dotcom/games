@@ -106,6 +106,8 @@ function dAdd(w, ch, from, meaning){
 }
 
 /* ---------- progress ---------- */
+/* #new on the link = start over on this device (keeps dictionary and Word Hunt words) */
+if(location.hash==="#new"){ try{ localStorage.removeItem("before-you-read.v2"); }catch(e){} try{ history.replaceState(null,"",location.pathname); }catch(e){} }
 var KEY="before-you-read.v2", P={};
 try{ P=JSON.parse(localStorage.getItem(KEY)||"{}")||{}; }catch(e){ P={}; }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(P)); }catch(e){} }

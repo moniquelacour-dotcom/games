@@ -67,6 +67,8 @@ p{margin:0 0 10px}
 /* Print Shop (Maddie). Every visit starts with a shop turn. Then practice: swap words from her real
    Alpha Read articles (maddie-words.js). Every 3 words solved (first try or after a miss) = one shop turn. A wrong pick shows what that pick really means, she tries again until right, then says what helped:
    pick ONE thing for the print, then back to practice. Progress saves on this device. */
+/* #new on the link = start over on this device (keeps dictionary and Word Hunt words) */
+if(location.hash==="#new"){ try{ localStorage.removeItem("print-shop.v1"); }catch(e){} try{ history.replaceState(null,"",location.pathname); }catch(e){} }
 var NEED=3, KEY="print-shop.v1";
 var ANIMALS=[["manatee","🦭"],["axolotl","🦎"],["octopus","🐙"],["fox","🦊"],["turtle","🐢"],["dragon","🐉"],["bunny","🐰"],["whale","🐳"]];
 var COLORS=[["Lilac","#d9c8ff"],["Mint","#bdf0d6"],["Peach","#ffd4b8"],["Sky","#bfe3ff"],["Bubblegum","#ffc6de"],["Lemon","#fff1a8"]];
