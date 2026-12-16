@@ -110,6 +110,53 @@ td:last-child{white-space:nowrap;text-align:right}
 .rescue .won small{display:block;font-size:.45em;font-weight:700;margin-top:4px}
 .rescue iframe{flex:1;border:0;width:100%;background:#f4f1e8}
 .rescue .bar{display:flex;justify-content:center;padding:10px}
+/* ---- court theme (layout borrowed from the robot-soccer practice game: hero, how-it-works, story books, growing picture, step pills, stop tray) ---- */
+:root{--orange:#e8702a;--navy:#1b3a6b;--wood:#f6dcb4;--sky:#cfe8ff}
+.hero{border-radius:26px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,#e8702a 0%,#f59a3c 55%,#ffd166 100%);display:flex;gap:16px;align-items:center;box-shadow:0 6px 0 #b9541a}
+.hero .ball{font-size:4rem;line-height:1;animation:bounce 1.6s ease-in-out infinite}
+.hero h1{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.hero p{font-weight:600;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.how .st{border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px;font-weight:600}
+.how .st b{font-family:var(--display);font-size:1.25rem}
+.how .st .n{font-size:2rem}
+.st.s1{background:#ffe1ea;border:3px solid #f08bb0}
+.st.s2{background:#fff0c2;border:3px solid #f2b84b}
+.st.s3{background:#d8f3e8;border:3px solid #52b788}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.book{font:inherit;text-align:left;border:0;border-radius:20px;padding:0;cursor:pointer;overflow:hidden;color:var(--ink);background:var(--card);box-shadow:0 5px 0 rgba(0,0,0,.14);transition:transform .12s}
+.book:hover,.book:focus-visible{transform:translateY(-3px)}
+.book .cover{font-size:3.4rem;text-align:center;padding:18px 8px 12px;line-height:1}
+.book .meta{padding:10px 14px 14px;background:var(--card)}
+.book .meta b{display:block;font-family:var(--display);font-size:1.2rem;line-height:1.2}
+.book .stars{letter-spacing:2px;font-size:1.1rem;min-height:1.4em}
+.c0 .cover{background:#ffd9a8}.c1 .cover{background:#cfe8ff}.c2 .cover{background:#d6f0c9}.c3 .cover{background:#f7d2ee}.c4 .cover{background:#ffe9a6}.c5 .cover{background:#c9f0f0}
+.tray{border-radius:20px;background:var(--wood);border:3px solid #d9a85b;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.tray .slots{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.slot{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:1.9rem;background:rgba(255,255,255,.55);border:3px dashed #c99a55;filter:grayscale(1);opacity:.6}
+.slot.got{background:#fff;border:3px solid var(--orange);filter:none;opacity:1;animation:pop .5s}
+.pips{display:flex;gap:6px;align-items:center;font-weight:700;font-size:.95rem}
+.pip{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #c99a55}
+.pip.on{background:var(--orange);border-color:var(--orange)}
+.steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.stp{border-radius:999px;padding:6px 14px;font-weight:700;font-size:.95rem;background:var(--line);color:var(--muted);border:3px solid transparent}
+.stp.cur{color:#fff;border-color:rgba(0,0,0,.12)}
+.stp.listen.cur{background:#c23b6a}.stp.mark.cur{background:#d98a12}.stp.read.cur{background:#1f8a6e}
+.stp.done{background:var(--mint-soft);color:var(--mint)}
+.dots{display:flex;gap:8px;justify-content:center}
+.dt{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dt.on{background:var(--orange)}.dt.now{background:var(--navy)}
+.scene{border-radius:22px;padding:12px 10px;display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center;min-height:92px;background:linear-gradient(#cfe8ff 0 62%,#bfe3a8 62%)}
+.scene .pr{font-size:2.5rem;line-height:1;animation:pop .55s}
+.scene .pr.hid{font-size:1.4rem;opacity:.5;filter:grayscale(1);animation:none;width:2.5rem;text-align:center}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg);opacity:0}70%{transform:scale(1.3)}100%{transform:scale(1)}}
+.end{text-align:center;align-items:center}
+.end .bigstars{font-size:3.2rem;letter-spacing:6px;animation:pop .7s}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.confetti i{position:absolute;top:-20px;font-style:normal;font-size:1.6rem;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.hero .ball,.scene .pr,.slot.got,.end .bigstars{animation:none}.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -144,6 +191,19 @@ P.forEach(function(p){
    CLIPS[id] = "mp3" means audio/scoops/<id>-01.mp3 (sentence 1) ... and <id>-all.mp3 (whole story) exist. */
 var CLIPS = {pancakes:"mp3", biggame:"mp3", hill:"mp3", showtime:"mp3", tacos:"mp3", creek:"mp3"};
 var AUDIO_DIR = "audio/scoops/";
+/* the picture that grows: one prop appears for each sentence you scoop */
+var PROPS = {pancakes:["🥚","🥛","🥣","🔥","🥞","😋"], biggame:["🏃","⚽","🦶","🥅","🎉","📣"], hill:["⛰️","🥾","🐦","🦎","🍎","🌄"],
+  showtime:["🎭","🎵","🎤","✨","🙇","👏"], tacos:["🥬","🥫","🧀","🌮","🍅","😋"], creek:["🏃","🌳","🍂","💦","🏁","😂"]};
+var STOPS = ["🏊","🐢","🐻","🎢"];
+var STAR_KEY = "carlyle-scoop-stars.v1";
+function readStars(){ try{ return JSON.parse(localStorage.getItem(STAR_KEY)) || {}; }catch(e){ return {}; } }
+function setStars(id, n){ var s = readStars(); s[id] = n; try{ localStorage.setItem(STAR_KEY, JSON.stringify(s)); }catch(e){} }
+function addStar(id){ var s = readStars(); s[id] = Math.min(3, (s[id] || 0) + 1); try{ localStorage.setItem(STAR_KEY, JSON.stringify(s)); }catch(e){} return s[id]; }
+function confetti(){
+  var c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden", "true");
+  for(var i = 0; i < 36; i++){ var e = document.createElement("i"); e.textContent = ["🏀","⭐","🎉","✨","🧡"][i % 5]; e.style.left = (Math.random() * 100) + "%"; e.style.animationDuration = (2.2 + Math.random() * 2) + "s"; e.style.animationDelay = (Math.random() * 0.8) + "s"; c.appendChild(e); }
+  document.body.appendChild(c); setTimeout(function(){ c.remove(); }, 5200);
+}
 var GOAL = 300; /* seconds */
 var KEY = "scoop-practice.v1";
 var isCoach = /[?&]coach=echo(&|$)/.test(location.search);
@@ -167,9 +227,12 @@ function closeRescue(){ var d = $("rescue"); if(d) d.remove(); }
 document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeRescue(); });
 /* The rescue game says when play time is up: close it and go back to reading. */
 window.addEventListener("message", function(e){ if(e.origin === location.origin && e.data === "rescue-play-done") closeRescue(); });
-function toolsHtml(){ var t = readTools(), link = ' <button class="btn ghost" type="button" data-act="openrescue" style="padding:4px 12px;font-size:.9rem">🏀 Open Scoop Court</button>';
-  if(t.earned >= TOOL_MAX) return '<p class="tools">🧳 Road trip stops: ' + t.earned + '. The whole trip is done!' + link + '</p>';
-  return '<p class="tools">🧳 Road trip stops: ' + t.earned + ' · scoop ' + (3 - t.scoops % 3) + ((3 - t.scoops % 3) === 1 ? ' more sentence' : ' more sentences') + ' just like Coach for the next stop.' + link + '</p>'; }
+function toolsHtml(){ var t = readTools(), link = '<button class="btn ghost" type="button" data-act="openrescue" style="padding:4px 12px;font-size:.9rem">🏀 Open Scoop Court</button>';
+  var slots = STOPS.map(function(ic, n){ return '<span class="slot' + (n < t.earned ? ' got' : '') + '" aria-hidden="true">' + ic + '</span>'; }).join("");
+  var left = 3 - t.scoops % 3, pips = [0, 1, 2].map(function(n){ return '<span class="pip' + (n < 3 - left ? ' on' : '') + '"></span>'; }).join("");
+  var line = t.earned >= TOOL_MAX ? '<div class="pips">The whole road trip is done! 🎉</div>' :
+    '<div class="pips">' + pips + '<span>Scoop ' + left + (left === 1 ? ' more sentence' : ' more sentences') + ' just like Coach for the next stop</span></div>';
+  return '<div class="tray"><b>🧳 My road trip: ' + t.earned + ' of ' + TOOL_MAX + ' stops</b><div class="slots">' + slots + '</div>' + line + '<div>' + link + '</div></div>'; }
 
 /* Today's goal: set from the link (?goal=...), plain text at the very top. No goal in the link = no line. */
 (function(){ var g = ""; try{ g = (new URLSearchParams(location.search).get("goal") || "").trim().slice(0, 160); }catch(e){}
@@ -322,12 +385,15 @@ function doneBarHtml(){
 function home(){
   stopSound();
   var list = P.filter(function(p){ return !anyRecorded() || hasAll(p.id); });
-  var h = '<header><h1>Scoop Practice</h1><p>For each sentence: <b>👂 listen</b> to Coach read it in scoops, <b>✏️ mark the scoops</b> you heard, then <b>🗣 read it yourself</b> the same way. The words in a scoop go together, with no stops in between.</p></header>';
+  var h = '<header class="hero"><span class="ball" aria-hidden="true">🏀</span><div><h1>Scoop Practice</h1><p>Scoop it just like Coach. Every 3 sentences you match earns a stop on your road trip!</p></div></header>';
+  h += '<div class="how"><div class="st s1"><span class="n">👂</span><b>1. Listen</b>Coach reads it in scoops.</div><div class="st s2"><span class="n">✏️</span><b>2. Mark</b>Tap where the scoops end.</div><div class="st s3"><span class="n">🗣</span><b>3. Read</b>You read it the same way.</div></div>';
   if(S.timer) h += '<div class="card">' + clockHtml() + doneBarHtml() + '</div>';
   if(!anyRecorded()) h += '<p class="small">Coach\'s recordings aren\'t here yet, so the computer voice reads for now.</p>';
-  h += '<section class="card"><h2>' + (S.did.length ? 'Pick another story' : 'Pick a story') + '</h2><div class="picks">' +
-    list.map(function(p){
-      return '<button class="pick' + (S.did.indexOf(p.title) >= 0 ? ' did' : '') + '" type="button" data-pick="' + p.id + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><b>' + esc(p.title) + '</b><span class="small">' + p.tag + ' · ' + p.u.length + ' sentences' + (S.did.indexOf(p.title) >= 0 ? ' · done ✓' : '') + '</span></span></button>';
+  var stars = readStars();
+  h += '<section class="card"><h2>' + (S.did.length ? 'Pick another story' : 'Pick a story') + '</h2><div class="books">' +
+    list.map(function(p, n){
+      var st = stars[p.id] || 0;
+      return '<button class="book c' + (n % 6) + '" type="button" data-pick="' + p.id + '"><div class="cover" aria-hidden="true">' + p.ic + '</div><div class="meta"><b>' + esc(p.title) + '</b><span class="small">' + p.tag + ' · ' + p.u.length + ' sentences</span><div class="stars" aria-label="' + st + ' of 3 stars">' + ('⭐'.repeat(st) + '☆'.repeat(3 - st)) + '</div></div></button>';
     }).join("") + '</div></section>';
   h += toolsHtml();
   h += '<p class="small">Your practice clock runs while this page is open. When it reaches 5 minutes, you get a message to send Coach.</p>';
@@ -412,10 +478,14 @@ function drawSentence(){
       : ('<button class="btn ghost" type="button" data-act="listen">🔊 Listen again</button>' +
       '<button class="btn" type="button" data-act="retry">✏️ Try again</button>');
   }
-  var step = {listen:1, mark:2, read:3}[S.phase];
+  var pr = PROPS[S.p.id] || [], shown = S.i + (S.phase === "read" && S.counted ? 1 : 0);
+  var scene = '<div class="scene" aria-hidden="true">' + S.p.u.map(function(_, q){ var e = pr[q] || "⭐"; return q < shown ? '<span class="pr">' + e + '</span>' : '<span class="pr hid">❔</span>'; }).join("") + '</div>';
+  var order = ["listen", "mark", "read"], names = {listen:"👂 Listen", mark:"✏️ Mark", read:"🗣 Read"}, cur = order.indexOf(S.phase);
+  var pills = '<div class="steps">' + order.map(function(o, q){ return '<span class="stp ' + o + (q === cur ? ' cur' : (q < cur ? ' done' : '')) + '">' + names[o] + (q < cur ? ' ✓' : '') + '</span>'; }).join("") + '</div>';
+  var dots = '<div class="dots" aria-hidden="true">' + S.p.u.map(function(_, q){ return '<span class="dt' + (q < S.i ? ' on' : (q === S.i ? ' now' : '')) + '"></span>'; }).join("") + '</div>';
   $("app").innerHTML = topHtml() +
-    '<section class="card"><h2>' + S.p.ic + ' ' + esc(S.p.title) + ' <span class="small">· sentence ' + (S.i + 1) + ' of ' + S.p.u.length + ' · step ' + step + ' of 3</span></h2>' +
-    body + '<p class="prompt" id="prompt">' + prompt + '</p>' +
+    '<section class="card"><h2>' + S.p.ic + ' ' + esc(S.p.title) + ' <span class="small">· sentence ' + (S.i + 1) + ' of ' + S.p.u.length + '</span></h2>' +
+    scene + dots + pills + body + '<p class="prompt" id="prompt">' + prompt + '</p>' +
     '<div class="row" style="justify-content:center">' + btns + '</div><p class="status" id="status"></p>' + passageHtml() + '</section>';
 }
 function listen(){
@@ -482,7 +552,11 @@ function studentClick(ev){
   else if(a === "retry"){ stopSound(); S.phase = "mark"; drawSentence(); }
   else if(a === "aloud"){ b.textContent = "✅ I read it out loud!"; b.disabled = true; var nb = $("nextb"); if(nb) nb.disabled = false; setStatus("Great reading! Tap Next when you are ready."); }
   else if(a === "check"){ stopSound(); var sw = sentWords(S.i), ok = Object.keys(sw.br).every(function(k){ return S.marks[k]; }) && !Object.keys(S.marks).some(function(k){ return S.marks[k] && !sw.br[k]; }); earnedNow = (ok && !S.counted) ? addRight() : false; if(ok) S.counted = true; S.phase = "read"; drawSentence(); if(earnedNow){ stopSound(); showRescue(); } earnedNow = false; }
-  else if(a === "storydone"){ stopMe(); if(S.did.indexOf(S.p.title) < 0) S.did.push(S.p.title); if(S.sec >= GOAL) finish(); else home(); }
+  else if(a === "storydone"){ stopMe(); stopSound(); if(S.did.indexOf(S.p.title) < 0) S.did.push(S.p.title); var st = 3; setStars(S.p.id, 3);
+    var more = S.sec >= GOAL;
+    $("app").innerHTML = '<section class="card end"><h1>' + S.p.ic + ' Story done!</h1><div class="bigstars" aria-label="' + st + ' of 3 stars">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</div><p class="prompt">You scooped all of “' + esc(S.p.title) + '” like Coach.</p>' +
+      '<div class="row" style="justify-content:center">' + (more ? '<button class="btn mint" type="button" data-act="finish">Finish practice</button>' : '<button class="btn mint" type="button" data-act="home">Pick another story</button>') + '</div></section>' + toolsHtml();
+    confetti(); }
   else if(a === "finish"){ if(S.p && S.did.indexOf(S.p.title) < 0) S.did.push(S.p.title); finish(); }
   else if(a === "copy"){ copyMsg(); }
   else if(a === "again"){ S = {sec:0, timer:null, p:null, i:0, heard:false, did:[], finished:false}; home(); }
