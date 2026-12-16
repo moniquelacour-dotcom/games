@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Starlight Unicorn School: a reading practice game told like a movie. Read each scene of a story out loud, tap the words you read just right, earn a short star-catching game, and climb ten chapters.">
+<title>Starlight Unicorn School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4eaff; --card:#ffffff; --ink:#35294f; --accent:#9a52d6; --accent2:#ff8fb1;
+  --gold:#ffd24a; --goldInk:#5a3d00; --soft:#e3d2fa; --good:#2fa58a;
+  --font:"Lexend","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#f4eaff,#ffeaf4 60%,#e8f6ff)}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#app{width:100%;max-width:980px;padding:12px 16px 32px;display:flex;flex-direction:column;gap:14px;flex:1}
+#hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:20px}
+#hud .lvl{font-weight:700;font-size:24px}
+#stars{display:flex;gap:8px;align-items:center}
+.starI{width:36px;height:36px;fill:#e0d3f3;transition:fill .3s,transform .3s}
+.starI.on{fill:var(--gold);transform:scale(1.15)}
+#total b{font-size:26px;color:var(--accent)}
+.screen{display:none;flex-direction:column;align-items:center;gap:20px;text-align:center;flex:1;justify-content:center;animation:fade .35s ease}
+.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:28px;padding:28px 24px;box-shadow:0 6px 0 var(--soft),0 10px 24px rgba(90,50,140,.14);width:100%}
+h1,h2{margin:0;line-height:1.25}
+h2{font-size:clamp(30px,5vw,44px)}
+.big-q{font-size:clamp(32px,5.5vw,48px);font-weight:700}
+.sub{font-size:clamp(22px,3.4vw,30px);margin:0;line-height:1.5}
+.btn{min-height:64px;min-width:160px;padding:14px 36px;border:0;border-radius:40px;background:var(--accent);color:#fff;font-size:28px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn.alt{background:var(--good)}
+.passage{font-size:clamp(32px,4.8vw,42px);line-height:2;text-align:left;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:flex-start}
+.passage.plain{display:block}
+.chapter{font-size:clamp(24px,3.6vw,32px);font-weight:700;color:var(--accent);text-align:center;margin:0 0 4px}
+.sceneNo{font-size:18px;color:#8a6fb0;text-align:center;margin:0 0 12px}
+.word{font:inherit;font-size:inherit;border:0;background:transparent;color:inherit;padding:2px 8px;min-height:52px;border-radius:14px}
+.coach .word{background:#f6eeff;box-shadow:inset 0 0 0 2px #dcc8f6}
+.word.gold{background:var(--gold)!important;color:var(--goldInk);box-shadow:0 2px 0 #d9a91f!important;animation:pop .28s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+#mic{width:170px;height:170px;border-radius:50%;border:0;background:var(--accent);color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
+#mic svg{width:84px;height:84px;fill:#fff}
+#mic.rec{background:#d9534f;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.banner{position:relative}
+.banner .uni{width:200px;height:auto;animation:bounce 1s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.banner h2{color:var(--accent);animation:pop .5s ease}
+#gameTop{display:flex;justify-content:space-between;width:100%;font-size:26px;font-weight:700}
+#arena{position:relative;width:100%;height:min(62vh,520px);min-height:340px;background:radial-gradient(circle at 80% 14%,#fff7c9 0 28px,rgba(255,247,201,0) 30px),linear-gradient(#8f9cf0,#c9a9f2 55%,#ffc9e2 88%);border-radius:28px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 var(--soft)}
+#arena::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:90px 90px,53px 53px;background-position:10px 20px,30px 40px;opacity:.55;pointer-events:none}
+#arena::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-40px;height:90px;background:#b9d9ff;border-radius:50% 50% 0 0;pointer-events:none}
+#arena .uniSpot{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:120px;pointer-events:none;z-index:2}
+.fstar{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:1}
+.fstar svg{width:68px;height:68px;pointer-events:none}
+.fstar.caught{transition:left .3s ease-in,top .3s ease-in,opacity .3s,transform .3s;opacity:0;transform:scale(.4)}
+.sr{position:absolute;left:-9999px}
+@media (max-width:560px){.btn{font-size:24px;padding:12px 26px}#mic{width:140px;height:140px}.banner .uni{width:150px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud" aria-live="polite">
+    <span class="lvl" id="lvl"></span>
+    <span id="stars"></span><span class="playnext" id="playNext"></span>
+    <span id="total">Words you've read exactly right: <b id="totalN">0</b></span>
+    <div id="gemBar"></div>
+  </div>
+
+  <!-- a. self-check prompt -->
+  <section class="screen" id="s-prompt">
+    <button class="card ican" id="btnICan" type="button"><div class="big-q">I can read <span class="only">only</span> the words on the page.</div><div class="ican-tap">Tap it and say it!</div></button>
+    <button class="btn" id="btnReady" hidden>Ready</button>
+    <div id="party" aria-hidden="true"></div>
+  </section>
+  <style>
+    .ican{display:block;width:100%;border:3px solid #f2b84b;cursor:pointer;font:inherit;color:inherit;text-align:center}
+    .ican:active{transform:scale(.98)}
+    .only{font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;color:#e0457b;font-size:1.25em;text-decoration:underline wavy #f2b84b;text-underline-offset:6px}
+    .playnext{font-size:16px;color:#6b3fa0;font-weight:700}
+    #chips.locked{opacity:.35;pointer-events:none}
+    #gemBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;font-size:18px;font-weight:700;color:#6b3fa0}
+    .gemI{width:26px;height:26px}
+    .coachset input{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #cdb2f0;width:10em}
+    .ican-tap{margin-top:10px;font-size:20px;color:#8a4bc2}
+    #party{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;overflow:hidden}
+    #party.on{display:block}
+    #party .dancer{position:absolute;left:50%;top:50%;width:200px;margin:-100px 0 0 -100px;animation:dance .45s ease-in-out infinite alternate}
+    @keyframes dance{0%{transform:translateY(0) rotate(-12deg)}100%{transform:translateY(-36px) rotate(12deg)}}
+    #party .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  </style>
+
+  <!-- b. record -->
+  <section class="screen" id="s-record">
+    <div class="card">
+      <div class="chapter" id="chapterTitle"></div>
+      <div class="sceneNo" id="sceneNo"></div>
+      <div class="passage plain" id="recPassage" style="visibility:hidden"></div>
+    </div>
+    <button id="mic" aria-label="Record"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11z"/></svg></button>
+    <p class="sub" id="recHint">Tap, then read it out loud.</p>
+    <button class="btn" id="btnReadDone" hidden>I read it all</button>
+  </section>
+
+  <!-- c. listen back -->
+  <section class="screen" id="s-listen">
+    <h2>Listen to your reading.</h2>
+    <button class="btn alt" id="btnPlay">Play</button>
+    <audio id="aud" preload="auto"></audio>
+    <button class="btn" id="btnToCoach">Next</button>
+  </section>
+
+  <!-- d. be your own reading coach -->
+  <section class="screen coach" id="s-coach">
+    <h2 id="coachName">Coach</h2>
+    <button class="btn alt" id="btnPlay2" hidden>▶ Play my reading</button>
+    <p class="sub" id="coachLine"></p>
+    <div class="card"><div class="passage" id="chips"></div></div>
+    <button class="btn" id="btnDone">Done</button>
+  </section>
+
+  <!-- banners (perfect, partial, level up, gate, thanks) -->
+  <section class="screen banner" id="s-banner">
+    <div id="bannerUni"></div>
+    <h2 id="bTitle"></h2>
+    <p class="sub" id="bSub"></p>
+    <button class="btn" id="bBtn"></button>
+  </section>
+
+  <!-- game -->
+  <section class="screen" id="s-game">
+    <div id="gameTop"><span id="gTime">0:30</span><span id="gStars">Stars: 0</span></div>
+    <div id="arena"><div class="uniSpot" id="gameUni"></div></div>
+  </section>
+</div>
+
+<script>
+/* ==========================================================================
+   HOW TO FILL THIS IN FOR A NEW STUDENT
+   --------------------------------------------------------------------------
+   Everything about one student lives in SETUP below. To make a new student's
+   game, copy this file and change ONLY the SETUP block (the code under it
+   does not change).
+
+   - id: a short unique label. Progress is saved under
+     localStorage "unicorn-school.v1.<id>", so each student needs their own id.
+   - readerName: leave "you". Never put a student's name in the file.
+   - character / gameTitle / any text: use the tokens {unicorn} and {rider}. The real
+     names come from the link (?rider=Name&unicorn=Name), never from this file.
+     Default when absent: Jade and Gem. The link also takes ?coach=Name and ?level=N.
+   - gems: one hidden gem per chapter (10 in all), shown in the top bar.
+   - sequence: true = the story plays IN ORDER. Each level has 3 scenes. Scene 1,
+     then 2, then 3, and then it loops back to scene 1 if she needs more reads
+     to get 3 perfect ones. false = random order like the Sentence Ladder.
+   - chapters: the chapter title shown above the passage for each level.
+   - colors: CSS colors for the page.
+   - perfectPhrases / partialPhrase / levelUpPhrase / gatePhrase / thanksPhrase:
+     banner text. Only praise, never a miss count. {n} is filled in for her.
+   - passages: keyed by level 1..10. Level N must have passages of EXACTLY N
+     sentences. In story mode, write exactly 3 per level, in story order.
+     Keep sentences short, plain punctuation, no hyphens, and decodable.
+   ========================================================================== */
+const SETUP = {
+  id: "unicorn-first",
+  readerName: "you",
+  character: "{unicorn}",
+  gameTitle: "Stars for {unicorn}",
+  sequence: true,
+  colors: { bg:"#f4eaff", card:"#ffffff", ink:"#35294f", accent:"#9a52d6", gold:"#ffd24a", goldInk:"#5a3d00", soft:"#e3d2fa", good:"#2fa58a" },
+  perfectPhrases: ["Strong reader!", "You read every word!", "That's a strong reader move!", "Every word, just right!", "Wow, a perfect read!"],
+  partialPhrase: "You read {n} just right! On we go!",
+  partialZero: "Good reading! On we go!",
+  levelUpPhrase: "Chapter complete! On to Chapter {n}!",
+  topLevelPhrase: "Chapter complete! Strong reader!",
+  gemFoundPhrase: "You found the {gem}!",
+  allGemsPhrase: "All ten gems are yours!",
+  gatePhrase: "You earned star time!",
+  thanksPhrase: "{unicorn} says thanks!",
+  prompts: {
+    ready: "I can read only the words on the page.",
+    recordHint: "Tap the mic first. Then your words will show up.",
+    recordingHint: "Read the whole thing out loud. Then tap the mic.",
+    coachRecorded: "Press Play and listen. Tap each word you hear just right.",
+    coachNoMic: "Tap each word you read just right."
+  },
+  /* one hidden gem per chapter, found at the end of the chapter */
+  gems: [
+    { name: "Pink Gem",    color: "#ff8fb1" },
+    { name: "Blue Gem",    color: "#6db8ff" },
+    { name: "Gold Gem",    color: "#ffc93c" },
+    { name: "Lilac Gem",   color: "#b98cf0" },
+    { name: "Mint Gem",    color: "#5fd6b0" },
+    { name: "Red Gem",     color: "#f2616f" },
+    { name: "Ice Gem",     color: "#a8e4f5" },
+    { name: "Sun Gem",     color: "#ff9a3c" },
+    { name: "Moon Gem",    color: "#cfd3f2" },
+    { name: "Rainbow Gem", color: "#e86fd0" }
+  ],
+  chapters: {
+    1: "The Gem Map",
+    2: "Rose Lake",
+    3: "Pine Cave",
+    4: "Kite Hill",
+    5: "Plum Glade",
+    6: "Stone Bridge",
+    7: "Snow Hill",
+    8: "Bee Grove",
+    9: "Star Dome",
+    10: "Starlight Hill"
+  },
+  passages: {
+    1: [
+      "Miss Rose gave {rider} a map of ten gems.",
+      "{rider} and {unicorn} rode to the Pine Gate.",
+      "Under a stone, they found a pink gem!"
+    ],
+    2: [
+      "Kate and Luke came to help, and so did a small pup named Jessie. They all went to Rose Lake.",
+      "The lake was blue and calm. {unicorn} bent to take a sip.",
+      "A blue gem was shining in the water. {rider} dipped her hand in and grabbed it!"
+    ],
+    3: [
+      "The next gem was in Pine Cave. It was dark inside, so they went slow. {unicorn}'s horn made a soft glow.",
+      "On the wall was a note. It said, look for the gold glow. Jessie sniffed and led them on.",
+      "Jessie stopped and began to dig. Something gold was in the dirt. It was the third gem, and it shone like the sun."
+    ],
+    4: [
+      "Next, the map said Kite Hill. The wind was blowing hard. Luke made a kite from a bag. They all ran up the hill.",
+      "The kite rose up and up. Kate held the string and giggled. A clue was tied to the tail. It said, the gem is where the kite ends.",
+      "The kite came down on a tall stone. {rider} and {unicorn} rode up to look. A lilac gem sat on the stone. It was the fourth gem!"
+    ],
+    5: [
+      "The fifth gem was in Plum Glade. The trees there had sweet plums. Luke picked a bunch for a snack. Jessie ate one and made a funny face. Everyone laughed.",
+      "Kate spotted a ring of stones. In the middle was a tiny gate. It was too small for a kid or a unicorn. Then Jessie wiggled right through. She came back with a note in her mouth.",
+      "The note had a fun riddle. It said, look where the plums take a nap. Luke found a pile of plums by a log. Under the pile was a mint gem. Everyone cheered for Jessie."
+    ],
+    6: [
+      "The sixth gem was past Stone Bridge. The bridge was old and had a few gaps. {unicorn} stepped with care. Kate held Jessie so she would not slip. Luke made a joke to help them stay calm. They all got across just fine.",
+      "On the far side was a quiet stream. A fish hopped and made a splash. Jessie jumped back and let out a yelp. Everyone giggled. {rider} spotted a red glow in the water. It came from under a flat stone.",
+      "{unicorn} nudged the stone with her horn. It rolled over with a plop. There was the red gem, shining like a rose. {rider} gave it a gentle rub. It felt warm in her hand. She put it in the bag with the rest."
+    ],
+    7: [
+      "It was a cold day, and snow was falling. They went to Snow Hill to hunt for the next gem. {rider} wore a big pink hat. Luke made a snowman by the gate. Kate made a snow cube and put it on top. Jessie hopped in the snow and sneezed. {unicorn} blew puffs of mist from her nose.",
+      "The map was wet and hard to read. Kate wiped it and held it up. It said, slide down to find the gem. Luke and Kate rode a sled. {rider} and {unicorn} went the same way. The slope was long and the snow was soft. They slid and giggled all the way down.",
+      "At the bottom, the snow was bumpy. Jessie began to dig in one spot. Soon there was a pale blue shine. {rider} brushed off the snow. It was the seventh gem, a gem of ice. It glowed like a little moon. Everyone rode home with cold noses and big smiles."
+    ],
+    8: [
+      "The eighth gem was in Bee Grove. The trees there were tall and green. Tiny bees buzzed from flower to flower. Kate was a bit nervous, but the bees were gentle. {unicorn} stood still and let them rest on her mane. Luke hummed a little tune. The bees seemed to like it. Soon they flew in a line to a hive.",
+      "The hive was in an old tree. A kind bee flew up to {rider}. It dropped a dot of honey in her hand. {rider} tasted it and it was so sweet. The bee flew in a circle and then back to the hive. Jessie tried to follow it. Luke held her back with a hug. {rider} knew the bee was trying to help.",
+      "{rider} looked in the hole of the old tree. Something was shining in there. She reached in and felt a smooth stone. It was warm like a hug. The bees buzzed in a happy way. {rider} said thank you to every bee. Then she held up the eighth gem. It was the sun gem, round and bright."
+    ],
+    9: [
+      "The ninth gem was the hardest to find. The map said it was in the Star Dome. The dome sat on top of a high hill. They had to ride up a long, windy path. Kate held on to Luke. Luke held on to his unicorn. {rider} hummed a quiet tune to stay calm. {unicorn} climbed up and up with care. Soon the dome came in sight.",
+      "The Star Dome was made of glass. Inside, the night sky was painted on the roof. Tiny lights blinked like real stars. In the middle was a pool of still water. The lights shone in the water too. {rider} looked down into the pool. Something at the bottom was glowing. It was too deep to reach. Kate said they needed a plan.",
+      "Luke had a plan. He said they could use a long rope with a hook. Kate made a hook from a bent stick. {rider} dropped the rope into the pool. It was hard and she had to be calm. The rope slipped three times. On the fourth time, it caught the gem. {rider} pulled it up slow and steady. The moon gem was pale and bright, and she did not quit."
+    ],
+    10: [
+      "Nine gems were safe in {rider}'s bag. The map had one last mark, and it was at home. It showed Starlight Hill, right by the school. {rider} and {unicorn} rode back as the sun went down. Kate and Luke rode next to them. Jessie ran in front, wagging her tail. The hill was glowing pink and gold. Miss Rose stood at the top and waved. She was smiling, as if she knew a secret. {rider} felt her heart skip with joy.",
+      "Miss Rose held out a small box. It had ten slots, and nine were full. {rider} set each gem in its place. The pink gem, the blue gem, and the gold gem went in. Then the lilac gem, the mint gem, and the red gem. Last were the ice gem, the sun gem, and the moon gem. One slot was still empty. Everyone looked at {rider}. Miss Rose said the last gem was not in a cave or a lake. She said it would come to the one who was kind and brave.",
+      "{unicorn} bent down and touched her horn to the empty slot. A soft light began to glow. It grew into a rainbow gem, with every color in it. Kate gasped and Luke let out a cheer. Jessie hopped up and down. Miss Rose said {rider} had been kind and brave all week. That was the magic that woke the gem. {rider} hugged {unicorn} and smiled with happy tears. All ten gems were found at last. The stars came out and the whole hill shone."
+    ]
+  }
+};
+/* ======================== END OF SETUP (do not edit below) ======================== */
+
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+/* ---------- names come from the link, never the file ---------- */
+var TEMPLATE = JSON.parse(JSON.stringify(SETUP));
+function linkParam(name){
+  var m = new RegExp("[?&]"+name+"=([^&#]*)").exec(location.search || "");
+  if(!m) return "";
+  var v = m[1].replace(/\+/g," ");
+  try{ v = decodeURIComponent(v); }catch(e){}
+  return v;
+}
+function cleanName(raw, def){
+  var n = String(raw||"").replace(/[^A-Za-z \-']/g,"").replace(/\s+/g," ").trim().slice(0,20).trim();
+  return n || def;
+}
+function fillTokens(v, r, u){
+  if(typeof v === "string") return v.split("{rider}").join(r).split("{unicorn}").join(u);
+  if(Array.isArray(v)) return v.map(function(x){ return fillTokens(x, r, u); });
+  if(v && typeof v === "object"){ var o = {}; Object.keys(v).forEach(function(k){ o[k] = fillTokens(v[k], r, u); }); return o; }
+  return v;
+}
+function fillSetup(rider, unicorn){
+  var r = cleanName(rider, "Jade"), u = cleanName(unicorn, "Gem");
+  var f = fillTokens(TEMPLATE, r, u);
+  Object.keys(f).forEach(function(k){ SETUP[k] = f[k]; });
+  SETUP.character = u; SETUP.riderName = r;
+}
+fillSetup(linkParam("rider"), linkParam("unicorn"));
+var MAX_LEVEL = 10, PERFECTS_TO_LEVEL = 3, GAME_SECONDS = 30;
+var KEY = "unicorn-school.v1." + SETUP.id;
+
+/* colors from SETUP */
+Object.keys(SETUP.colors).forEach(function(k){ document.documentElement.style.setProperty("--"+k, SETUP.colors[k]); });
+
+/* ---------- state ---------- */
+var state = { level:1, perfect:0, used:{}, totalWords:0, stars:0, lastIdx:{}, scene:{}, gems:0 };
+var resume = false;   /* true right after loading a saved game: show the same scene again */
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s && typeof s === "object"){
+        state.level = Math.min(MAX_LEVEL, Math.max(1, s.level|0 || 1));
+        state.perfect = Math.min(PERFECTS_TO_LEVEL-1, Math.max(0, s.perfect|0));
+        state.used = (s.used && typeof s.used === "object") ? s.used : {};
+        state.totalWords = Math.max(0, s.totalWords|0);
+        state.stars = Math.max(0, s.stars|0);
+        state.gems = Math.min(MAX_LEVEL, Math.max(0, s.gems|0));
+        state.lastIdx = (s.lastIdx && typeof s.lastIdx === "object") ? s.lastIdx : {};
+        state.scene = (s.scene && typeof s.scene === "object") ? s.scene : {};
+        resume = true;
+      }
+    }
+  }catch(e){ /* storage blocked: carry on without saving */ }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+var screens = ["prompt","record","listen","coach","banner","game"];
+function show(name){
+  screens.forEach(function(n){ $("s-"+n).classList.toggle("active", n===name); });
+  $("hud").style.display = (name==="game") ? "none" : "flex";
+  window.scrollTo(0,0);
+}
+function starIcon(on){
+  return '<svg class="starI'+(on?' on':'')+'" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l8.5 17.6 19.3 2.7-14 13.5 3.4 19.2L32 48l-17.2 9 3.4-19.2-14-13.5 19.3-2.7z" stroke="#e0b32a" stroke-width="2" stroke-linejoin="round"/></svg>';
+}
+function renderHud(){
+  $("lvl").textContent = "Level " + state.level;
+  var h = ""; for(var i=0;i<PERFECTS_TO_LEVEL;i++) h += starIcon(i < state.perfect);
+  $("stars").innerHTML = h;
+  var left = 3 - state.perfect;
+  $("playNext").textContent = "⭐ Star game with " + SETUP.character + " in " + left + " perfect read" + (left===1?"":"s");
+  $("stars").setAttribute("aria-label", state.perfect + " of 3 perfect reads");
+  $("totalN").textContent = state.totalWords;
+  var found = gemsFound(), g = "Gems found: " + found + " of " + MAX_LEVEL + " ";
+  SETUP.gems.forEach(function(gm, k){ g += gemIcon(k < found ? gm.color : ""); });
+  $("gemBar").innerHTML = g;
+  $("gemBar").setAttribute("aria-label", "Gems found: " + found + " of " + MAX_LEVEL);
+}
+function gemsFound(){ return Math.min(MAX_LEVEL, Math.max(state.gems|0, state.level-1)); }
+function gemIcon(color){
+  return '<svg class="gemI" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16l6 8-14 17L2 12z" fill="'+(color||"#ece4f7")+'" stroke="'+(color?"#7a4fb0":"#cdbfe3")+'" stroke-width="2" stroke-linejoin="round"/>'+(color?'<path d="M2 12h28M11 4l-3 8 8 17 8-17-3-8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>':"")+'</svg>';
+}
+function unicornSVG(){
+  return '<svg class="uni" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+SETUP.character+' the unicorn">'+
+  '<ellipse cx="100" cy="176" rx="60" ry="10" fill="rgba(80,50,140,.12)"/>'+
+  /* rainbow mane, left and right */
+  '<path d="M52 58 C8 62 0 130 30 168 C50 148 58 110 62 78Z" fill="#ff8fb1"/>'+
+  '<path d="M56 64 C22 72 16 122 38 152 C52 134 58 104 62 82Z" fill="#ffd36b"/>'+
+  '<path d="M58 72 C36 84 32 116 46 138 C56 122 60 102 62 88Z" fill="#8fd9c4"/>'+
+  '<path d="M148 58 C192 62 200 130 170 168 C150 148 142 110 138 78Z" fill="#ff8fb1"/>'+
+  '<path d="M144 64 C178 72 184 122 162 152 C148 134 142 104 138 82Z" fill="#ffd36b"/>'+
+  '<path d="M142 72 C164 84 168 116 154 138 C144 122 140 102 138 88Z" fill="#8fd9c4"/>'+
+  /* ears */
+  '<path d="M60 62 L56 22 L88 46Z" fill="#fff" stroke="#e4d9f7" stroke-width="3" stroke-linejoin="round"/><path d="M62 54 L60 33 L78 46Z" fill="#ffc3d8"/>'+
+  '<path d="M140 62 L144 22 L112 46Z" fill="#fff" stroke="#e4d9f7" stroke-width="3" stroke-linejoin="round"/><path d="M138 54 L140 33 L122 46Z" fill="#ffc3d8"/>'+
+  /* head */
+  '<circle cx="100" cy="104" r="56" fill="#fff" stroke="#e4d9f7" stroke-width="3"/>'+
+  /* horn */
+  '<path d="M100 0 L87 56 L113 56Z" fill="#ffd24a" stroke="#e0a91c" stroke-width="2" stroke-linejoin="round"/>'+
+  '<path d="M94 30 L106 24 M92 40 L108 34 M90 49 L110 43" stroke="#e0a91c" stroke-width="2.5" stroke-linecap="round"/>'+
+  /* forelock curls */
+  '<path d="M72 62 C80 44 100 50 100 62 C100 48 122 44 130 62 C118 56 108 66 100 70 C92 66 82 56 72 62Z" fill="#ff8fb1"/>'+
+  '<circle cx="86" cy="62" r="6" fill="#c9a7f2"/><circle cx="116" cy="62" r="6" fill="#8fd9c4"/>'+
+  /* muzzle */
+  '<ellipse cx="100" cy="132" rx="30" ry="21" fill="#ffeef5"/>'+
+  '<circle cx="90" cy="130" r="3" fill="#d58aa8"/><circle cx="110" cy="130" r="3" fill="#d58aa8"/>'+
+  '<path d="M88 141 C95 150 105 150 112 141" stroke="#8a5a7a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
+  /* eyes and cheeks */
+  '<circle cx="76" cy="100" r="10" fill="#45346b"/><circle cx="124" cy="100" r="10" fill="#45346b"/>'+
+  '<circle cx="79" cy="96" r="3.6" fill="#fff"/><circle cx="127" cy="96" r="3.6" fill="#fff"/>'+
+  '<circle cx="62" cy="122" r="8" fill="#ffb3cb" opacity=".8"/><circle cx="138" cy="122" r="8" fill="#ffb3cb" opacity=".8"/>'+
+  '</svg>';
+}
+function starSVG(){
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l8.5 17.6 19.3 2.7-14 13.5 3.4 19.2L32 48l-17.2 9 3.4-19.2-14-13.5 19.3-2.7z" fill="#ffe27a" stroke="#f0b92a" stroke-width="3" stroke-linejoin="round"/></svg>';
+}
+
+/* ---------- passages ---------- */
+var current = { level:1, idx:-1, text:"", words:[] };
+function nextPassage(){
+  var lvl = state.level;
+  var list = SETUP.passages[lvl];
+  var idx;
+  if(SETUP.sequence){
+    /* story mode: scene 1, 2, 3 IN ORDER, then loop back to scene 1 */
+    var seen = (state.scene[lvl] != null) ? (state.scene[lvl]|0) : -1;
+    if(resume && seen >= 0 && seen < list.length) idx = seen;      /* reopened: same scene again */
+    else idx = (seen + 1) % list.length;
+    state.scene[lvl] = idx;
+    state.lastIdx[lvl] = idx;
+  } else {
+    var used = state.used[lvl] = (state.used[lvl] || []).filter(function(i){ return i>=0 && i<list.length; });
+    var last = (state.lastIdx[lvl] != null) ? state.lastIdx[lvl] : -1;
+    var fresh = [];
+    for(var i=0;i<list.length;i++) if(used.indexOf(i) < 0 && i !== last) fresh.push(i);
+    if(!fresh.length){            /* used them all: start the cycle again, still never the same one back to back */
+      used = state.used[lvl] = [];
+      for(var j=0;j<list.length;j++) if(j !== last) fresh.push(j);
+      if(!fresh.length) fresh.push(0);
+    }
+    idx = pick(fresh);
+    used.push(idx);
+    state.lastIdx[lvl] = idx;
+  }
+  resume = false;
+  current.level = lvl; current.idx = idx; current.text = list[idx];
+  current.words = list[idx].split(/\s+/).filter(Boolean);   /* punctuation stays attached to its word */
+  $("chapterTitle").textContent = "Chapter " + lvl + ": " + ((SETUP.chapters && SETUP.chapters[lvl]) || "");
+  $("sceneNo").textContent = SETUP.sequence ? ("Scene " + (idx+1) + " of " + list.length) : "";
+  save();
+}
+
+/* ---------- practice flow ---------- */
+var recorder = null, stream = null, chunks = [], audioURL = null, haveRecording = false;
+
+function startPractice(){
+  clearTimers();
+  nextPassage();
+  renderHud();
+  $("recPassage").textContent = current.text;
+  if(icanDone){ $("btnReady").onclick(); return; }   /* the I can sentence is once per visit */
+  show("prompt");
+}
+/* "I can" sentence: she taps it, confetti falls and the unicorn dances, then on to reading */
+var icanDone = false;
+$("btnICan").onclick = function(){
+  icanDone = true;
+  var p = $("party"), colors = ["#f2b84b","#ef7c8e","#6fc3a8","#7aa7ff","#ffd35c","#c48bff"], h = '<div class="dancer">'+unicornSVG()+'</div>';
+  for(var i=0;i<60;i++){
+    h += '<span class="cf" style="left:'+(Math.random()*100)+'%;background:'+colors[i%colors.length]+';animation-duration:'+(1.4+Math.random()*1.4)+'s;animation-delay:'+(Math.random()*.4)+'s"></span>';
+  }
+  p.innerHTML = h; p.classList.add("on");
+  $("btnICan").disabled = true;
+  setTimeout(function(){ p.classList.remove("on"); p.innerHTML = ""; $("btnICan").disabled = false; $("btnReady").onclick(); }, 2400);
+};
+$("btnReady").onclick = function(){
+  haveRecording = false;
+  $("recPassage").textContent = current.text;
+  setMicIdle();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
+    readNoMic(); return;       /* no mic support: read here first, then coach */
+  }
+  show("record");
+};
+function readNoMic(){
+  /* no recording: she still reads the whole passage on THIS screen, then moves to the coach screen */
+  show("record");
+  $("mic").style.display = "none";
+  $("recPassage").style.visibility = "visible";
+  $("recHint").textContent = "Read the whole thing out loud. Then tap I read it all.";
+  $("btnReadDone").hidden = false;
+}
+$("btnReadDone").onclick = function(){ $("btnReadDone").hidden = true; goCoach(false); };
+function setMicIdle(){
+  $("mic").style.display = "";
+  $("btnReadDone").hidden = true;
+  $("recPassage").style.visibility = "hidden";   /* words stay hidden until she taps the mic */
+  $("mic").classList.remove("rec");
+  $("mic").dataset.state = "idle";
+  $("recHint").textContent = SETUP.prompts.recordHint;
+}
+$("mic").onclick = function(){
+  if($("mic").dataset.state === "rec"){ if(recorder && recorder.state !== "inactive") recorder.stop(); return; }
+  /* PRIVACY: the recording stays in this browser (a local Blob URL used only for playback).
+     It is never uploaded or sent anywhere. Nothing on screen needs to say so. */
+  /* Reuse one mic stream for the whole visit, so the browser asks for the mic only once */
+  var live = stream && stream.getAudioTracks().some(function(t){ return t.readyState === "live"; });
+  (live ? Promise.resolve(stream) : navigator.mediaDevices.getUserMedia({audio:true})).then(function(s){
+    stream = s; chunks = [];
+    try{ recorder = new MediaRecorder(stream); }catch(e){ releaseStream(); readNoMic(); return; }
+    recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+    recorder.onstop = function(){
+      var type = recorder.mimeType || "audio/webm";
+      var blob = new Blob(chunks, {type:type});
+      if(audioURL){ try{ URL.revokeObjectURL(audioURL); }catch(e){} }
+      if(blob.size > 0){
+        audioURL = URL.createObjectURL(blob);
+        haveRecording = true;
+        goCoach(true);   /* straight to: listen as Coach and tap the words */
+      } else { readNoMic(); }
+    };
+    recorder.start();
+    $("recPassage").style.visibility = "visible";   /* now she sees the words */
+    $("mic").classList.add("rec"); $("mic").dataset.state = "rec";
+    $("recHint").textContent = SETUP.prompts.recordingHint;
+  }).catch(function(){ readNoMic(); });      /* denied or no mic: read here first, then coach */
+};
+function releaseStream(){
+  if(stream){ stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); stream = null; }
+}
+function goListen(){
+  var a = $("aud"); a.src = audioURL;
+  $("btnPlay").textContent = "Play";
+  show("listen");
+}
+$("btnPlay").onclick = function(){
+  var a = $("aud");
+  if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay").textContent = "Stop"; }
+  else { a.pause(); $("btnPlay").textContent = "Play"; }
+};
+$("aud").onended = function(){ $("btnPlay").textContent = "Play"; $("btnPlay2").textContent = "▶ Play my reading"; };
+$("btnToCoach").onclick = function(){ try{ $("aud").pause(); }catch(e){} goCoach(true); };
+
+function coachLabel(){ var m = /[?&]coach=([^&#]+)/.exec(location.search); var n = m ? decodeURIComponent(m[1].replace(/\+/g," ")).slice(0,20) : ""; return n ? "Coach " + n : "Reading Coach"; }
+$("btnPlay2").onclick = function(){
+  var a = $("aud"); if(!a.src) return;
+  $("chips").classList.remove("locked"); $("btnDone").disabled = false;
+  if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay2").textContent = "■ Stop"; }
+  else { a.pause(); $("btnPlay2").textContent = "▶ Play my reading"; }
+};
+function goCoach(recorded){
+  $("coachName").textContent = coachLabel();
+  var locked = false;
+  if(recorded && audioURL){ $("aud").src = audioURL; $("btnPlay2").hidden = false; $("btnPlay2").textContent = "▶ Play my reading"; locked = true; }
+  else { $("btnPlay2").hidden = true; }
+  $("coachLine").textContent = recorded ? SETUP.prompts.coachRecorded : SETUP.prompts.coachNoMic;
+  var box = $("chips"); box.innerHTML = "";
+  current.words.forEach(function(w){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "word"; b.textContent = w;
+    b.setAttribute("aria-pressed","false");
+    b.onclick = function(){
+      var on = !b.classList.contains("gold");
+      b.classList.toggle("gold", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    };
+    box.appendChild(b);
+  });
+  $("chips").classList.toggle("locked", locked); $("btnDone").disabled = locked;
+  show("coach");
+}
+$("btnDone").onclick = function(){
+  try{ $("aud").pause(); }catch(e){}
+  var gold = document.querySelectorAll("#chips .word.gold").length;
+  finishRead(gold, current.words.length);
+};
+
+/* ---------- results ---------- */
+function finishRead(gold, total){
+  state.totalWords += gold;                 /* the running total only ever grows */
+  if(gold >= total && total > 0){
+    state.perfect++;
+    if(state.perfect >= PERFECTS_TO_LEVEL){
+      var leveled = state.level < MAX_LEVEL, doneLevel = state.level;
+      var newGem = state.gems < doneLevel;                    /* first time finishing this chapter: a new gem */
+      state.gems = Math.max(state.gems, doneLevel);
+      if(leveled){ state.level++; delete state.scene[state.level]; }   /* next chapter starts at scene 1 */
+      state.perfect = 0;
+      save(); renderHud();
+      banner({
+        title: leveled ? SETUP.levelUpPhrase.replace("{n}", state.level) : SETUP.topLevelPhrase,
+        sub: newGem ? SETUP.gemFoundPhrase.replace("{gem}", SETUP.gems[doneLevel-1].name) : (leveled ? "" : SETUP.allGemsPhrase), button: "Keep going", onNext: openGate
+      });
+    } else {
+      save(); renderHud();
+      banner({ title: pick(SETUP.perfectPhrases), sub: "", button: "Next scene", onNext: startPractice });
+    }
+  } else {
+    save(); renderHud();
+    banner({
+      title: gold > 0 ? SETUP.partialPhrase.replace("{n}", gold + (gold===1 ? " word" : " words")) : SETUP.partialZero,
+      sub: "", button: "Go", onNext: startPractice
+    });
+  }
+}
+
+/* ---------- banners ---------- */
+var timers = [];
+function later(fn, ms){ var t = setTimeout(fn, ms); timers.push(t); return t; }
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+function banner(o){
+  clearTimers();
+  $("bannerUni").innerHTML = unicornSVG();
+  $("bTitle").textContent = o.title;
+  $("bSub").textContent = o.sub || "";
+  $("bSub").style.display = o.sub ? "block" : "none";
+  var btn = $("bBtn");
+  btn.textContent = o.button;
+  var fired = false;
+  function go(){ if(fired) return; fired = true; clearTimers(); o.onNext(); }
+  btn.onclick = go;
+  if(o.auto) later(go, o.auto);
+  show("banner");
+}
+function openGate(){
+  banner({ title: SETUP.gatePhrase, sub: "", button: "Play now", onNext: startGame, auto: 2000 });
+}
+
+/* ---------- game: Stars for Gem (30 seconds, then straight back to reading) ---------- */
+var game = { running:false, stars:[], caught:0, raf:0, endAt:0, lastT:0, spawnIn:0, tick:null };
+function startGame(){
+  clearTimers();
+  $("gameUni").innerHTML = unicornSVG();
+  var arena = $("arena");
+  Array.prototype.slice.call(arena.querySelectorAll(".fstar")).forEach(function(n){ n.remove(); });
+  game.stars = []; game.caught = 0; game.running = true;
+  game.endAt = Date.now() + GAME_SECONDS*1000;
+  game.lastT = performance.now(); game.spawnIn = 0.3;
+  updateGameHud();
+  show("game");
+  game.raf = requestAnimationFrame(loop);
+  clearInterval(game.tick);
+  game.tick = setInterval(updateGameHud, 250);
+}
+function updateGameHud(){
+  var left = Math.max(0, Math.ceil((game.endAt - Date.now())/1000));
+  $("gTime").textContent = Math.floor(left/60) + ":" + ("0"+(left%60)).slice(-2);
+  $("gStars").textContent = "Stars for " + SETUP.character + ": " + game.caught;
+  if(game.running && Date.now() >= game.endAt) endGame();
+}
+function spawnStar(){
+  var arena = $("arena"), w = arena.clientWidth;
+  var el = document.createElement("div");
+  el.className = "fstar"; el.innerHTML = starSVG();
+  var b = { el:el, x: 50 + Math.random()*(w-100), y:-40, vy: 70 + Math.random()*70 + Math.min(40, game.caught*1.2), done:false };
+  el.style.left = b.x+"px"; el.style.top = b.y+"px";
+  el.addEventListener("pointerdown", function(ev){ ev.preventDefault(); catchStar(b); });
+  arena.appendChild(el); game.stars.push(b);
+}
+function catchStar(b){
+  if(b.done || !game.running) return;
+  b.done = true; game.caught++;
+  var arena = $("arena");
+  b.el.classList.add("caught");
+  b.el.style.left = (arena.clientWidth/2)+"px";
+  b.el.style.top = (arena.clientHeight-50)+"px";
+  setTimeout(function(){ if(b.el.parentNode) b.el.remove(); }, 350);
+  updateGameHud();
+}
+function loop(t){
+  if(!game.running) return;
+  var dt = Math.min(0.05, (t - game.lastT)/1000); game.lastT = t;
+  var h = $("arena").clientHeight;
+  game.spawnIn -= dt;
+  if(game.spawnIn <= 0){ spawnStar(); game.spawnIn = 0.7 + Math.random()*0.6; }
+  game.stars.forEach(function(b){
+    if(b.done) return;
+    b.y += b.vy*dt; b.el.style.top = b.y+"px";
+    if(b.y > h + 50){ b.done = true; b.el.remove(); }   /* a star that lands is simply gone: no miss count */
+  });
+  game.stars = game.stars.filter(function(b){ return !b.done || b.el.parentNode; });
+  game.raf = requestAnimationFrame(loop);
+}
+function endGame(){
+  if(!game.running){ /* allow the tester hook to force the end screen */ }
+  game.running = false;
+  cancelAnimationFrame(game.raf); clearInterval(game.tick);
+  state.stars += game.caught; game.caught = 0;
+  save();
+  banner({
+    title: SETUP.thanksPhrase,
+    sub: "Back to the story",
+    button: "Back to reading",
+    onNext: startPractice,
+    auto: 1500
+  });
+}
+
+/* ---------- start ---------- */
+load();
+/* ?level=N in the link starts at that level */
+(function(){ var m = /[?&]level=(\d+)/.exec(location.search || ""); if(m){ var n = Math.max(1, Math.min(MAX_LEVEL, +m[1])); if(n !== state.level){ state.level = n; state.perfect = 0; delete state.scene[n]; resume = false; save(); } } })();
+renderHud();
+startPractice();
+
+/* hidden test hook so a tester can drive the loop without a mic */
+window.__ladder = {
+  state: state,
+  SETUP: SETUP,
+  fill: fillSetup,
+  applyLevel: function(n){ state.level = Math.max(1, Math.min(MAX_LEVEL, n|0)); state.perfect = 0; delete state.scene[state.level]; resume = false; save(); renderHud(); },
+  getCurrent: function(){ return current; },
+  forcePerfect: function(){
+    if(!current.words.length) nextPassage();
+    finishRead(current.words.length, current.words.length);
+  },
+  endGame: function(){ if(!$("s-game").classList.contains("active")) startGame(); endGame(); },
+  setLevel: function(n){
+    state.level = Math.min(MAX_LEVEL, Math.max(1, n|0)); state.perfect = 0; delete state.scene[state.level];
+    save(); startPractice();
+  }
+};
+})();
+</script>
+</body>
+</html>
