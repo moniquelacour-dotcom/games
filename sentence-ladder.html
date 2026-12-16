@@ -71,7 +71,6 @@ h2{font-size:clamp(30px,5vw,44px)}
   <!-- a. self-check prompt -->
   <section class="screen" id="s-prompt">
     <button class="card ican" id="btnICan" type="button"><div class="big-q">I can read <span class="only">only</span> the words on the page.</div><div class="ican-tap">Tap it and say it!</div></button>
-    <label class="coachset">My coach name: <input id="coachIn" maxlength="20" placeholder="your name" autocomplete="off"></label>
     <button class="btn" id="btnReady" hidden>Ready</button>
     <div id="party" aria-hidden="true"></div>
   </section>
@@ -486,9 +485,7 @@ $("btnPlay").onclick = function(){
 $("aud").onended = function(){ $("btnPlay").textContent = "Play"; $("btnPlay2").textContent = "▶ Play my reading"; };
 $("btnToCoach").onclick = function(){ try{ $("aud").pause(); }catch(e){} goCoach(true); };
 
-function coachLabel(){ var n=($("coachIn").value||"").trim(); try{ n = n || localStorage.getItem("reading-ladder.coach")||""; }catch(e){} return n ? "Coach " + n : "Coach"; }
-try{ $("coachIn").value = localStorage.getItem("reading-ladder.coach")||""; }catch(e){}
-$("coachIn").oninput = function(){ try{ localStorage.setItem("reading-ladder.coach", $("coachIn").value.trim()); }catch(e){} };
+function coachLabel(){ var m = /[?&]coach=([^&#]+)/.exec(location.search); var n = m ? decodeURIComponent(m[1].replace(/\+/g," ")).slice(0,20) : ""; return n ? "Coach " + n : "Reading Coach"; }
 $("btnPlay2").onclick = function(){
   var a = $("aud"); if(!a.src) return;
   $("chips").classList.remove("locked"); $("btnDone").disabled = false;
