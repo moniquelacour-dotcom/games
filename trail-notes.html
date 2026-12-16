@@ -86,6 +86,7 @@ h1{font-size:clamp(28px,6.5vw,40px);font-weight:800;letter-spacing:-.02em;line-h
 .lock .sent{cursor:default}
 .lock .sent:hover{outline:none}
 .sent.miss{outline:3px dashed var(--ink2);outline-offset:1px}
+.sent.also{opacity:.55}
 .sent.bad{text-decoration:line-through;opacity:.7}
 .sent.ev{box-shadow:0 0 0 3px #ffb27a}
 .tag{font-style:normal;font-family:var(--m);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 7px;margin-right:5px;vertical-align:2px}
@@ -362,6 +363,7 @@ function start(id){
 }
 const go=step=>{Object.assign(S.cur,{step,sel:null,done:false,order:null,lsel:null});save();render();window.scrollTo({top:0,behavior:"smooth"});};
 
+const markOk=(s,k)=>!!s[1]&&(k===s[1]||(k==="d"&&s[1]==="b"));
 function secHtml(a,si,mode){
   /* mode: "mark" tap to mark | "check" show answer key | "show" student's marks (key-corrected) | "proof" tap evidence */
   const sec=a.secs[si],mk=S.cur.marks[si]||{},pr=S.cur.proof[si];
@@ -370,11 +372,12 @@ function secHtml(a,si,mode){
   sec.s.forEach((s,i)=>{
     if(s[2]&&i>0)h+=`</p><p>`;
     let k=mode==="check"||mode==="show"||mode==="proof"?(mode==="check"?mk[i]:(s[1]||"")):mk[i];
-    if(mode==="check"&&s[1]&&mk[i]!==s[1])k=s[1];
+    if(mode==="check"&&s[1]&&!markOk(s,mk[i]))k=s[1];
     const p=k&&PENS[k];let st=p?` style="background:${p.color};color:${p.ink}"`:"",cls="sent",tag="";
     if(mode==="check"){
-      if(s[1]&&mk[i]!==s[1])cls+=" miss";else if(!s[1]&&mk[i])cls+=" bad";
-      const t=s[1]||mk[i];if(t)tag=`<span class="tag" style="background:${PENS[t].color};color:${PENS[t].ink}">${esc(s[1]?PENS[t].name:"not "+PENS[t].name)}</span>`;
+      const wrong=mk[i]&&!markOk(s,mk[i]),also=s[1]&&!mk[i];
+      if(wrong)cls+=" bad";else if(also)cls+=" also";
+      const t=wrong?mk[i]:(mk[i]||s[1]);if(t)tag=`<span class="tag" style="background:${PENS[t].color};color:${PENS[t].ink}">${esc(wrong?"not "+PENS[t].name:(also?"also works":PENS[t].name))}</span>`;
     }
     if(mode==="proof"&&pr&&pr.pick===i)cls+=" ev";
     if(pr&&pr.shown&&sec.gq.proof.indexOf(i)>-1)cls+=" ev";
@@ -391,15 +394,15 @@ function viewSection(){
   let h=`<div class="card"><div class="meta"><span class="ty">${esc(a.title)}</span><span>Section ${si+1} of ${N} &middot; ${stepName}</span></div>${bar()}`;
   if(c.step==="mark"){
     h+=`<div class="strat"><p><b>Big idea</b> = the one sentence the whole section is about. <b>Key details</b> = the facts that back it up. Fun facts and hooks get no mark.</p></div>
-      <p class="ask">Mark <b>1 Big idea</b> and the <b>Key details</b>. Leave the rest.</p>
+      <p class="ask">Mark the <b>Big idea</b> and at least <b>1 Key detail</b>. One right mark of each is full credit.</p>
       <div class="pens">${Object.keys(PENS).map(k=>`<button data-pen="${k}" class="${c.pen===k?"sel":""}" style="background:${PENS[k].color};color:${PENS[k].ink}">${PENS[k].name}</button>`).join("")}</div>
       <p class="hint" id="hint">${c.pen?"Tap a sentence to mark it. Tap again to undo.":"Pick a marker, then tap a sentence."}</p>
       ${secHtml(a,si,"mark")}
       <div class="row"><button class="big" id="doneMark" ${Object.keys(c.marks[si]||{}).length?"":"disabled"}>Done marking</button>
       <button class="big ghost" id="say">&#128266; Read it to me</button><button class="big ghost" id="home">Back</button></div>`;
   }else if(c.step==="check"){
-    const mk=c.marks[si]||{},need=sec.s.filter(s=>s[1]).length,found=sec.s.filter((s,i)=>s[1]&&mk[i]===s[1]).length,extra=sec.s.filter((s,i)=>!s[1]&&mk[i]).length;
-    h+=secHtml(a,si,"check")+`<div class="flash ${found===need&&!extra?"yes":"no"}">You found <b>${found} of ${need}</b>.${found<need?" Dashed = ones you missed.":""}${extra?" Crossed out = no mark needed.":""}${found===need&&!extra?" &#127881;":""} Marks don't cost points. They're your map for the questions.</div>
+    const mk=c.marks[si]||{},idx=Object.keys(mk).map(Number),good=idx.filter(i=>markOk(sec.s[i],mk[i])).length,off=idx.length-good,full=good>0&&!off;
+    h+=secHtml(a,si,"check")+`<div class="flash ${full?"yes":"no"}">${full?"<b>Full credit.</b> Your marks are right. &#127881;":"<b>"+good+" of "+idx.length+"</b> marks are right. Crossed out = not a Big idea or Key detail."} Faded ones also work, but you don't need them. Marks don't cost points.</div>
       <div class="row"><button class="big" id="toLabel">Next: name this section</button></div>`;
   }else if(c.step==="label"){
     if(!c.order)c.order=shuffle(3);
