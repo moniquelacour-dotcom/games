@@ -155,7 +155,7 @@ const ARTICLES = [
           ["Food is piled up in one place.", "This reverses the comparison. The plates sit miles from each other, not together."],
           ["People set food out on tables for the horses.", "Nobody serves the horses. The comparison is about how far apart the food and water are."],
           ["There is no food or water anywhere in the desert.", "The text says the land still feeds the horses. The food is there, just far apart."]],
-      proof: [2, 4] } },
+      proof: [2, 3, 4, 5] } },
   { h: "Ponies on a Barrier Island",
     s: [
      ["Far from the desert, wild ponies live on Assateague Island, off the coasts of Maryland and Virginia.", "d"],
@@ -363,7 +363,7 @@ function start(id){
 }
 const go=step=>{Object.assign(S.cur,{step,sel:null,done:false,order:null,lsel:null});save();render();window.scrollTo({top:0,behavior:"smooth"});};
 
-const markOk=(s,k)=>!!s[1]&&(k===s[1]||(k==="d"&&s[1]==="b"));
+const markOk=(s,k)=>!!s[1];
 function secHtml(a,si,mode){
   /* mode: "mark" tap to mark | "check" show answer key | "show" student's marks (key-corrected) | "proof" tap evidence */
   const sec=a.secs[si],mk=S.cur.marks[si]||{},pr=S.cur.proof[si];
@@ -377,7 +377,7 @@ function secHtml(a,si,mode){
     if(mode==="check"){
       const wrong=mk[i]&&!markOk(s,mk[i]),also=s[1]&&!mk[i];
       if(wrong)cls+=" bad";else if(also)cls+=" also";
-      const t=wrong?mk[i]:(mk[i]||s[1]);if(t)tag=`<span class="tag" style="background:${PENS[t].color};color:${PENS[t].ink}">${esc(wrong?"not "+PENS[t].name:(also?"also works":PENS[t].name))}</span>`;
+      const t=wrong?mk[i]:s[1];if(t)tag=`<span class="tag" style="background:${PENS[t].color};color:${PENS[t].ink}">${esc(wrong?"not "+PENS[t].name:(also?"also works":PENS[s[1]].name))}</span>`;
     }
     if(mode==="proof"&&pr&&pr.pick===i)cls+=" ev";
     if(pr&&pr.shown&&sec.gq.proof.indexOf(i)>-1)cls+=" ev";
@@ -401,8 +401,8 @@ function viewSection(){
       <div class="row"><button class="big" id="doneMark" ${Object.keys(c.marks[si]||{}).length?"":"disabled"}>Done marking</button>
       <button class="big ghost" id="say">&#128266; Read it to me</button><button class="big ghost" id="home">Back</button></div>`;
   }else if(c.step==="check"){
-    const mk=c.marks[si]||{},idx=Object.keys(mk).map(Number),good=idx.filter(i=>markOk(sec.s[i],mk[i])).length,off=idx.length-good,full=good>0&&!off;
-    h+=secHtml(a,si,"check")+`<div class="flash ${full?"yes":"no"}">${full?"<b>Full credit.</b> Your marks are right. &#127881;":"<b>"+good+" of "+idx.length+"</b> marks are right. Crossed out = not a Big idea or Key detail."} Faded ones also work, but you don't need them. Marks don't cost points.</div>
+    const mk=c.marks[si]||{},idx=Object.keys(mk).map(Number),good=idx.filter(i=>markOk(sec.s[i],mk[i])).length,off=idx.length-good,gotB=idx.some(i=>sec.s[i][1]==="b"),gotD=idx.some(i=>sec.s[i][1]==="d"),full=gotB&&gotD&&!off;
+    h+=secHtml(a,si,"check")+`<div class="flash ${full?"yes":"no"}">${full?"<b>Full credit.</b> Your marks are right. &#127881;":(off?"<b>"+good+" of "+idx.length+"</b> marks are right. Crossed out = not a Big idea or Key detail. ":"<b>Your marks are right.</b> ")+(!gotB?"The Big idea is shown in purple. ":"")+(!gotD?"A Key detail is shown in blue. ":"")} Faded ones also work, but you don't need them. Marks don't cost points.</div>
       <div class="row"><button class="big" id="toLabel">Next: name this section</button></div>`;
   }else if(c.step==="label"){
     if(!c.order)c.order=shuffle(3);
