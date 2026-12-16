@@ -71,6 +71,7 @@ h2{font-size:clamp(30px,5vw,44px)}
   <!-- a. self-check prompt -->
   <section class="screen" id="s-prompt">
     <button class="card ican" id="btnICan" type="button"><div class="big-q">I can read <span class="only">only</span> the words on the page.</div><div class="ican-tap">Tap it and say it!</div></button>
+    <label class="coachset">My coach name: <input id="coachIn" maxlength="20" placeholder="your name" autocomplete="off"></label>
     <button class="btn" id="btnReady" hidden>Ready</button>
     <div id="party" aria-hidden="true"></div>
   </section>
@@ -79,6 +80,8 @@ h2{font-size:clamp(30px,5vw,44px)}
     .ican:active{transform:scale(.98)}
     .only{font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;color:#e0457b;font-size:1.25em;text-decoration:underline wavy #f2b84b;text-underline-offset:6px}
     .playnext{font-size:15px;color:#7a5a2c;font-weight:700}
+    .coachset{display:block;margin:14px auto 0;font-size:20px;text-align:center}
+    .coachset input{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #f2b84b;width:10em}
     .ican-tap{margin-top:10px;font-size:20px;color:#b06a1c}
     #party{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;overflow:hidden}
     #party.on{display:block}
@@ -105,6 +108,8 @@ h2{font-size:clamp(30px,5vw,44px)}
 
   <!-- d. be your own reading coach -->
   <section class="screen coach" id="s-coach">
+    <h2 id="coachName">Coach</h2>
+    <button class="btn alt" id="btnPlay2" hidden>▶ Play my reading</button>
     <p class="sub" id="coachLine"></p>
     <div class="card"><div class="passage" id="chips"></div></div>
     <button class="btn" id="btnDone">Done</button>
@@ -120,7 +125,7 @@ h2{font-size:clamp(30px,5vw,44px)}
 
   <!-- game -->
   <section class="screen" id="s-game">
-    <div id="gameTop"><span id="gTime">2:00</span><span id="gBones">Bones for Echo: 0</span></div>
+    <div id="gameTop"><span id="gTime">0:30</span><span id="gBones">Bones for Echo: 0</span></div>
     <div id="arena"><div class="echoSpot" id="gameEcho"></div></div>
   </section>
 </div>
@@ -163,8 +168,8 @@ const SETUP = {
   prompts: {
     ready: "I can read only the words on the page.",
     recordHint: "Tap the mic first. Then your words will show up.",
-    recordingHint: "Read it out loud. Tap the mic again when you finish.",
-    coachRecorded: "Tap each word you read just right.",
+    recordingHint: "Read the whole thing out loud. Then tap the mic.",
+    coachRecorded: "Play your reading. Tap each word you hear just right.",
     coachNoMic: "Read it out loud, then tap each word you read just right."
   },
   passages: {
@@ -300,7 +305,7 @@ const SETUP = {
 (function(){
 "use strict";
 var $ = function(id){ return document.getElementById(id); };
-var MAX_LEVEL = 10, PERFECTS_TO_LEVEL = 3, GAME_SECONDS = 120;
+var MAX_LEVEL = 10, PERFECTS_TO_LEVEL = 3, GAME_SECONDS = 30;
 var KEY = "reading-ladder.v1." + SETUP.id;
 
 /* colors from SETUP */
@@ -443,7 +448,7 @@ $("mic").onclick = function(){
       if(blob.size > 0){
         audioURL = URL.createObjectURL(blob);
         haveRecording = true;
-        goListen();
+        goCoach(true);   /* straight to: listen as Coach and tap the words */
       } else { goCoach(false); }
     };
     recorder.start();
@@ -465,10 +470,21 @@ $("btnPlay").onclick = function(){
   if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay").textContent = "Stop"; }
   else { a.pause(); $("btnPlay").textContent = "Play"; }
 };
-$("aud").onended = function(){ $("btnPlay").textContent = "Play"; };
+$("aud").onended = function(){ $("btnPlay").textContent = "Play"; $("btnPlay2").textContent = "▶ Play my reading"; };
 $("btnToCoach").onclick = function(){ try{ $("aud").pause(); }catch(e){} goCoach(true); };
 
+function coachLabel(){ var n=($("coachIn").value||"").trim(); try{ n = n || localStorage.getItem("reading-ladder.coach")||""; }catch(e){} return n ? "Coach " + n : "Coach"; }
+try{ $("coachIn").value = localStorage.getItem("reading-ladder.coach")||""; }catch(e){}
+$("coachIn").oninput = function(){ try{ localStorage.setItem("reading-ladder.coach", $("coachIn").value.trim()); }catch(e){} };
+$("btnPlay2").onclick = function(){
+  var a = $("aud"); if(!a.src) return;
+  if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay2").textContent = "■ Stop"; }
+  else { a.pause(); $("btnPlay2").textContent = "▶ Play my reading"; }
+};
 function goCoach(recorded){
+  $("coachName").textContent = coachLabel();
+  if(recorded && audioURL){ $("aud").src = audioURL; $("btnPlay2").hidden = false; $("btnPlay2").textContent = "▶ Play my reading"; }
+  else { $("btnPlay2").hidden = true; }
   $("coachLine").textContent = recorded ? SETUP.prompts.coachRecorded : SETUP.prompts.coachNoMic;
   var box = $("chips"); box.innerHTML = "";
   current.words.forEach(function(w){
@@ -485,6 +501,7 @@ function goCoach(recorded){
   show("coach");
 }
 $("btnDone").onclick = function(){
+  try{ $("aud").pause(); }catch(e){}
   var gold = document.querySelectorAll("#chips .word.gold").length;
   finishRead(gold, current.words.length);
 };
@@ -538,7 +555,7 @@ function openGate(){
   banner({ title: SETUP.gatePhrase, sub: "", button: "Play now", onNext: startGame, auto: 2000 });
 }
 
-/* ---------- game: Bone Catch (max 2 minutes, game play only) ---------- */
+/* ---------- game: Bone Catch (30 seconds, then straight back to reading) ---------- */
 var game = { running:false, bones:[], caught:0, raf:0, endAt:0, lastT:0, spawnIn:0, tick:null };
 function startGame(){
   clearTimers();
@@ -604,7 +621,7 @@ function endGame(){
     sub: "Back to the ladder",
     button: "Back to reading",
     onNext: startPractice,
-    auto: 3000
+    auto: 1500
   });
 }
 
