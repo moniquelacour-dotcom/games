@@ -45,6 +45,9 @@ h1{margin:6px 0 2px;font-size:30px;color:var(--orange-d)}
 .gap.miss::before{background:repeating-linear-gradient(var(--orange) 0 6px,transparent 6px 10px);width:8px;margin-left:-4px}
 .gap.extra::before{background:#9db9e8;width:6px;margin-left:-3px}
 .gap:disabled{cursor:default}
+.board{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-weight:700}
+.board span{background:var(--c2);border-radius:999px;padding:4px 14px}
+.board .need{background:var(--yellow)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:16px;color:var(--soft);margin-top:4px}
 .legend i{display:inline-block;width:8px;height:22px;border-radius:3px;vertical-align:middle;margin-right:6px}
 
@@ -85,10 +88,11 @@ button.chip.sel{background:var(--yellow);border-color:var(--orange)}
 <body>
 <div class="wrap">
   <h1>Scoop Court Road Trip</h1>
-  <p class="tag">Make your reading sound like talking. Sink a shot at every stop.</p>
+  <p class="tag">Match the scoops. Score points. Win every stop to stamp your passport.</p>
 
   <div class="card">
     <div class="map" id="map"></div>
+    <div class="board" id="board"></div>
   </div>
 
   <div id="play">
@@ -106,6 +110,7 @@ button.chip.sel{background:var(--yellow);border-color:var(--orange)}
       </div>
       <div class="msg" id="msg"></div>
       <button class="btn" id="check">Check my scoops</button>
+      <button class="btn alt hide" id="retry">Fix my scoops</button>
     </div>
 
     <div class="card s2 step hide" id="s2card">
@@ -118,16 +123,12 @@ button.chip.sel{background:var(--yellow);border-color:var(--orange)}
 
     <div class="card s3 step hide" id="s3card">
       <div class="dot">3</div>
-      <div class="t">How did your scoops sound? Pick one, then <b>take the shot</b>.</div>
+      <div class="t">Now read it <b>out loud, one scoop at a time</b>. Then <b>take the shot</b>.</div>
     </div>
     <div class="card hide" id="shotCard">
-      <div>
-        <button class="chip" data-r="Getting there">Getting there</button>
-        <button class="chip" data-r="Pretty good">Pretty good</button>
-        <button class="chip" data-r="Just right">Just right</button>
-      </div>
+      
       <div class="court" style="margin-top:12px"><div class="board"></div><div class="hoop"></div><div class="floor"></div><div class="ball" id="ball"></div><div class="swish" id="swish">&#127936; Swish!</div></div>
-      <button class="btn go" id="shoot" disabled>Take the shot</button>
+      <button class="btn go" id="shoot">Take the shot</button>
       <button class="btn alt hide" id="next">Next sentence</button>
     </div>
   </div>
@@ -168,8 +169,8 @@ const KEY = "carlyle-scoop-court-v1";
 const EMBED = /[?&]auto=1/.test(location.search);
 
 /* ---------- state ---------- */
-let state = JSON.parse(localStorage.getItem(KEY) || '{"stop":0,"sent":0,"stamps":[]}');
-let tapped = new Set(), checked = false, rating = null, shotDone = false;
+let state = JSON.parse(localStorage.getItem(KEY) || '{"stop":0,"sent":0,"stamps":[],"pts":0}');
+let tapped = new Set(), checked = false, rating = null, shotDone = false, tries = 0, sentPts = 0;
 const $ = id => document.getElementById(id);
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
@@ -187,10 +188,11 @@ function drawMap(){
   }).join("");
 }
 
+function drawBoard(){ $("board").innerHTML = "<span>Stop score: "+(state.pts||0)+" / 6</span><span class=\"need\">Win with 4</span>"; }
 function load(){
   if(state.stop >= STOPS.length){ return finish(); }
   $("end").classList.add("hide"); $("play").classList.remove("hide");
-  tapped = new Set(); checked = false; rating = null; shotDone = false;
+  tapped = new Set(); checked = false; rating = null; shotDone = false; tries = 0; sentPts = 0; if(state.pts===undefined) state.pts = 0;
   const {words} = parse(STOPS[state.stop].sents[state.sent]);
   const h = [];
   words.forEach((w,i)=>{
@@ -204,12 +206,12 @@ function load(){
     if(tapped.has(i)){tapped.delete(i);g.classList.remove("on")}else{tapped.add(i);g.classList.add("on")}
   });
   $("legend").classList.add("hide"); $("msg").textContent = "";
-  $("check").classList.remove("hide");
+  $("check").classList.remove("hide"); $("retry").classList.add("hide");
   ["s2card","scoopsCard","s3card","shotCard"].forEach(x=>$(x).classList.add("hide"));
-  $("shoot").disabled = true; $("shoot").classList.remove("hide"); $("next").classList.add("hide");
+  $("shoot").disabled = false; $("shoot").classList.remove("hide"); $("next").classList.add("hide");
   document.querySelectorAll(".chip").forEach(c=>c.classList.remove("sel"));
   const b=$("ball"); b.className="ball"; $("swish").classList.remove("show");
-  drawMap();
+  drawMap(); drawBoard();
 }
 
 $("check").onclick = ()=>{
@@ -219,45 +221,54 @@ $("check").onclick = ()=>{
   let agree = 0;
   $("sent").querySelectorAll(".gap").forEach(g=>{
     const i = +g.dataset.i, want = breaks.has(i), got = tapped.has(i);
-    g.disabled = true; g.classList.remove("on");
+    g.disabled = true; g.classList.remove("on","ok","miss","extra");
     if(want && got){g.classList.add("ok");agree++}
     else if(want){g.classList.add("miss")}
     else if(got){g.classList.add("extra")}
   });
   $("legend").classList.remove("hide");
-  $("msg").textContent = agree===breaks.size && tapped.size===breaks.size
-    ? "Wow, your scoops match mine exactly!"
-    : "Look at the colors. Green means we agree. Your own spots are okay too.";
   $("check").classList.add("hide");
-  // show the scoops
+  const exact = agree===breaks.size && tapped.size===breaks.size;
+  if(!exact){
+    $("msg").textContent = "Not yet! Green means we agree. Orange dashes show where a scoop could end. Fix your scoops to get the shot.";
+    $("retry").classList.remove("hide"); return;
+  }
+  sentPts = tries===0 ? 2 : 1;
+  $("msg").textContent = tries===0 ? "Your scoops match mine exactly! That is 2 points." : "You fixed your scoops! That is 1 point.";
+  state.pts = (state.pts||0) + sentPts; save(); drawBoard();
   $("scoops").innerHTML = parts.map((p,i)=>'<div class="scoop k'+(i%5)+'">'+p+'</div>').join("");
   ["s2card","scoopsCard","s3card","shotCard"].forEach(x=>$(x).classList.remove("hide"));
   $("s2card").scrollIntoView({behavior:"smooth",block:"nearest"});
 };
-
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
-  rating = c.dataset.r;
-  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel",x===c));
-  $("shoot").disabled = false;
-});
+$("retry").onclick = ()=>{
+  tries++; checked = false;
+  $("sent").querySelectorAll(".gap").forEach(g=>{
+    g.disabled = false; g.classList.remove("ok","miss","extra");
+    if(tapped.has(+g.dataset.i)) g.classList.add("on");
+  });
+  $("legend").classList.add("hide"); $("msg").textContent = "Try again. Tap where you would take a breath.";
+  $("retry").classList.add("hide"); $("check").classList.remove("hide");
+};
 
 $("shoot").onclick = ()=>{
   if(shotDone) return;
   shotDone = true; $("shoot").classList.add("hide");
   const b = $("ball"); b.classList.add("shot");
-  setTimeout(()=>{ b.classList.add("in"); $("swish").classList.add("show"); }, 1150);
+  setTimeout(()=>{ b.classList.add("in"); $("swish").textContent = sentPts===2 ? "\u{1F3C0} Swish! +2" : "\u{1F3C0} Rattles in! +1"; $("swish").classList.add("show"); }, 1150);
   setTimeout(()=>{
     $("next").classList.remove("hide");
     const last = state.sent===STOPS[state.stop].sents.length-1;
-    $("next").textContent = last ? "Stamp my passport!" : "Next sentence";
+    $("next").textContent = last ? "Finish this stop" : "Next sentence";
   }, 1700);
 };
 
 $("next").onclick = ()=>{
   const st = STOPS[state.stop];
+  let note = "";
   if(state.sent < st.sents.length-1){ state.sent++; }
-  else{ state.stamps.push(state.stop); state.stop++; state.sent=0; }
-  save(); load();
+  else if((state.pts||0) >= 4){ note = "You won "+st.name+" with "+state.pts+" points! Passport stamped."; state.stamps.push(state.stop); state.stop++; state.sent=0; state.pts=0; }
+  else { note = "Close game at "+st.name+" with "+(state.pts||0)+" points. You need 4 to win. Play this stop again!"; state.sent=0; state.pts=0; }
+  save(); load(); if(note) $("msg").textContent = note;
 };
 
 function finish(){
@@ -265,7 +276,7 @@ function finish(){
   $("passport").innerHTML = STOPS.map(s=>'<div class="stamp"><div class="e">'+s.emoji+'</div><div class="n">'+s.name+'</div></div>').join("");
   drawMap();
 }
-$("again").onclick = ()=>{ state={stop:0,sent:0,stamps:[]}; save(); load(); };
+$("again").onclick = ()=>{ state={stop:0,sent:0,stamps:[],pts:0}; save(); load(); };
 
 /* Reward mode (?auto=1): Scoop Practice opens this after he earns a stop. One free shot, one stamp, then back to practice. */
 function rewardMode(){
@@ -282,7 +293,7 @@ function rewardMode(){
     const b = $("ball"); b.classList.add("shot");
     setTimeout(()=>{ b.classList.add("in"); $("swish").classList.add("show"); }, 1150);
     setTimeout(()=>{
-      state.stamps.push(state.stop); state.stop++; state.sent = 0; save(); drawMap();
+      state.stamps.push(state.stop); state.stop++; state.sent = 0; state.pts = 0; save(); drawMap();
       $("shotCard").querySelector(".court").insertAdjacentHTML("afterend","<p class=\"msg\"><b>"+st.emoji+" "+st.name+" stamped on your passport!</b></p>");
       setTimeout(()=>{ try{ parent.postMessage("rescue-play-done", location.origin); }catch(e){} }, 1600);
     }, 1800);
