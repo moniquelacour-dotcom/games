@@ -643,6 +643,8 @@ function endGame(){
 
 /* ---------- start ---------- */
 load();
+/* ?level=N in the link starts at that level (for a coach running it on their own screen during a call) */
+(function(){ var m = /[?&]level=(\d+)/.exec(location.search); if(m){ var n = Math.max(1, Math.min(MAX_LEVEL, +m[1])); if(n !== state.level){ state.level = n; state.perfect = 0; save(); } } })();
 renderHud();
 startPractice();
 
