@@ -122,12 +122,12 @@ function markWord(sent, w){ return esc(sent).replace(new RegExp("\\b("+w.replace
 function home(){
   cur=null; chk=null;
   var h='<h1>Before You <span>Read</span></h1>';
-  h+='<p class="mute">5 minutes before each Alpha Read article.</p>';
+  h+='<p class="mute">5 minutes before each Alpha Read article. In the same order as your Alpha Read list.</p>';
   h+='<div class="card c-or"><div class="lab"><span class="dot">\u21c4</span>The swap-word routine</div>';
   h+='<p style="margin:0">Hit a tricky word? <b>Say its swap word</b> in its place and <b>keep reading.</b></p>';
   h+='<div class="qsent" style="margin-top:10px">The agreement had a <mark>predatory</mark> side. <span class="mute">\u2192</span> The agreement had an <span class="in-swap">exploiting</span> side.</div></div>';
   h+='<div class="shelf">'+ARTS.map(function(a,i){
-    var s=st(a.id), stamp=a.done?'<span class="stamp won">\u2713 Done</span>':s.ready?'<span class="stamp won">\u2713 Ready</span>':(s.check!=null?'<span class="stamp now">'+s.check+'/8</span>':'<span class="stamp">start</span>');
+    var s=st(a.id), stamp=s.ready?'<span class="stamp won">\u2713 Ready</span>':a.status==="now"?'<span class="stamp now">Reading now</span>':a.status==="again"?'<span class="stamp now">Try again \u00b7 '+esc(a.score||"")+'</span>':a.status==="later"?'<span class="stamp">Retry later</span>':a.done?'<span class="stamp won">\u2713 Done</span>':s.ready?'<span class="stamp won">\u2713 Ready</span>':(s.check!=null?'<span class="stamp now">'+s.check+'/8</span>':'<span class="stamp">start</span>');
     return '<button class="pick" data-go="'+a.id+'"><span class="num" style="background:'+COLORS[i%5]+'">'+(i+1)+'</span><span><b>'+esc(a.short)+'</b><span class="mute small">'+a.words.slice(0,3).map(function(w){return esc(w[0]);}).join(' \u00b7 ')+' \u2026</span></span>'+stamp+'</button>';
   }).join('')+'</div>';
   h+='<div class="card c-pu"><div class="lab"><span class="dot">\ud83d\udd0d</span>Word Hunt: any article</div><p>Paste a section from the article you\'re on in Alpha Read. Pick a swap word for each tricky word, then read it with your swaps in. <b>Your swap words also show up in Print Shop.</b></p><button class="btn" data-a="hunt">Start a Word Hunt</button></div>';
