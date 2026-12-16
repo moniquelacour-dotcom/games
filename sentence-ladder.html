@@ -58,12 +58,63 @@ h2{font-size:clamp(30px,5vw,44px)}
 .bone.caught{transition:left .3s ease-in,top .3s ease-in,opacity .3s,transform .3s;opacity:0;transform:scale(.4)}
 .sr{position:absolute;left:-9999px}
 @media (max-width:560px){.btn{font-size:24px;padding:12px 26px}#mic{width:140px;height:140px}.banner .echo{width:150px}}
+/* warm read / cold read rungs */
+#rung{display:flex;gap:6px;align-items:center;font-size:16px;font-weight:700}
+#rung .r{padding:4px 12px;border-radius:999px;background:#efe3cf;color:#8a7458}
+#rung .r.on.warm{background:#ffd9b8;color:#a04a12;box-shadow:inset 0 0 0 2px #f0a066}
+#rung .r.on.cold{background:#cfe8ff;color:#1f5f99;box-shadow:inset 0 0 0 2px #7fb6ea}
+#rung .arrow{color:#b9a481}
+/* pick your job */
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:100%}
+.job{border:0;border-radius:24px;padding:20px 16px;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.job:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.job .ic{font-size:52px;line-height:1}
+.job .nm{font-size:28px;font-weight:700}
+.job .ln{font-size:18px;line-height:1.35}
+.job.c0{background:#e3f4ea}.job.c1{background:#ffe6dc}.job.c2{background:#ece4ff}
+.jobpill{display:inline-flex;gap:8px;align-items:center;font-size:20px;font-weight:700;padding:8px 16px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--accent2)}
+.kindline{font-size:22px;font-weight:700;margin:0}
+.kindline.warm{color:#b4561a}.kindline.cold{color:#1f5f99}
+/* marks on a warm read */
+.scoop{margin-right:.35em;text-decoration:underline 6px #7cc8a0;text-underline-offset:12px;text-decoration-skip-ink:none}
+.scoop:nth-child(3n+2){text-decoration-color:#f2a15e}
+.scoop:nth-child(3n){text-decoration-color:#8fa8f0}
+.sg{font-weight:700;padding:0 4px;border-radius:8px;margin-left:2px}
+.sg.p{background:#ffd6d6;color:#b3261e}.sg.q{background:#e6dcff;color:#5b2fb8}.sg.e{background:#ffe2b8;color:#a45400}.sg.c{background:#fff1a8;color:#7a6200}
+.say{background:#e9f3ff;border-radius:10px;padding:0 4px}
+.voiceline{font-size:20px;color:#5b2fb8;margin:0 0 8px;font-weight:600}
+/* coach steps */
+.steps{display:flex;flex-direction:column;gap:14px;width:100%}
+.step{border-radius:24px;padding:16px 18px;text-align:left;display:flex;flex-direction:column;gap:12px}
+.step.s1{background:#e3f4ea}.step.s2{background:#ece4ff}.step.s3{background:#fff4d6}
+.step .sh{display:flex;gap:12px;align-items:center;font-size:clamp(20px,3vw,26px);font-weight:700}
+.step .dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px}
+.s1 .dot{background:#3f9b6b}.s2 .dot{background:#7a55d6}.s3 .dot{background:#d99a12}
+.rates{display:flex;flex-wrap:wrap;gap:10px}
+.rate{flex:1 1 150px;border:0;border-radius:18px;padding:12px;font:inherit;font-size:20px;font-weight:700;background:#fff;box-shadow:inset 0 0 0 2px #d6c8f5;display:flex;gap:8px;align-items:center;justify-content:center}
+.rate .ic{font-size:30px}
+.rate[aria-pressed="true"]{background:#7a55d6;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.step .passage{background:#fff;border-radius:18px;padding:10px}
+.btn[disabled]{opacity:.45}
+[hidden]{display:none!important}
+.sents{display:flex;flex-direction:column;gap:14px;width:100%}
+.scard{background:#fff;border-radius:24px;padding:16px 18px;box-shadow:0 5px 0 rgba(0,0,0,.1);text-align:left}
+.stext{font-size:clamp(26px,4vw,36px);line-height:1.5;font-weight:600;margin-bottom:12px}
+.sbtns{display:flex;flex-wrap:wrap;gap:12px}
+.sbtn{flex:1 1 220px;min-height:68px;border:0;border-radius:22px;font:inherit;font-size:clamp(20px,3vw,26px);font-weight:700;background:#f4f0fa;color:var(--ink);box-shadow:inset 0 0 0 3px #d9cdee}
+.sbtn.star.on{background:var(--gold);color:var(--goldInk);box-shadow:0 4px 0 #d9a91f}
+.sbtn.again.on{background:#e6dcff;box-shadow:inset 0 0 0 3px #7a55d6}
+#chips.locked{opacity:.35;pointer-events:none}
+#prog{width:100%;max-width:420px;height:12px;border-radius:8px;background:#e6dcf7;overflow:hidden;margin:6px auto 0}
+#prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+#micCard{text-align:center;font-size:clamp(24px,3.6vw,34px);font-weight:700;line-height:1.4}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="hud" aria-live="polite">
     <span class="lvl" id="lvl"></span>
+    <span id="rung"></span>
     <span id="paws"></span><span class="playnext" id="playNext"></span>
     <span id="total">Words you've read exactly right: <b id="totalN">0</b></span>
   </div>
@@ -91,11 +142,22 @@ h2{font-size:clamp(30px,5vw,44px)}
     @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   </style>
 
+  <!-- a2. pick your job for this read -->
+  <section class="screen" id="s-purpose">
+    <p class="kindline" id="purposeKind"></p>
+    <h2 id="purposeQ">What's your job on this read?</h2>
+    <div class="jobs" id="jobs"></div>
+  </section>
+
   <!-- b. record -->
   <section class="screen" id="s-record">
-    <div class="card"><div class="passage plain" id="recPassage" style="visibility:hidden"></div></div>
+    <p class="kindline" id="recKind"></p>
+    <span class="jobpill" id="recJob"></span>
+    <div class="card"><p class="voiceline" id="voiceLine" hidden></p><div class="passage plain" id="recPassage" style="visibility:hidden"></div></div>
     <button id="mic" aria-label="Record"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11z"/></svg></button>
     <p class="sub" id="recHint">Tap, then read it out loud.</p>
+    <div class="card" id="micCard" hidden>🎤 Turn on the mic to play.<br>Ask a grown-up to help.</div>
+    <button class="btn" id="btnMicRetry" hidden>Try the mic again</button>
     <button class="btn" id="btnReadDone" hidden>I read it all</button>
   </section>
 
@@ -110,9 +172,15 @@ h2{font-size:clamp(30px,5vw,44px)}
   <!-- d. be your own reading coach -->
   <section class="screen coach" id="s-coach">
     <h2 id="coachName">Coach</h2>
-    <button class="btn alt" id="btnPlay2" hidden>▶ Play my reading</button>
-    <p class="sub" id="coachLine"></p>
-    <div class="card"><div class="passage" id="chips"></div></div>
+    <div class="steps">
+      <div class="step s1" id="stepPlay"><div class="sh"><span class="dot">1</span><span>Listen to your reading.</span></div>
+        <button class="btn alt" id="btnPlay2">▶ Play my reading</button>
+        <div id="prog" hidden><i id="progBar"></i></div></div>
+      <div class="step s2" id="stepRate"><div class="sh"><span class="dot" id="dotRate">2</span><span id="rateQ">How did it sound?</span></div>
+        <div class="rates" id="rates"></div></div>
+      <div class="step s3"><div class="sh"><span class="dot" id="dotTap">3</span><span id="coachLine"></span></div>
+        <div class="sents" id="chips"></div></div>
+    </div>
     <button class="btn" id="btnDone">Done</button>
   </section>
 
@@ -152,6 +220,27 @@ h2{font-size:clamp(30px,5vw,44px)}
      (for example: silent e words, endings, plurals). Keep sentences short
      (5 to 10 words), plain punctuation, no hyphens, and make each passage a
      tiny connected story. Use only made up first names.
+     Optional: mark the scoops with "|" (for example "Echo ran | to the lake.").
+     Without marks, the game guesses scoops at punctuation and small joining
+     words. The "|" never shows as text.
+
+   HOW A ROUND WORKS (warm read, then cold read)
+   - Every round is two reads at the same level, from the same kind of text:
+     1. WARM READ: the words show from the start, with marks for the job she
+        picked (scoop lines, colored punctuation signs, or talking parts).
+        She warms up on it, then records it.
+     2. COLD READ: a brand new passage she has not read. Words stay hidden
+        until she taps the mic, and there are no marks: she brings the job
+        herself. That is the step that makes her her own reading coach.
+   - Before each read she picks her own job (purposes below).
+   - After each read she is the coach: listen, rate how her job went
+     (ratings below), tap the words she read just right.
+   - A paw is earned by a COLD read with every word just right.
+     3 paws = next level, then play time. Warm reads add to the word total
+     and get praise, never a paw, so the climb always ends on a cold read.
+   - purposes / ratings: change the words to fit the student. Keep 3 ratings,
+     all kind (no "bad" choice). voiceLine is the voice idea on a warm read.
+   - buddySVG: optional SVG string to replace the dog drawing.
    ========================================================================== */
 const SETUP = {
   id: "ladder-first",
@@ -160,18 +249,39 @@ const SETUP = {
   gameTitle: "Bone Catch",
   colors: { bg:"#fff6e5", card:"#ffffff", ink:"#3b2f2a", accent:"#e07a3f", gold:"#ffd24a", goldInk:"#5a3d00", soft:"#f6e3c4", good:"#3f9b6b" },
   perfectPhrases: ["Strong reader!", "You read every word!", "That's a strong reader move!", "Every word, just right!", "Wow, a perfect read!"],
-  partialPhrase: "You read {n} words just right! Let's try a fresh one.",
-  partialZero: "Nice try! Let's try a fresh one.",
+  partialPhrase: "You read {n} words just right!",
+  partialZero: "Nice try!",
   levelUpPhrase: "Level {n}! Strong reader!",
   topLevelPhrase: "Three perfect reads! Strong reader!",
   gatePhrase: "You earned play time!",
   thanksPhrase: "Echo says thanks!",
+  buddySVG: "",
+  purposes: [
+    { id:"scoops", icon:"🥄", name:"Scoops", line:"Read in scoops, not one word at a time.", rateQ:"How did your scoops sound?" },
+    { id:"signs",  icon:"🚦", name:"Signs",  line:"Stop at a period. Ask at a ? Get loud at a !", rateQ:"Did you follow the signs?" },
+    { id:"voice",  icon:"🎭", name:"Voice",  line:"Read it like a storyteller.", rateQ:"How did your voice sound?" }
+  ],
+  voiceLine: "🎭 Read it like you are telling a friend a story.",
+  ratings: [
+    { icon:"🌱", label:"Getting there" },
+    { icon:"👍", label:"Pretty good" },
+    { icon:"🌟", label:"Just right" }
+  ],
+  warmTitle: "Warm read",
+  coldTitle: "Cold read",
+  warmDonePerfect: "Warm read, every word!",
+  warmDonePartial: "You read {n} words just right!",
+  warmDoneSub: "Now a brand new one. Same kind of story.",
+  coldPartialSub: "Next: a new warm read.",
   prompts: {
     ready: "I can read only the words on the page.",
-    recordHint: "Tap the mic first. Then your words will show up.",
+    pickJob: "What's your job on this read?",
+    warmHint: "Warm up: read it once with your coach. Then tap the mic and read it.",
+    recordHint: "Brand new words! Tap the mic first. Then your words will show up.",
     recordingHint: "Read the whole thing out loud. Then tap the mic.",
-    coachRecorded: "Press Play and listen. Tap each word you hear just right.",
-    coachNoMic: "Tap each word you read just right."
+    coachRecorded: "Press Play and listen to all of it.",
+    coachStars: "Tap ⭐ on each sentence you read just right.",
+    coachNoMic: "Tap ⭐ on each sentence you read just right."
   },
   passages: {
     1: [
@@ -313,7 +423,7 @@ var KEY = "reading-ladder.v1." + SETUP.id;
 Object.keys(SETUP.colors).forEach(function(k){ document.documentElement.style.setProperty("--"+k, SETUP.colors[k]); });
 
 /* ---------- state ---------- */
-var state = { level:1, perfect:0, used:{}, totalWords:0, bones:0, lastIdx:{} };
+var state = { level:1, perfect:0, used:{}, totalWords:0, bones:0, lastIdx:{}, history:[], step:"warm" };
 function load(){
   try{
     var raw = localStorage.getItem(KEY);
@@ -326,6 +436,7 @@ function load(){
         state.totalWords = Math.max(0, s.totalWords|0);
         state.bones = Math.max(0, s.bones|0);
         state.lastIdx = (s.lastIdx && typeof s.lastIdx === "object") ? s.lastIdx : {};
+        state.history = Array.isArray(s.history) ? s.history.slice(-300) : [];
       }
     }
   }catch(e){ /* storage blocked: carry on without saving */ }
@@ -336,7 +447,7 @@ function save(){
 
 /* ---------- helpers ---------- */
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-var screens = ["prompt","record","listen","coach","banner","game"];
+var screens = ["prompt","purpose","record","listen","coach","banner","game"];
 function show(name){
   screens.forEach(function(n){ $("s-"+n).classList.toggle("active", n===name); });
   $("hud").style.display = (name==="game") ? "none" : "flex";
@@ -350,11 +461,13 @@ function renderHud(){
   var h = ""; for(var i=0;i<PERFECTS_TO_LEVEL;i++) h += pawSVG(i < state.perfect);
   $("paws").innerHTML = h;
   var left = 3 - state.perfect;
-  $("playNext").textContent = "🦴 Play time with Echo in " + left + " perfect read" + (left===1?"":"s");
+  $("playNext").textContent = "🦴 Play time with " + SETUP.character + " in " + left + " perfect cold read" + (left===1?"":"s");
+  $("rung").innerHTML = '<span class="r warm' + (state.step==="warm"?" on":"") + '">🔥 ' + SETUP.warmTitle + '</span><span class="arrow">→</span><span class="r cold' + (state.step==="cold"?" on":"") + '">❄️ ' + SETUP.coldTitle + '</span>';
   $("paws").setAttribute("aria-label", state.perfect + " of 3 perfect reads");
   $("totalN").textContent = state.totalWords;
 }
 function echoSVG(){
+  if(SETUP.buddySVG) return SETUP.buddySVG;
   return '<svg class="echo" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+SETUP.character+' the dog">'+
   '<ellipse cx="100" cy="172" rx="62" ry="12" fill="rgba(0,0,0,.08)"/>'+
   '<path d="M38 70 C14 78 12 128 34 142 C52 134 58 96 56 74 Z" fill="#8a5a33"/>'+
@@ -373,7 +486,7 @@ function boneSVG(){
 }
 
 /* ---------- passages ---------- */
-var current = { level:1, idx:-1, text:"", words:[] };
+var current = { level:1, idx:-1, text:"", words:[], purpose:"" };
 function nextPassage(){
   var lvl = state.level;
   var list = SETUP.passages[lvl];
@@ -390,20 +503,64 @@ function nextPassage(){
   used.push(idx);
   state.lastIdx[lvl] = idx;
   current.level = lvl; current.idx = idx; current.text = list[idx];
-  current.words = list[idx].split(/\s+/).filter(Boolean);   /* punctuation stays attached to its word */
+  current.words = list[idx].replace(/\s*\|\s*/g, " ").split(/\s+/).filter(Boolean);   /* punctuation stays attached to its word */
   save();
 }
+
+/* ---------- marks for a warm read ---------- */
+function escH(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var JOINERS = /^(and|but|then|so|to|in|on|at|with|by|for|from|under|over|behind|after|before|because|when|into|across|up|down|near|of)$/i;
+function scoopsOf(text){
+  if(text.indexOf("|") >= 0) return text.split(/\s*\|\s*/).filter(Boolean);
+  var words = text.split(/\s+/).filter(Boolean), out = [], cur = [];
+  function flush(){ if(cur.length){ out.push(cur.join(" ")); cur = []; } }
+  words.forEach(function(w, i){
+    var bare = w.replace(/[^A-Za-z']/g, "");
+    if(cur.length >= 3 && JOINERS.test(bare) && words.length - i >= 2) flush();
+    cur.push(w);
+    if(/[.,!?;:]["']?$/.test(w)) flush();
+  });
+  flush();
+  return out;
+}
+function signsHTML(text){
+  return escH(text).replace(/([.?!,])(?=(&quot;|&#39;)?(\s|$))/g, function(m, p){
+    var k = p === "." ? "p" : p === "?" ? "q" : p === "!" ? "e" : "c";
+    return '<span class="sg ' + k + '">' + p + '</span>';
+  });
+}
+function voiceHTML(text){
+  return escH(text).replace(/&quot;([^&]+?)&quot;/g, '<span class="say">&quot;$1&quot;</span>');
+}
+function passageHTML(text, purpose, marked){
+  var plain = text.replace(/\s*\|\s*/g, " ");
+  if(!marked) return escH(plain);
+  if(purpose === "scoops") return scoopsOf(text).map(function(s){ return '<span class="scoop">' + escH(s) + '</span>'; }).join(" ");
+  if(purpose === "signs") return signsHTML(plain);
+  if(purpose === "voice") return voiceHTML(plain);
+  return escH(plain);
+}
+function purposeById(id){ return SETUP.purposes.filter(function(p){ return p.id === id; })[0] || SETUP.purposes[0]; }
+function kindLabel(){ return state.step === "cold" ? "❄️ " + SETUP.coldTitle : "🔥 " + SETUP.warmTitle; }
 
 /* ---------- practice flow ---------- */
 var recorder = null, stream = null, chunks = [], audioURL = null, haveRecording = false;
 
+/* a round = a warm read, then a cold read at the same level */
 function startPractice(){
   clearTimers();
+  state.step = "warm";
   nextPassage();
   renderHud();
-  $("recPassage").textContent = current.text;
-  if(icanDone){ $("btnReady").onclick(); return; }   /* the I can sentence is once per visit */
+  if(icanDone){ showPurpose(); return; }   /* the I can sentence is once per visit */
   show("prompt");
+}
+function startCold(){
+  clearTimers();
+  state.step = "cold";
+  nextPassage();
+  renderHud();
+  showPurpose();
 }
 /* "I can" sentence: she taps it, confetti falls and Echo dances, then on to reading */
 var icanDone = false;
@@ -415,114 +572,281 @@ $("btnICan").onclick = function(){
   }
   p.innerHTML = h; p.classList.add("on");
   $("btnICan").disabled = true;
-  setTimeout(function(){ p.classList.remove("on"); p.innerHTML = ""; $("btnICan").disabled = false; $("btnReady").onclick(); }, 2400);
+  setTimeout(function(){ p.classList.remove("on"); p.innerHTML = ""; $("btnICan").disabled = false; showPurpose(); }, 2400);
 };
-$("btnReady").onclick = function(){
+$("btnReady").onclick = function(){ showPurpose(); };
+
+/* she picks her own job for this read */
+function showPurpose(){
+  $("purposeKind").textContent = kindLabel();
+  $("purposeKind").className = "kindline " + state.step;
+  $("purposeQ").textContent = SETUP.prompts.pickJob;
+  var box = $("jobs"); box.innerHTML = "";
+  SETUP.purposes.forEach(function(p, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "job c" + (i % 3);
+    b.innerHTML = '<span class="ic">' + escH(p.icon) + '</span><span class="nm">' + escH(p.name) + '</span><span class="ln">' + escH(p.line) + '</span>';
+    b.onclick = function(){ current.purpose = p.id; goRecord(); };
+    box.appendChild(b);
+  });
+  show("purpose");
+}
+
+var coach = { rating:-1 };
+function extraOK(){ return coach.rating >= 0; }
+function goRecord(){
   haveRecording = false;
-  $("recPassage").textContent = current.text;
+  var p = purposeById(current.purpose), warm = state.step === "warm";
+  $("recKind").textContent = kindLabel();
+  $("recKind").className = "kindline " + state.step;
+  $("recJob").textContent = p.icon + " Your job: " + p.line;
+  $("recPassage").innerHTML = passageHTML(current.text, current.purpose, warm);
+  $("voiceLine").hidden = !(warm && current.purpose === "voice" && SETUP.voiceLine);
+  $("voiceLine").textContent = SETUP.voiceLine || "";
+  recUnit = { words: current.words.length, idx: null };
   setMicIdle();
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
-    readNoMic(); return;       /* no mic support: read here first, then coach */
-  }
+  enterRecord();
+}
+function setMicIdle(){
+  var warm = state.step === "warm";
+  $("mic").style.display = "";
+  $("btnReadDone").hidden = true;
+  $("micCard").hidden = true; $("btnMicRetry").hidden = true;
+  $("recPassage").style.display = ""; $("recHint").hidden = false;
+  $("recPassage").style.visibility = warm ? "visible" : "hidden";   /* cold read: words stay hidden until she taps the mic */
+  $("mic").classList.remove("rec");
+  $("mic").dataset.state = "idle";
+  $("recHint").textContent = warm ? SETUP.prompts.warmHint : SETUP.prompts.recordHint;
+}
+function prepReread(text){ $("recPassage").textContent = text; $("recJob").textContent = "🔁 Read this one again"; $("voiceLine").hidden = true; }
+function goCoach(recorded){
+  var p = purposeById(current.purpose);
+  $("coachName").textContent = coachLabel();
+  var hasAudio = !!(recorded && audioURL);
+  $("dotRate").textContent = hasAudio ? "2" : "1";
+  $("dotTap").textContent = hasAudio ? "3" : "2";
+  coach.rating = -1;
+  $("rateQ").textContent = p.rateQ || "How did it sound?";
+  var rates = $("rates"); rates.innerHTML = "";
+  SETUP.ratings.forEach(function(r, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "rate"; b.setAttribute("aria-pressed","false");
+    b.innerHTML = '<span class="ic">' + escH(r.icon) + '</span>' + escH(r.label);
+    b.onclick = function(){
+      coach.rating = i;
+      Array.prototype.forEach.call(rates.children, function(x, k){ x.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+      refreshDone();
+    };
+    rates.appendChild(b);
+  });
+  startCards(recorded);
+  show("coach");
+}
+
+/* ---------- recording is required; check one sentence at a time ---------- */
+/* &call=1 is Monique's call link: she runs the game on her own screen with the mic blocked.
+   Only then is the "I read it all" path allowed. Everywhere else the mic is required. */
+var callMode = /[?&]call=1(?:[&#]|$)/.test(location.search || "");
+var MIN_MS = 2000, MS_PER_WORD = 300;
+function minMs(nWords){ return Math.max(MIN_MS, MS_PER_WORD * nWords); }
+function sentencesOf(text){
+  var plain = String(text).replace(/\s*\|\s*/g, " ");
+  var m = plain.match(/[^.!?]+[.!?]+["'\u201d\u2019]?|[^.!?]+$/g) || [plain];
+  return m.map(function(t){ return t.trim(); }).filter(Boolean);
+}
+function nWordsOf(t){ return t.split(/\s+/).filter(Boolean).length; }
+function hasMic(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined"); }
+var recUnit = { words:0, idx:null };     /* what the mic is recording right now: the whole passage, or one sentence */
+var recStart = 0, recMs = 0, reURL = null;
+var cards = [], coachMode = "main", singleIdx = null, listened = { main:false, single:false }, hasAudioMain = false;
+
+function enterRecord(){
+  if(callMode){ readNoMic(); return; }          /* call link: no recording, "I read it all" */
+  if(!hasMic()){ showMicBlocked(); return; }    /* otherwise the mic is required: never fall through */
   show("record");
-};
+}
 function readNoMic(){
-  /* no recording: she still reads the whole passage on THIS screen, then moves to the coach screen */
+  /* ONLY for &call=1: she reads the whole passage on THIS screen, then moves to the sentence stars */
   show("record");
   $("mic").style.display = "none";
-  $("recPassage").style.visibility = "visible";
+  $("micCard").hidden = true; $("btnMicRetry").hidden = true;
+  $("recPassage").style.display = ""; $("recPassage").style.visibility = "visible";
+  $("recHint").hidden = false;
   $("recHint").textContent = "Read the whole thing out loud. Then tap I read it all.";
   $("btnReadDone").hidden = false;
 }
 $("btnReadDone").onclick = function(){ $("btnReadDone").hidden = true; goCoach(false); };
-function setMicIdle(){
-  $("mic").style.display = "";
-  $("btnReadDone").hidden = true;
-  $("recPassage").style.visibility = "hidden";   /* words stay hidden until she taps the mic */
-  $("mic").classList.remove("rec");
-  $("mic").dataset.state = "idle";
-  $("recHint").textContent = SETUP.prompts.recordHint;
+function micBlocked(){ if(callMode) readNoMic(); else showMicBlocked(); }
+function showMicBlocked(){
+  /* no mic, no game: a friendly card instead of the passage */
+  show("record");
+  $("mic").style.display = "none"; $("btnReadDone").hidden = true;
+  $("recPassage").style.display = "none"; $("recHint").hidden = true;
+  $("micCard").hidden = false; $("btnMicRetry").hidden = false;
 }
+$("btnMicRetry").onclick = function(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ showMicBlocked(); return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    stream = s; setMicIdle(); show("record");
+  }).catch(function(){ showMicBlocked(); });
+};
+function tooShort(){
+  /* not saved. A gentle nudge, never a fail and never red */
+  $("mic").classList.remove("rec"); $("mic").dataset.state = "idle";
+  $("recPassage").style.visibility = "visible";
+  $("recHint").textContent = "Read every word, then tap the mic.";
+}
+function revoke(u){ if(u){ try{ URL.revokeObjectURL(u); }catch(e){} } }
 $("mic").onclick = function(){
-  if($("mic").dataset.state === "rec"){ if(recorder && recorder.state !== "inactive") recorder.stop(); return; }
+  if($("mic").dataset.state === "rec"){
+    if(recorder && recorder.state !== "inactive"){ recMs = Date.now() - recStart; recorder.stop(); }
+    return;
+  }
   /* PRIVACY: the recording stays in this browser (a local Blob URL used only for playback).
      It is never uploaded or sent anywhere. Nothing on screen needs to say so. */
   /* Reuse one mic stream for the whole visit, so the browser asks for the mic only once */
   var live = stream && stream.getAudioTracks().some(function(t){ return t.readyState === "live"; });
   (live ? Promise.resolve(stream) : navigator.mediaDevices.getUserMedia({audio:true})).then(function(s){
     stream = s; chunks = [];
-    try{ recorder = new MediaRecorder(stream); }catch(e){ releaseStream(); readNoMic(); return; }
+    try{ recorder = new MediaRecorder(stream); }catch(e){ releaseStream(); micBlocked(); return; }
     recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
     recorder.onstop = function(){
-      var type = recorder.mimeType || "audio/webm";
-      var blob = new Blob(chunks, {type:type});
-      if(audioURL){ try{ URL.revokeObjectURL(audioURL); }catch(e){} }
-      if(blob.size > 0){
-        audioURL = URL.createObjectURL(blob);
-        haveRecording = true;
-        goCoach(true);   /* straight to: listen as Coach and tap the words */
-      } else { readNoMic(); }
+      var blob = new Blob(chunks, {type: recorder.mimeType || "audio/webm"});
+      if(recMs < minMs(recUnit.words) || blob.size === 0){ tooShort(); return; }   /* too short: do not save */
+      var url = URL.createObjectURL(blob);
+      if(recUnit.idx == null){ revoke(audioURL); audioURL = url; haveRecording = true; goCoach(true); }
+      else { revoke(reURL); reURL = url; goSentenceCheck(recUnit.idx); }
     };
-    recorder.start();
+    recorder.start(); recStart = Date.now();
     $("recPassage").style.visibility = "visible";   /* now she sees the words */
     $("mic").classList.add("rec"); $("mic").dataset.state = "rec";
     $("recHint").textContent = SETUP.prompts.recordingHint;
-  }).catch(function(){ readNoMic(); });      /* denied or no mic: skip straight to the coach step */
+  }).catch(function(){ micBlocked(); });      /* denied or no mic: blocked card (call link: I read it all) */
 };
 function releaseStream(){
   if(stream){ stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); stream = null; }
 }
-function goListen(){
-  var a = $("aud"); a.src = audioURL;
-  $("btnPlay").textContent = "Play";
-  show("listen");
-}
-$("btnPlay").onclick = function(){
-  var a = $("aud");
-  if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay").textContent = "Stop"; }
-  else { a.pause(); $("btnPlay").textContent = "Play"; }
-};
-$("aud").onended = function(){ $("btnPlay").textContent = "Play"; $("btnPlay2").textContent = "▶ Play my reading"; };
-$("btnToCoach").onclick = function(){ try{ $("aud").pause(); }catch(e){} goCoach(true); };
 
-function coachLabel(){ var m = /[?&]coach=([^&#]+)/.exec(location.search); var n = m ? decodeURIComponent(m[1].replace(/\+/g," ")).slice(0,20) : ""; return n ? "Coach " + n : "Reading Coach"; }
+/* listening: the stars unlock only when the audio has played to the very end */
+function setAudio(url){
+  var a = $("aud"); try{ a.pause(); }catch(e){}
+  a.src = url; $("btnPlay2").textContent = "▶ Play my reading"; $("progBar").style.width = "0%";
+}
 $("btnPlay2").onclick = function(){
   var a = $("aud"); if(!a.src) return;
-  $("chips").classList.remove("locked"); $("btnDone").disabled = false;
   if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay2").textContent = "■ Stop"; }
   else { a.pause(); $("btnPlay2").textContent = "▶ Play my reading"; }
 };
-function goCoach(recorded){
-  $("coachName").textContent = coachLabel();
-  var locked = false;
-  if(recorded && audioURL){ $("aud").src = audioURL; $("btnPlay2").hidden = false; $("btnPlay2").textContent = "▶ Play my reading"; locked = true; }
-  else { $("btnPlay2").hidden = true; }
-  $("coachLine").textContent = recorded ? SETUP.prompts.coachRecorded : SETUP.prompts.coachNoMic;
-  var box = $("chips"); box.innerHTML = "";
-  current.words.forEach(function(w){
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "word"; b.textContent = w;
-    b.setAttribute("aria-pressed","false");
-    b.onclick = function(){
-      var on = !b.classList.contains("gold");
-      b.classList.toggle("gold", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    };
-    box.appendChild(b);
-  });
-  $("chips").classList.toggle("locked", locked); $("btnDone").disabled = locked;
-  show("coach");
-}
-$("btnDone").onclick = function(){
-  try{ $("aud").pause(); }catch(e){}
-  var gold = document.querySelectorAll("#chips .word.gold").length;
-  finishRead(gold, current.words.length);
+$("aud").ontimeupdate = function(){
+  var a = $("aud"), d = (isFinite(a.duration) && a.duration > 0) ? a.duration : recMs/1000;
+  if(d > 0) $("progBar").style.width = Math.min(100, a.currentTime/d*100) + "%";
+};
+$("aud").onended = function(){
+  $("btnPlay2").textContent = "▶ Play again"; $("progBar").style.width = "100%";
+  listened[coachMode === "main" ? "main" : "single"] = true;
+  renderCoach();
 };
 
+/* sentence stars */
+function allStars(){ return cards.length > 0 && cards.every(function(c){ return c.state === "star"; }); }
+function refreshDone(){
+  var heard = !hasAudioMain || listened.main;
+  $("btnDone").disabled = !(coachMode === "main" && heard && allStars() && extraOK());
+}
+function cardEl(i){
+  var c = cards[i], d = document.createElement("div"); d.className = "scard";
+  var t = document.createElement("div"); t.className = "stext"; t.textContent = c.text; d.appendChild(t);
+  var row = document.createElement("div"); row.className = "sbtns"; d.appendChild(row);
+  var s = document.createElement("button"); s.type = "button"; s.className = "sbtn star" + (c.state === "star" ? " on" : "");
+  s.textContent = "⭐ I read this one just right."; s.setAttribute("aria-pressed", c.state === "star" ? "true" : "false");
+  s.onclick = function(){ setAnswer(i, "star"); };
+  var r = document.createElement("button"); r.type = "button"; r.className = "sbtn again" + (c.state === "again" ? " on" : "");
+  r.textContent = "🔁 Read it again"; r.setAttribute("aria-pressed", c.state === "again" ? "true" : "false");
+  r.onclick = function(){ setAnswer(i, "again"); };
+  row.appendChild(s); row.appendChild(r);
+  return d;
+}
+function renderCoach(){
+  var box = $("chips"); box.innerHTML = "";
+  (coachMode === "main" ? cards.map(function(c, i){ return i; }) : [singleIdx]).forEach(function(i){ box.appendChild(cardEl(i)); });
+  var needListen = coachMode === "main" ? hasAudioMain : true;
+  var done = coachMode === "main" ? listened.main : listened.single;
+  var locked = needListen && !done;
+  box.classList.toggle("locked", locked);
+  $("coachLine").textContent = locked ? SETUP.prompts.coachRecorded : SETUP.prompts.coachStars;
+  $("btnDone").hidden = coachMode !== "main";
+  if($("stepRate")) $("stepRate").hidden = coachMode !== "main";
+  refreshDone();
+}
+function setAnswer(i, a){
+  var c = cards[i];
+  if(c.first === null) c.first = a;          /* only the FIRST answer counts for words read right */
+  c.state = a;
+  if(a === "again"){
+    c.re++;
+    if(!callMode){ startReread(i); return; }     /* re-record just this sentence */
+    renderCoach(); return;                        /* call link: they read it again together, then tap the star */
+  }
+  if(coachMode === "single"){ returnToMain(); return; }
+  renderCoach();
+}
+function startReread(i){
+  singleIdx = i; recUnit = { words: cards[i].nw, idx: i };
+  prepReread(cards[i].text);
+  setMicIdle(); enterRecord();
+}
+function goSentenceCheck(i){
+  coachMode = "single"; singleIdx = i; listened.single = false;
+  setAudio(reURL); $("prog").hidden = false; $("btnPlay2").hidden = false;
+  $("stepPlay") && ($("stepPlay").hidden = false);
+  renderCoach(); show("coach");
+}
+function returnToMain(){
+  coachMode = "main"; singleIdx = null;
+  if(hasAudioMain) setAudio(audioURL);
+  renderCoach(); show("coach");
+}
+function startCards(recorded){
+  cards = sentencesOf(current.text).map(function(t){ return { text:t, nw:nWordsOf(t), first:null, state:null, re:0 }; });
+  coachMode = "main"; singleIdx = null;
+  hasAudioMain = !!(recorded && audioURL);
+  listened = { main: !hasAudioMain, single:false };
+  $("btnPlay2").hidden = !hasAudioMain; $("prog").hidden = !hasAudioMain;
+  if($("stepPlay")) $("stepPlay").hidden = !hasAudioMain;
+  if(hasAudioMain) setAudio(audioURL);
+  renderCoach();
+}
+function coachLabel(){ var m = /[?&]coach=([^&#]+)/.exec(location.search); var n = m ? decodeURIComponent(m[1].replace(/\+/g," ")).slice(0,20) : ""; return n ? "Coach " + n : "Reading Coach"; }
+$("btnDone").onclick = function(){
+  if($("btnDone").disabled) return;
+  try{ $("aud").pause(); }catch(e){}
+  var right = 0, re = 0, total = 0;
+  cards.forEach(function(c){ total += c.nw; if(c.first === "star") right += c.nw; if(c.re > 0) re++; });
+  finishRead(right, total, re);
+};
+function reLine(re){ return re > 0 ? "You read " + re + " sentence" + (re === 1 ? "" : "s") + " again. Strong readers do that!" : ""; }
+
 /* ---------- results ---------- */
-function finishRead(gold, total){
+function subOf(base, re){ return [base, reLine(re)].filter(Boolean).join(" "); }
+function logRead(gold, total, re){
+  /* kept on this device only, for the coach: which job she picked, how she rated it, words just right */
+  state.history.push({ d:new Date().toISOString().slice(0,10), lvl:current.level, read:state.step, job:current.purpose,
+    rate:(SETUP.ratings[coach.rating] || {}).label || "", right:gold, of:total, again:re|0 });
+  if(state.history.length > 300) state.history = state.history.slice(-300);
+}
+function finishRead(gold, total, re){
   state.totalWords += gold;                 /* the running total only ever grows */
-  if(gold >= total && total > 0){
+  logRead(gold, total, re);
+  var perfect = gold >= total && total > 0;
+  if(state.step === "warm"){
+    save(); renderHud();
+    banner({
+      title: perfect ? SETUP.warmDonePerfect : (gold > 0 ? SETUP.warmDonePartial.replace("{n}", gold) : SETUP.partialZero),
+      sub: subOf(SETUP.warmDoneSub, re), button: "❄️ " + SETUP.coldTitle, onNext: startCold
+    });
+    return;
+  }
+  if(perfect){
     state.perfect++;
     if(state.perfect >= PERFECTS_TO_LEVEL){
       var leveled = state.level < MAX_LEVEL;
@@ -531,17 +855,17 @@ function finishRead(gold, total){
       save(); renderHud();
       banner({
         title: leveled ? SETUP.levelUpPhrase.replace("{n}", state.level) : SETUP.topLevelPhrase,
-        sub: "", button: "Keep going", onNext: openGate
+        sub: reLine(re), button: "Keep going", onNext: openGate
       });
     } else {
       save(); renderHud();
-      banner({ title: pick(SETUP.perfectPhrases), sub: "", button: "Next one", onNext: startPractice });
+      banner({ title: pick(SETUP.perfectPhrases), sub: subOf(SETUP.coldPartialSub, re), button: "Next one", onNext: startPractice });
     }
   } else {
     save(); renderHud();
     banner({
       title: gold > 0 ? SETUP.partialPhrase.replace("{n}", gold) : SETUP.partialZero,
-      sub: "", button: "Go", onNext: startPractice
+      sub: subOf(SETUP.coldPartialSub, re), button: "Go", onNext: startPractice
     });
   }
 }
@@ -647,6 +971,8 @@ startPractice();
 
 /* hidden test hook so a tester can drive the loop without a mic */
 window.__ladder = {
+  setCall: function(v){ callMode = !!v; },
+  cards: function(){ return cards; },
   state: state,
   forcePerfect: function(){
     if(!current.words.length) nextPassage();
