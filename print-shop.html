@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Print Shop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap">
+<style>
+:root{--bg:#fff8ef;--ink:#2b2540;--mute:#6e6683;--pu:#7c4dff;--puT:#f1ebff;--bl:#1e88e5;--blT:#e5f1fd;--or:#ef6c00;--orT:#fff0e0;--gr:#2e9d5b;--grT:#e6f6ec;--pk:#d81b60;--pkT:#fde7f0;--ye:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Figtree,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 90px}
+h1{font-size:clamp(32px,7vw,46px);line-height:1;margin:4px 0 8px;font-weight:900;letter-spacing:-.02em}
+h1 span{color:var(--pk)}
+h2{font-size:24px;margin:0 0 6px;font-weight:900}
+p{margin:0 0 10px}
+.mute{color:var(--mute)} .small{font-size:15px}
+.card{background:#fff;border-radius:20px;padding:18px 20px;margin-top:14px;box-shadow:0 2px 0 rgba(43,37,64,.06)}
+.c-pk{background:var(--pkT);border-left:8px solid var(--pk)} .c-bl{background:var(--blT);border-left:8px solid var(--bl)} .c-gr{background:var(--grT);border-left:8px solid var(--gr)}
+.lab{font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.c-pk .lab{color:var(--pk)} .c-bl .lab{color:var(--bl)} .c-gr .lab{color:var(--gr)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.meter{display:flex;gap:8px;align-items:center;font-weight:800;font-size:14px;color:var(--mute)}
+.meter i{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #f3c6d8;display:grid;place-items:center;font-style:normal;font-size:15px;color:#fff}
+.meter i.on{background:var(--pk);border-color:var(--pk)}
+.stat{font-weight:900;font-size:14px;background:#fff;border-radius:999px;padding:6px 12px}
+.bench{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.toy{position:relative;width:130px;height:130px;border-radius:28px;display:grid;place-items:center;font-size:64px;flex:none}
+.toy .acc{position:absolute;top:-6px;right:-4px;font-size:34px}
+.toy.glitter::after{content:"✨";position:absolute;bottom:4px;left:6px;font-size:26px}
+.toy.glow{box-shadow:0 0 0 4px #fff,0 0 26px 8px rgba(249,199,79,.9)}
+.toy.silk{background-image:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 60%)}
+.toy.empty{background:#fff;border:3px dashed #e3cfe0;font-size:40px;color:#c9b6c6}
+.toy.sm{width:74px;height:74px;font-size:36px;border-radius:18px}
+.toy.sm .acc{font-size:20px;top:-4px;right:-2px}
+.toy.sm.glitter::after{font-size:15px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.steps span{font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;background:#fff;color:var(--mute)}
+.steps span.on{background:var(--pk);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.opt{border:3px solid #f0dbe6;background:#fff;border-radius:16px;padding:12px 8px;font:800 16px Figtree,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.opt:hover,.opt:focus-visible{border-color:var(--pk)}
+.opt .em{font-size:34px;line-height:1}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.08)}
+.shelf{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.qsent{font-size:20px;line-height:1.55;background:#fff;border-radius:14px;padding:14px 16px}
+.qsent mark{background:#ffe08a;padding:0 4px;border-radius:5px;font-weight:800}
+.qsent .in-swap{background:var(--ye);padding:0 6px;border-radius:5px;font-weight:900}
+.word{font-weight:900;font-size:26px;color:var(--or)}
+.ans{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d7e6f6;color:var(--ink);font:700 18px Figtree,sans-serif;padding:12px 14px;border-radius:12px;margin-top:8px;cursor:pointer}
+.ans:hover:not(:disabled){border-color:var(--bl)}
+.ans.right{border-color:var(--gr);background:var(--grT)} .ans.wrong{border-color:#e05a5a;background:#fdeaea}
+.ans:disabled{cursor:default}
+.btn{display:inline-block;background:var(--pk);color:#fff;border:0;font:800 17px Figtree,sans-serif;padding:12px 20px;border-radius:12px;cursor:pointer;min-height:48px;text-decoration:none}
+.btn.bl{background:var(--bl)} .btn.line{background:#fff;color:var(--ink);border:2px solid #e3dcef}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.order{background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px;font-weight:700;border-left:6px solid var(--ye)}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="maddie-words.js"></script>
+<script>
+/* Print Shop (Maddie). Every visit starts with a shop turn. Then practice: swap words from her real
+   Alpha Read articles (maddie-words.js). Every 3 right on the first try = one shop turn:
+   pick ONE thing for the print, then back to practice. Progress saves on this device. */
+var NEED=3, KEY="print-shop.v1";
+var ANIMALS=[["manatee","🦭"],["axolotl","🦎"],["octopus","🐙"],["fox","🦊"],["turtle","🐢"],["dragon","🐉"],["bunny","🐰"],["whale","🐳"]];
+var COLORS=[["Lilac","#d9c8ff"],["Mint","#bdf0d6"],["Peach","#ffd4b8"],["Sky","#bfe3ff"],["Bubblegum","#ffc6de"],["Lemon","#fff1a8"]];
+var FINISH=[["Matte","matte","🎨"],["Glitter","glitter","✨"],["Glow in the dark","glow","🌟"],["Silk shine","silk","🪞"]];
+var ACCS=[["Bow","🎀"],["Flower crown","🌸"],["Tiny hat","🎩"],["Sunglasses","🕶️"],["Star","⭐"],["No extra",""]];
+var PRICES=[["$8","8"],["$12","12"],["$15","15"]];
+var STEPS=[{k:"a",t:"Pick an animal to design",o:ANIMALS},{k:"c",t:"Pick the filament color",o:COLORS},{k:"f",t:"Pick the finish",o:FINISH},{k:"x",t:"Add one extra",o:ACCS},{k:"p",t:"Price it and list it in your shop",o:PRICES}];
+var PLACES=["Ohio","Texas","Maine","Oregon","Florida","Colorado","Georgia","Vermont","Arizona","Michigan"];
+
+var S; try{ S=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ S=null; }
+if(!S) S={started:false,right:0,cur:{},shelf:[],orders:0,sales:0,seen:0};
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+var app=document.getElementById("app");
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+function toy(c, sm){
+  if(!c||!c.a) return '<div class="toy empty'+(sm?' sm':'')+'">?</div>';
+  var an=ANIMALS.filter(function(x){return x[0]===c.a;})[0], col=c.c?COLORS.filter(function(x){return x[0]===c.c;})[0][1]:"#f4eef7";
+  var acc=c.x?ACCS.filter(function(x){return x[0]===c.x;})[0][1]:"";
+  return '<div class="toy'+(sm?' sm':'')+(c.f?' '+c.f:'')+'" style="background-color:'+col+'">'+an[1]+(acc?'<span class="acc">'+acc+'</span>':'')+'</div>';
+}
+function nextStep(){ for(var i=0;i<STEPS.length;i++) if(!S.cur[STEPS[i].k]) return STEPS[i]; return null; }
+function header(){
+  var h='<div class="top"><div><div class="lab" style="color:var(--pk)">Maddie\u2019s</div><h1>Print <span>Shop</span></h1></div><div style="text-align:right"><span class="stat">\ud83d\udecd\ufe0f '+S.orders+' orders \u00b7 $'+S.sales+'</span></div></div>';
+  h+='<div class="meter">Shop turn <i class="'+(S.right>0?'on':'')+'">'+(S.right>0?'\u2713':'')+'</i><i class="'+(S.right>1?'on':'')+'">'+(S.right>1?'\u2713':'')+'</i><i class="'+(S.right>2?'on':'')+'">'+(S.right>2?'\u2713':'')+'</i><span>3 right = 1 turn</span></div>';
+  return h;
+}
+function shelf(){
+  if(!S.shelf.length) return '';
+  return '<div class="card"><div class="lab" style="color:var(--pu)">In your shop</div><div class="shelf">'+S.shelf.map(function(c){return toy(c,true);}).join('')+'</div></div>';
+}
+
+/* ---------- shop turn ---------- */
+function shopTurn(first){
+  var st=nextStep();
+  var h=header();
+  h+='<div class="card c-pk"><div class="lab">\ud83d\udda8\ufe0f Shop turn'+(first?': your first one':'')+'</div>';
+  h+='<div class="bench">'+toy(S.cur)+'<div><h2>'+esc(st.t)+'</h2><p class="small mute" style="margin:0">Pick ONE thing. Then back to your swap words.</p><div class="steps">'+STEPS.map(function(x){return '<span class="'+(S.cur[x.k]?'on':'')+'">'+({a:'Animal',c:'Color',f:'Finish',x:'Extra',p:'List it'})[x.k]+'</span>';}).join('')+'</div></div></div>';
+  h+='<div class="opts">'+st.o.map(function(o,i){
+    var face = st.k==="c" ? '<span class="sw" style="background:'+o[1]+'"></span>' : st.k==="a" ? '<span class="em">'+o[1]+'</span>' : st.k==="f" ? '<span class="em">'+o[2]+'</span>' : st.k==="x" ? '<span class="em">'+(o[1]||'\u2014')+'</span>' : '<span class="em">\ud83c\udff7\ufe0f</span>';
+    return '<button class="opt" data-o="'+i+'">'+face+esc(o[0])+'</button>';
+  }).join('')+'</div></div>'+shelf();
+  app.innerHTML=h; window.scrollTo(0,0);
+  app.querySelectorAll("[data-o]").forEach(function(b){ b.addEventListener("click",function(){
+    var o=st.o[+b.dataset.o]; S.cur[st.k]= st.k==="f"?o[1]:o[0]; if(S.right>=NEED) S.right=0; S.started=true;
+    var msg;
+    if(st.k==="p"){
+      var done=S.cur; S.shelf.push(done); S.cur={};
+      var n=1+Math.floor(Math.random()*3), price=+o[1];
+      S.orders+=n; S.sales+=n*price;
+      msg='\ud83c\udf89 Listed! Someone in '+pick(PLACES)+(n>1?' and '+(n-1)+' more':'')+' ordered your '+(done.f&&done.f!=="matte"?FINISH.filter(function(f){return f[1]===done.f;})[0][0].toLowerCase()+' ':'')+done.a+'. +$'+(n*price);
+    } else msg='Nice. Next shop turn in 3 more swap words.';
+    save(); afterTurn(msg);
+  }); });
+}
+function afterTurn(msg){
+  var h=header()+'<div class="card c-pk"><div class="bench">'+toy(S.cur.a?S.cur:S.shelf[S.shelf.length-1])+'<div><h2>'+esc(msg)+'</h2></div></div><div class="row"><button class="btn bl" id="go">Back to swap words \u2192</button></div></div>'+shelf();
+  app.innerHTML=h; document.getElementById("go").focus();
+  document.getElementById("go").addEventListener("click",practice);
+}
+
+/* ---------- practice: swap words from her articles ---------- */
+var POOL=[]; ARTS.forEach(function(a){ a.words.forEach(function(w){ POOL.push({w:w,art:a}); }); });
+var queue=[];
+function nextItem(){ if(!queue.length) queue=shuffle(POOL); return queue.pop(); }
+function markWord(sent,w){ return esc(sent).replace(new RegExp("\\b("+w+"\\w*)","i"),"<mark>$1</mark>"); }
+function practice(){
+  var it=nextItem(), w=it.w, kind=(S.seen++%2===0)?"swap":"mean";
+  var others=shuffle(it.art.words.filter(function(x){return x!==w;})).slice(0,3);
+  var ans= kind==="swap"? w[4] : w[2];
+  var opts=shuffle([ans].concat(others.map(function(x){return kind==="swap"?x[4]:x[2];})));
+  var h=header();
+  h+='<div class="card c-bl"><div class="lab">'+(kind==="swap"?'Swap it in':'What does it mean?')+' \u00b7 '+esc(it.art.short)+'</div>';
+  if(kind==="swap") h+='<div class="qsent" id="qs">'+markWord(w[3],w[0].split(" ")[0])+'</div><p class="small mute" style="margin:8px 0 0">Which swap word fits?</p>';
+  else h+='<div class="word">'+esc(w[0])+'</div><div class="small mute">'+esc(w[1])+'</div>';
+  h+=opts.map(function(o,i){return '<button class="ans" data-i="'+i+'">'+esc(o)+'</button>';}).join('');
+  h+='<div id="fb"></div></div>'+shelf();
+  app.innerHTML=h; window.scrollTo(0,0);
+  var locked=false;
+  app.querySelectorAll(".ans").forEach(function(b){ b.addEventListener("click",function(){
+    if(locked) return; locked=true;
+    var right=opts[+b.dataset.i]===ans;
+    app.querySelectorAll(".ans").forEach(function(x){ x.disabled=true; if(opts[+x.dataset.i]===ans) x.classList.add("right"); else if(x===b) x.classList.add("wrong"); });
+    if(kind==="swap"){ document.getElementById("qs").innerHTML=esc(w[3]).replace(new RegExp("\\b("+w[0].split(" ")[0]+"\\w*)","i"),'<span class="in-swap">'+esc(w[4])+'</span>'); }
+    else document.getElementById("fb").innerHTML='<p class="small" style="margin:10px 0 0">Swap word: <b style="background:var(--ye);padding:0 6px;border-radius:5px">'+esc(w[4])+'</b></p>';
+    if(right){ S.right=Math.min(NEED,S.right+1); }
+    save();
+    setTimeout(function(){ if(S.right>=NEED) shopTurn(false); else practice(); }, right?1100:2200);
+  }); });
+}
+
+/* everyone starts with the game */
+shopTurn(!S.started);
+</script>
+</body>
+</html>
