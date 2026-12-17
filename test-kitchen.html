@@ -87,6 +87,15 @@ h1{font-size:clamp(28px,6.5vw,40px);font-weight:800;letter-spacing:-.02em;line-h
 .strat{background:var(--hot-s);border-left:4px solid var(--hot);border-radius:0 12px 12px 0;padding:10px 13px;margin:12px 0 14px;font-size:15px;color:var(--ink2)}
 .strat b{color:var(--ink)}
 .strat p+p{margin-top:5px}
+.sboxes{display:grid;gap:10px;margin:12px 0 14px}
+.sbox{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:16.5px;line-height:1.55}
+.sbox .ic{font-size:30px;line-height:1;flex:none}
+.sbox .lb{display:block;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.sbox.st{background:#e6f3ff;border:2px solid #7cc4ff;color:#0d2c47}.sbox.st .lb{color:#1f6fb2}
+.sbox.ru{background:#fff3d6;border:2px solid #f2c14e;color:#3d2e00}.sbox.ru .lb{color:#9a6a00}
+.qex{display:flex;flex-wrap:wrap;gap:0;align-items:center;margin-top:8px;font-size:18px;font-weight:700}
+.qex span{border-radius:6px;padding:2px 6px}
+.qex small{display:block;width:100%;font-weight:500;font-size:13px;margin-top:2px}
 .q{font-size:clamp(18px,3.9vw,22px);font-weight:600;line-height:1.45;letter-spacing:-.005em}
 .q .pass{display:block;font-weight:500;font-size:.88em;background:var(--panel);border:2px solid var(--rule);border-radius:12px;padding:10px 12px;margin:8px 0}
 .count2{font-family:var(--m);font-size:12.5px;font-weight:700;color:var(--hot);margin-top:10px}
@@ -131,6 +140,7 @@ td.hi{color:var(--good)}
 .wasnote{font-size:13px;color:var(--ink3);font-style:italic}
 .tok{display:inline;border-radius:6px;padding:2px 3px;font:inherit;line-height:inherit}
 button.tok:hover{outline:2px dashed var(--rule2)}
+.tok.qp{padding:2px 0;margin:0}.tok.qp[style]{padding:2px 2px}.tok.qp.pt{padding:2px 3px}
 .tok.miss,.lt.miss{outline:3px dashed var(--ink2);outline-offset:1px}
 .tok.bad,.lt.bad{text-decoration:line-through;opacity:.6}
 .ltw{display:inline-flex;gap:3px;flex-wrap:wrap}
@@ -238,7 +248,8 @@ const SK={
   ,conj:{name:"Joining words and complete sentences",em:"\u{1F517}",ds:"either/or, neither/nor, because, fragments, run-ons.",
     rule:"Pairs stay together: either/or, neither/nor, both/and. A complete sentence has a subject, a verb and one finished thought. Because, when, after, although at the start need a second part."}
   ,quote:{name:"Quotation marks",em:"\u{1F4AC}",ds:"Commas, end marks and capital letters with quotes.",
-    rule:"Quotation marks go around the exact words someone said or wrote. A comma sets the quote off from who said it. A . ? or ! that belongs to the quote goes inside the closing marks. The quote starts with a capital, unless it is the second half of a split sentence."}
+    rule:"Quotation marks go around the exact words someone said or wrote. A comma sets the quote off from who said it. A . ? or ! that belongs to the quote goes inside the closing marks. The quote starts with a capital, unless it is the second half of a split sentence.",
+    ex:'<div class="qex"><span style="background:#ffd866;color:#3d2e00">Coach said</span><span style="background:#ff8a8a;color:#3d0000;margin-right:8px">,</span><span style="padding:2px 1px">“</span><span style="background:#8be0a4;color:#0b3a1a;border-radius:6px 0 0 6px;padding-right:1px">G</span><span style="background:#7cc4ff;color:#06263f;border-radius:0 6px 6px 0;padding-left:1px">reat job</span><span style="padding:2px 1px">!”</span><small>comma before the quote · capital letter to start it · end mark inside “ ”</small></div>'}
   ,runon:{name:"Run-ons and fragments",em:"\u{2702}\u{FE0F}",ds:"Spot run-ons, fix fragments, cut extra words.",
     rule:"A complete sentence has a subject, a verb and one finished thought. A run-on sticks two complete ideas together: fix it with a period, or a comma and a joining word (and, but, so, or, yet). A fragment is missing a subject, a verb or the finished thought: because, when and after at the start need a second part. Cut words that repeat an idea."}
 };
@@ -893,12 +904,12 @@ const PEN={
   ,prep:["Preposition (in, on, under, of)","#7cc4ff","#06263f"], obj:["Its object (the noun it points to)","#ffd866","#3d2e00"]
   ,cmp:["Comparing word (-er, -est, more, most)","#8be0a4","#0b3a1a"], cnt:["How many? (than, of the two, of all)","#ffb27a","#3f1a00"]
   ,link:["Connecting word (however, therefore)","#c9a7ff","#26094d"]
-  ,qt:["Words inside the quotation marks","#7cc4ff","#06263f"], ot:["Words outside the quotation marks","#ffd866","#3d2e00"]
+  ,qt:["Words inside the quotation marks","#7cc4ff","#06263f"], ot:["Words outside the quotation marks","#ffd866","#3d2e00"], cm:["Comma","#ff8a8a","#3d0000"], cap:["Capital letter","#8be0a4","#0b3a1a"]
 };
 /* examples never reuse a sentence from a card */
-const PEX={list:"cats, dogs, and birds",name:"Jo, come here.",yn:"No, thank you.",tag:"That was fun, wasn't it?",intro:"After lunch, we read.",prep:"under the bed",obj:"under the bed",cmp:"taller, tallest",cnt:"than, of all",link:"; however,",qt:"“Hello,” she said.",ot:"she said"};
+const PEX={list:"cats, dogs, and birds",name:"Jo, come here.",yn:"No, thank you.",tag:"That was fun, wasn't it?",intro:"After lunch, we read.",prep:"under the bed",obj:"under the bed",cmp:"taller, tallest",cnt:"than, of all",link:"; however,",qt:"“Hello,” she said.",ot:"she said",cm:"the comma in “Hello,”",cap:"the H in Hello"};
 const CDO={list:"every thing in a list",name:"the name of the person spoken to",yn:"a yes or no word",tag:"a tag question",intro:"an opening part"};
-const SKP={tense:["past","now","fut"],fig:["sim","met","big","idm"],spell:["bad"],comma:["list","name","yn","tag","intro"],ref:["need"],word:["sa"],pron6:["pro"],sva6:["subj","verb"],tense6:["past","now","fut"],formal6:["inf"],move6:["part","idea"],agree:["subj","verb","pro"],combine:["idea","intro"],write:["op","fact","sense"],conj:["conj"],prep:["prep","obj"],adj:["cmp","cnt"],cadv:["link","idea"],quote:["qt","ot"],runon:["idea","conj"]};
+const SKP={tense:["past","now","fut"],fig:["sim","met","big","idm"],spell:["bad"],comma:["list","name","yn","tag","intro"],ref:["need"],word:["sa"],pron6:["pro"],sva6:["subj","verb"],tense6:["past","now","fut"],formal6:["inf"],move6:["part","idea"],agree:["subj","verb","pro"],combine:["idea","intro"],write:["op","fact","sense"],conj:["conj"],prep:["prep","obj"],adj:["cmp","cnt"],cadv:["link","idea"],quote:["qt","ot","cm","cap"],runon:["idea","conj"]};
 const DO={
   tense:"Find each verb (the action word) and mark WHEN it happens: Past, Now or Future. A word that tells when (yesterday, tomorrow, last summer) gets a mark too.",
   fig:"Mark every clue: like or as (simile), a word that says it IS the thing (metaphor), anything too big to be true (hyperbole), and any idiom.",
@@ -917,7 +928,7 @@ const DO={
   ,prep:"Mark every preposition and its object, the noun at the end of its phrase."
   ,adj:"Mark every comparing word, and every clue that tells how many things are compared (than, of the two, of all)."
   ,cadv:"Mark the connecting word and the two ideas it joins. Is the second idea a surprise, a result, one more thing, or at the same time?"
-  ,quote:"Mark the words inside the quotation marks and the words outside them. Then check the comma, the end mark and the capital letter at each edge."
+  ,quote:"<br><b>1.</b> Mark the words inside the quotation marks and the words outside them.<br><b>2.</b> <span style=\"background:#ff8a8a;color:#3d0000;padding:0 4px;border-radius:4px\">Comma</span>: mark every comma.<br><b>3.</b> <span style=\"background:#8be0a4;color:#0b3a1a;padding:0 4px;border-radius:4px\">Capital letter</span>: mark every capital letter. Look hard at the first letter inside the quotation marks."
   ,runon:"Mark the subject and verb of each idea, and every joining word (and, but, so, or, yet, because, when, after). Is each part a complete thought?"
   ,conj:"Mark every joining word (and, but, so, or, nor, because, when, after, although). Then check each choice is one complete thought."
 };
@@ -1257,12 +1268,31 @@ function expMap(text,m){
   return exp;
 }
 const BADKEY=[];
+/* quotation cards: commas, quote marks, end marks and capital letters are their own pieces */
+function qToks(text){const out=[];let qs=false;
+  String(text).split(/\s+/).filter(Boolean).forEach(word=>{const k=tkey(word);let first=true;
+    const push=(w,o)=>{out.push(Object.assign({w,glue:!first},o));first=false;};
+    const m=word.match(/^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9]*)$/);let lead=m[1],core=m[2],tail=m[3];
+    [...lead].forEach(c=>{if(c==="“")qs=true;push(c,{p:c===","?"cm":"x"});});
+    if(core){const c0=core[0];
+      if(/[A-Za-z]/.test(c0)&&(/[A-Z]/.test(c0)||qs)){push(c0,{p:/[A-Z]/.test(c0)?"cap":"lc",k:"#"+k});if(core.length>1)push(core.slice(1),{k});}
+      else push(core,{k});qs=false;}
+    [...tail].forEach(c=>push(c,{p:c===","?"cm":"x"}));
+  });return out;}
+function qExp(toks,m){const exp={},cnt={};
+  toks.forEach((t,i)=>{if(t.p==="cm")exp[i]="cm";else if(t.p==="cap")exp[i]="cap";});
+  Object.keys(m||{}).forEach(mk=>m[mk].split(" ").forEach(w=>{const p=w.split("@"),word=p[0],n=+(p[1]||1);let c=0;
+    for(let i=0;i<toks.length;i++){const t=toks[i];if(t.k!==word)continue;if(++c===n){exp[i]=mk;return;}}
+    BADKEY.push(mk+":"+w+" in quote card");}));
+  return exp;}
+const gToks=g=>g.toks||tokens(g.text).map(w=>({w,k:tkey(w)}));
 const isUnit=q=>q.sk==="fig"&&!AN[q.id].wd;
-const needAll=q=>isUnit(q)||(modeOf(q)==="ch"&&q.sk==="word");
+const needAll=q=>isUnit(q)||(modeOf(q)==="ch"&&(q.sk==="word"||q.sk==="quote"));
 function allMarked(){
   if(!Object.keys(R.marks).length)return false;
   const q=R.qs[R.i];if(!needAll(q))return true;
   if(isUnit(q))return R.groups.every((_,gi)=>R.marks[gi+"_u"]);
+  if(q.sk==="quote"){const has=(gi,p)=>R.groups[gi].toks.some((_,i)=>R.marks[gi+"_"+i]===p);return R.groups.every((g,gi)=>has(gi,"cap")&&(!g.toks.some(t=>t.p==="cm")||has(gi,"cm")));}
   return R.groups.every((g,gi)=>tokens(g.text).some((_,i)=>R.marks[gi+"_"+i]));
 }
 function parseLt(s){const L=[],span={};let on=false,i=0;for(const ch of s){if(ch==="["){on=true;continue;}if(ch==="]"){on=false;continue;}L.push(ch);if(on)span[i]=1;i++;}return {L,span};}
@@ -1281,6 +1311,7 @@ function prep(){
   R.sel=[];R.yn={};R.done=false;R.ok=null;R.typed="";R.stage=q.sk==="spell"?"answer":"mark";R.sp={i:0,ph:"look",typed:"",tries:0};R.marks={};R.pen=pensOf(q).length===1?pensOf(q)[0]:"";
   R.order=q.ch?shuffle(q.ch.map((_,k)=>k)):null;
   R.groups=a.lt?a.lt.map(parseLt):isUnit(q)?(a.u||q.ch).map((text,k)=>({unit:1,text,want:a.k[k]}))
+    :q.sk==="quote"&&a.ch?a.ch.map((m,k)=>{const toks=qToks(q.ch[k]);return {text:q.ch[k],toks,exp:qExp(toks,m)};})
     :a.ch?a.ch.map((m,k)=>({text:q.ch[k],exp:expMap(q.ch[k],m)})):[{text:a.t,exp:expMap(a.t,a.m)}];
 }
 /* how a group (the text, or one choice) is drawn. how: "mark" her marks, "check" hers vs the key, "full" the key */
@@ -1302,6 +1333,14 @@ function groupHtml(gi,how){
       else if(inS)cls+=" on";
       return how==="mark"?`<button type="button" class="${cls}" data-u="${k}">${esc(c)}</button>`:`<span class="${cls}">${esc(c)}</span>`;}).join("")+`</span>`;
   }
+  if(g.toks)return g.toks.map((t,i)=>{
+    const k=gi+"_"+i,mine=R.marks[k],want=g.exp[i],tap=how==="mark"&&t.p!=="x";
+    let use=how==="full"?want:how==="check"?(want||mine):mine,cls="tok qp"+(t.p==="cm"?" pt":"");
+    if(how==="check"){if(want&&mine!==want)cls+=" miss";else if(!want&&mine)cls+=" bad";}
+    const st=use?` style="background:${PEN[use][1]};color:${PEN[use][2]}"`:"";
+    const sp=t.glue?"":" ";
+    return sp+(tap?`<button type="button" class="${cls}" data-u="${k}"${st}>${esc(t.w)}</button>`:`<span class="${cls}"${st}>${esc(t.w)}</span>`);
+  }).join("").trim();
   return tokens(g.text).map((w,i)=>{
     const k=gi+"_"+i,mine=R.marks[k],want=g.exp[i],tap=how==="mark"&&tkey(w);
     let use=how==="full"?want:how==="check"?(want||mine):mine,cls="tok";
@@ -1316,7 +1355,7 @@ function markScore(){
     if(g.L){const has=Object.keys(g.span).length;if(has){need++;if(g.L.some((_,i)=>g.span[i]&&R.marks[gi+"_"+i]))found++;}
       g.L.forEach((_,i)=>{if(!g.span[i]&&R.marks[gi+"_"+i])extra++;});return;}
     if(g.unit){need++;const m=R.marks[gi+"_u"];if(m===g.want)found++;else if(m)extra++;return;}
-    tokens(g.text).forEach((_,i)=>{const k=gi+"_"+i,want=g.exp[i],mine=R.marks[k];if(want){need++;if(mine===want)found++;}else if(mine)extra++;});
+    gToks(g).forEach((_,i)=>{const k=gi+"_"+i,want=g.exp[i],mine=R.marks[k];if(want){need++;if(mine===want)found++;}else if(mine)extra++;});
   });
   return {need,found,extra};
 }
@@ -1329,7 +1368,8 @@ function viewQ(){
   let h=`<div class="card">
     <div class="meta"><span class="ty">${s.name} · ${label}</span><span>Card ${R.i+1} of ${R.qs.length} · ${stepLbl}</span></div>
     <div class="bar"><i style="width:${Math.round(R.i/R.qs.length*100)}%"></i></div>
-    <div class="strat"><p><b>Strategy:</b> ${isUnit(q)?"Name every sentence first: pick the kind, then tap the sentence. Then answer the question with your marks.":strat}</p><p><b>Rule:</b> ${s.rule}</p></div>
+    <div class="sboxes"><div class="sbox st"><span class="ic" aria-hidden="true">🧭</span><div><span class="lb">Strategy</span>${isUnit(q)?"Name every sentence first: pick the kind, then tap the sentence. Then answer the question with your marks.":strat}</div></div>
+    <div class="sbox ru"><span class="ic" aria-hidden="true">📏</span><div><span class="lb">Rule</span>${s.rule}${s.ex||""}</div></div></div>
     <p class="q">${q.q}</p>`;
   const how=R.stage==="mark"?"mark":R.stage==="checked"?"check":"full";
   const textBox=gi=>isUnit(q)?`<div class="mtext">${R.groups.map((_,i)=>groupHtml(i,how)).join("<br>")}</div>`:`<div class="mtext">${groupHtml(gi,how)}</div>`;
