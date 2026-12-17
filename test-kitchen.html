@@ -237,6 +237,10 @@ const SK={
     rule:"Ask how the ideas connect. Surprise or opposite = however, nevertheless. Result = therefore, consequently. One more thing = furthermore. Same time = meanwhile. Between two sentences: semicolon before the word, comma after it (; however,)."}
   ,conj:{name:"Joining words and complete sentences",em:"\u{1F517}",ds:"either/or, neither/nor, because, fragments, run-ons.",
     rule:"Pairs stay together: either/or, neither/nor, both/and. A complete sentence has a subject, a verb and one finished thought. Because, when, after, although at the start need a second part."}
+  ,quote:{name:"Quotation marks",em:"\u{1F4AC}",ds:"Commas, end marks and capital letters with quotes.",
+    rule:"Quotation marks go around the exact words someone said or wrote. A comma sets the quote off from who said it. A . ? or ! that belongs to the quote goes inside the closing marks. The quote starts with a capital, unless it is the second half of a split sentence."}
+  ,runon:{name:"Run-ons and fragments",em:"\u{2702}\u{FE0F}",ds:"Spot run-ons, fix fragments, cut extra words.",
+    rule:"A complete sentence has a subject, a verb and one finished thought. A run-on sticks two complete ideas together: fix it with a period, or a comma and a joining word (and, but, so, or, yet). A fragment is missing a subject, a verb or the finished thought: because, when and after at the start need a second part. Cut words that repeat an idea."}
 };
 /* Question types: each has its own strategy. It stays on screen while she marks AND while she answers. */
 const TY={
@@ -808,6 +812,68 @@ const Q=[
 {id:"cv10",sk:"cadv",ty:"blank",q:"We wanted to swim. _____, the pool was closed.",
  ch:["However","Therefore","Furthermore","Meanwhile"],a:0,
  why:"Wanting to swim and then finding the pool closed is a letdown: <b>However</b>. After a period, start with a capital and put a comma after it."},
+/* ---- quotation marks ---- */
+{id:"qm1",sk:"quote",ty:"correct",q:"Which sentence uses a comma correctly to introduce a quotation?",
+ ch:["Priya said, “We should leave early.”","Priya said “We should leave early.”","Priya said. “We should leave early.”","Priya, said “We should leave early.”"],a:0,
+ why:"A comma goes between the speaker (<b>Priya said</b>) and the quotation: <b>said,</b> “We…”"},
+{id:"qm2",sk:"quote",ty:"correct",q:"Which sentence puts the comma in the right place when the speaker comes after the quotation?",
+ ch:["“The movie starts at noon.” Ben said.","“The movie starts at noon,” Ben said.","“The movie starts at noon” Ben said.","“The movie starts at noon”, Ben said."],a:1,
+ why:"The quotation ends with a comma <b>inside</b> the closing quotation marks, then comes the speaker: <b>noon,”</b> Ben said."},
+{id:"qm3",sk:"quote",ty:"correct",q:"Which sentence is punctuated correctly?",
+ ch:["“We won the game”! Ana shouted.","“We won the game!” Ana shouted.","“We won the game!,” Ana shouted.","“We won the game”, Ana shouted!"],a:1,
+ why:"A ! that belongs to the quotation goes <b>inside</b> the closing quotation marks, with no comma added after it."},
+{id:"qm4",sk:"quote",ty:"correct",q:"Which sentence is punctuated correctly?",
+ ch:["Grandma asked, “Do you want more soup”?","Grandma asked, “Do you want more soup?”","Grandma asked, “Do you want more soup.”","Grandma asked “Do you want more soup?”"],a:1,
+ why:"The quotation itself is a question, so the <b>?</b> goes <b>inside</b> the closing quotation marks."},
+{id:"qm5",sk:"quote",ty:"correct",q:"Which sentence is punctuated correctly?",
+ ch:["Did the coach say, “Everyone run two laps?”","Did the coach say, “Everyone run two laps”?","Did the coach say, “Everyone run two laps.”?","Did the coach say, “Everyone run two laps?”?"],a:1,
+ why:"The quotation is a statement, but the whole sentence is a question. The <b>?</b> goes <b>outside</b> the closing quotation marks."},
+{id:"qm6",sk:"quote",ty:"correct",q:"Which sentence is punctuated and capitalized correctly?",
+ ch:["“We finished early,” Owen said, “Let’s play outside.”","“We finished early,” Owen said. “Let’s play outside.”","“We finished early,” Owen said. “let’s play outside.”","“We finished early.” Owen said. “Let’s play outside.”"],a:1,
+ why:"<b>We finished early</b> is a complete sentence, so a period follows <b>said</b>. The next quotation starts a new sentence, so it gets a capital letter."},
+{id:"qm7",sk:"quote",ty:"find",q:"Which sentence has a capital letter that does not belong?",
+ ch:["“We can go,” said Tia, “if it stops raining.”","“I am ready,” said Max, “to start.”","“The test is over,” Tia said, “And I feel great.”","“Our team won,” said Rob, “because we practiced.”"],a:2,
+ why:"In a split quotation, the second part is the same sentence continuing, so it starts with a small letter: <b>“and</b> I feel great.”"},
+{id:"qm8",sk:"quote",ty:"correct",q:"Read the sentence from a text. <span class=\"pass\">The lighthouse stood alone on a rocky cliff above the gray sea.</span> Which choice quotes the text exactly and is punctuated correctly?",
+ ch:["The text says the lighthouse stood “on a rocky cliff above the gray sea.”","The text says the lighthouse stood “on a rocky hill above the gray sea.”","The text says the lighthouse stood “on a rocky cliff above the gray sea”.","The text says the lighthouse “stood on a high cliff over the sea.”"],a:0,
+ why:"Quotation marks mean the exact words. Copy them with no changes, and put the period <b>inside</b> the closing marks."},
+{id:"qm9",sk:"quote",ty:"two",q:"Select TWO sentences that quote the text exactly. <span class=\"pass\">Our class planted tomatoes in the garden, and the plants grew fast.</span>",
+ ch:["The text says the class “planted tomatoes in the garden.”","The text says the plants “grew very fast.”","The text says the plants “grew fast.”","The text says the class “planted tomatoes in the yard.”"],a:[0,2],
+ why:"Words inside quotation marks must match the text. <b>very</b> and <b>yard</b> are not in the text."},
+{id:"qm10",sk:"quote",ty:"correct",q:"Which sentence is correct?",
+ ch:["After practice, Coach said “Great job today, team!”","After practice, Coach said, “great job today, team!”","After practice, Coach said, “Great job today, team”!","After practice, Coach said, “Great job today, team!”"],a:3,
+ why:"A correct quotation has all three: a comma before it, a capital letter to start it, and the end mark inside the closing marks."},
+/* ---- run-ons and fragments ---- */
+{id:"ro1",sk:"runon",ty:"find",q:"Which sentence is a run-on?",
+ ch:["The bell rang, and the class lined up.","The bell rang the class lined up.","When the bell rang, the class lined up.","The class lined up after the bell rang."],a:1,
+ why:"<b>The bell rang</b> and <b>the class lined up</b> are two complete ideas stuck together with nothing to join them."},
+{id:"ro2",sk:"runon",ty:"find",q:"Which sentence is a run-on?",
+ ch:["I packed my lunch, I forgot my water bottle.","I packed my lunch, but I forgot my water bottle.","I packed my lunch and my snacks.","After I packed my lunch, I looked for my water bottle."],a:0,
+ why:"A comma alone cannot join two complete ideas. That is a run-on."},
+{id:"ro3",sk:"runon",ty:"two",q:"Select TWO sentences that are run-ons.",
+ ch:["The movie was funny we laughed the whole time.","The movie was funny, so we laughed the whole time.","It started to snow, the roads got slippery.","The roads got slippery because it started to snow."],a:[0,2],
+ why:"Each of these joins two complete ideas with no joining word, or with only a comma."},
+{id:"ro4",sk:"runon",ty:"revise",q:"How should this run-on be fixed? <span class=\"pass\">The pizza was hot I waited for it to cool.</span>",
+ ch:["The pizza was hot, so I waited for it to cool.","The pizza was hot, I waited for it to cool.","The pizza was hot so, I waited for it to cool.","The pizza was hot, because I waited for it to cool."],a:0,
+ why:"Join two complete ideas with a <b>comma and a joining word</b> that fits: hot, <b>so</b> I waited."},
+{id:"ro5",sk:"runon",ty:"blank",q:"Our team practiced hard, _____ we lost the game.",
+ ch:["but","because","after","so"],a:0,
+ why:"The second idea is a surprise, so the joining word is <b>but</b>. A comma goes before it."},
+{id:"ro6",sk:"runon",ty:"blank",q:"Priya can walk to school, _____ she can ride the bus.",
+ ch:["or","nor","because","after"],a:0,
+ why:"The sentence gives two choices, so the joining word is <b>or</b>. A comma goes before it."},
+{id:"ro7",sk:"runon",ty:"revise",q:"Which choice fixes the fragment? <span class=\"pass\">Because the road was icy.</span>",
+ ch:["Because the road was icy, the bus drove slowly.","Because the road was icy and cold.","The road was icy, because.","Because the road, icy and slippery."],a:0,
+ why:"<b>Because</b> at the start needs a second part that finishes the thought: Because the road was icy, <b>the bus drove slowly</b>."},
+{id:"ro8",sk:"runon",ty:"revise",q:"Which choice fixes the fragment? <span class=\"pass\">The tall girl with the red backpack.</span>",
+ ch:["The tall girl with the red backpack waved.","The tall girl with the red backpack, and the blue one.","The tall girl, with the red backpack.","The tall girl with the red backpack and her friend."],a:0,
+ why:"A sentence needs a verb that tells what the girl did: <b>waved</b>. Adding more naming words does not add one."},
+{id:"ro9",sk:"runon",ty:"revise",q:"Which choice fixes the fragment and keeps the meaning? <span class=\"pass\">We cleaned the kitchen. After we ate dinner.</span>",
+ ch:["We cleaned the kitchen after we ate dinner.","We cleaned the kitchen. After, we ate dinner.","We cleaned the kitchen. After we ate dinner and played games.","We cleaned the kitchen. We ate dinner after."],a:0,
+ why:"<b>After we ate dinner</b> cannot stand alone. Join it to the first sentence and keep the same order of events."},
+{id:"ro10",sk:"runon",ty:"revise",q:"Which sentence says the same thing in fewer words? <span class=\"pass\">The dog barked loudly and made a very loud noise at the mail carrier.</span>",
+ ch:["The dog barked loudly at the mail carrier.","The dog barked at the mail carrier loudly and made a noise.","The dog made a loud noise barking loudly at the carrier.","The dog barked."],a:0,
+ why:"<b>barked loudly</b> and <b>made a very loud noise</b> say the same thing. Keep one, and keep who it was at."},
 ];
 /* Markers. [name, color, ink] */
 const PEN={
@@ -827,11 +893,12 @@ const PEN={
   ,prep:["Preposition (in, on, under, of)","#7cc4ff","#06263f"], obj:["Its object (the noun it points to)","#ffd866","#3d2e00"]
   ,cmp:["Comparing word (-er, -est, more, most)","#8be0a4","#0b3a1a"], cnt:["How many? (than, of the two, of all)","#ffb27a","#3f1a00"]
   ,link:["Connecting word (however, therefore)","#c9a7ff","#26094d"]
+  ,qt:["Words inside the quotation marks","#7cc4ff","#06263f"], ot:["Words outside the quotation marks","#ffd866","#3d2e00"]
 };
 /* examples never reuse a sentence from a card */
-const PEX={list:"cats, dogs, and birds",name:"Jo, come here.",yn:"No, thank you.",tag:"That was fun, wasn't it?",intro:"After lunch, we read.",prep:"under the bed",obj:"under the bed",cmp:"taller, tallest",cnt:"than, of all",link:"; however,"};
+const PEX={list:"cats, dogs, and birds",name:"Jo, come here.",yn:"No, thank you.",tag:"That was fun, wasn't it?",intro:"After lunch, we read.",prep:"under the bed",obj:"under the bed",cmp:"taller, tallest",cnt:"than, of all",link:"; however,",qt:"“Hello,” she said.",ot:"she said"};
 const CDO={list:"every thing in a list",name:"the name of the person spoken to",yn:"a yes or no word",tag:"a tag question",intro:"an opening part"};
-const SKP={tense:["past","now","fut"],fig:["sim","met","big","idm"],spell:["bad"],comma:["list","name","yn","tag","intro"],ref:["need"],word:["sa"],pron6:["pro"],sva6:["subj","verb"],tense6:["past","now","fut"],formal6:["inf"],move6:["part","idea"],agree:["subj","verb","pro"],combine:["idea","intro"],write:["op","fact","sense"],conj:["conj"],prep:["prep","obj"],adj:["cmp","cnt"],cadv:["link","idea"]};
+const SKP={tense:["past","now","fut"],fig:["sim","met","big","idm"],spell:["bad"],comma:["list","name","yn","tag","intro"],ref:["need"],word:["sa"],pron6:["pro"],sva6:["subj","verb"],tense6:["past","now","fut"],formal6:["inf"],move6:["part","idea"],agree:["subj","verb","pro"],combine:["idea","intro"],write:["op","fact","sense"],conj:["conj"],prep:["prep","obj"],adj:["cmp","cnt"],cadv:["link","idea"],quote:["qt","ot"],runon:["idea","conj"]};
 const DO={
   tense:"Find each verb (the action word) and mark WHEN it happens: Past, Now or Future. A word that tells when (yesterday, tomorrow, last summer) gets a mark too.",
   fig:"Mark every clue: like or as (simile), a word that says it IS the thing (metaphor), anything too big to be true (hyperbole), and any idiom.",
@@ -850,6 +917,8 @@ const DO={
   ,prep:"Mark every preposition and its object, the noun at the end of its phrase."
   ,adj:"Mark every comparing word, and every clue that tells how many things are compared (than, of the two, of all)."
   ,cadv:"Mark the connecting word and the two ideas it joins. Is the second idea a surprise, a result, one more thing, or at the same time?"
+  ,quote:"Mark the words inside the quotation marks and the words outside them. Then check the comma, the end mark and the capital letter at each edge."
+  ,runon:"Mark the subject and verb of each idea, and every joining word (and, but, so, or, yet, because, when, after). Is each part a complete thought?"
   ,conj:"Mark every joining word (and, but, so, or, nor, because, when, after, although). Then check each choice is one complete thought."
 };
 /* Marking key for every question.
@@ -1046,6 +1115,26 @@ m6h:{t:"The shelf fell over with a loud crash.",m:{part:"with a loud crash"}}
 ,cv8:{t:"Leo studied his spelling words. He still missed two on the test.",m:{idea:"studied still missed"}}
 ,cv9:{t:"The river flooded; consequently, the bridge was closed.",m:{link:"consequently",idea:"flooded closed"}}
 ,cv10:{t:"We wanted to swim. _____, the pool was closed.",m:{idea:"wanted closed"}}
+,qm1:{"ch":[{"qt":"we should leave early","ot":"priya said"},{"qt":"we should leave early","ot":"priya said"},{"qt":"we should leave early","ot":"priya said"},{"qt":"we should leave early","ot":"priya said"}]}
+,qm2:{"ch":[{"qt":"the movie starts at noon","ot":"ben said"},{"qt":"the movie starts at noon","ot":"ben said"},{"qt":"the movie starts at noon","ot":"ben said"},{"qt":"the movie starts at noon","ot":"ben said"}]}
+,qm3:{"ch":[{"qt":"we won the game","ot":"ana shouted"},{"qt":"we won the game","ot":"ana shouted"},{"qt":"we won the game","ot":"ana shouted"},{"qt":"we won the game","ot":"ana shouted"}]}
+,qm4:{"ch":[{"qt":"do you want more soup","ot":"grandma asked"},{"qt":"do you want more soup","ot":"grandma asked"},{"qt":"do you want more soup","ot":"grandma asked"},{"qt":"do you want more soup","ot":"grandma asked"}]}
+,qm5:{"ch":[{"qt":"everyone run two laps","ot":"did the coach say"},{"qt":"everyone run two laps","ot":"did the coach say"},{"qt":"everyone run two laps","ot":"did the coach say"},{"qt":"everyone run two laps","ot":"did the coach say"}]}
+,qm6:{"ch":[{"qt":"we finished early let's play outside","ot":"owen said"},{"qt":"we finished early let's play outside","ot":"owen said"},{"qt":"we finished early let's play outside","ot":"owen said"},{"qt":"we finished early let's play outside","ot":"owen said"}]}
+,qm7:{"ch":[{"qt":"we can go if it stops raining","ot":"said tia"},{"qt":"i am ready to start","ot":"said max"},{"qt":"the test is over and i feel great","ot":"tia said"},{"qt":"our team won because we practiced","ot":"said rob"}]}
+,qm8:{"ch":[{"qt":"on a rocky cliff above the@3 gray sea","ot":"the text says the@2 lighthouse stood"},{"qt":"on a rocky hill above the@3 gray sea","ot":"the text says the@2 lighthouse stood"},{"qt":"on a rocky cliff above the@3 gray sea","ot":"the text says the@2 lighthouse stood"},{"qt":"stood on a high cliff over the@3 sea","ot":"the text says the@2 lighthouse"}]}
+,qm9:{"ch":[{"qt":"planted tomatoes in the@3 garden","ot":"the text says the@2 class"},{"qt":"grew very fast","ot":"the text says the@2 plants"},{"qt":"grew fast","ot":"the text says the@2 plants"},{"qt":"planted tomatoes in the@3 yard","ot":"the text says the@2 class"}]}
+,qm10:{"ch":[{"qt":"great job today team","ot":"after practice coach said"},{"qt":"great job today team","ot":"after practice coach said"},{"qt":"great job today team","ot":"after practice coach said"},{"qt":"great job today team","ot":"after practice coach said"}]}
+,ro1:{"ch":[{"idea":"bell rang class lined","conj":"and"},{"idea":"bell rang class lined"},{"idea":"bell rang class lined","conj":"when"},{"idea":"class lined bell rang","conj":"after"}]}
+,ro2:{"ch":[{"idea":"i packed i@2 forgot"},{"idea":"i packed i@2 forgot","conj":"but"},{"idea":"i packed","conj":"and"},{"idea":"i packed i@2 looked","conj":"after"}]}
+,ro3:{"ch":[{"idea":"movie was we laughed"},{"idea":"movie was we laughed","conj":"so"},{"idea":"it started roads got"},{"idea":"roads got it started","conj":"because"}]}
+,ro4:{"ch":[{"idea":"pizza was i waited","conj":"so"},{"idea":"pizza was i waited"},{"idea":"pizza was i waited","conj":"so"},{"idea":"pizza was i waited","conj":"because"}]}
+,ro5:{"t":"Our team practiced hard, _____ we lost the game.","m":{"idea":"team practiced we lost"}}
+,ro6:{"t":"Priya can walk to school, _____ she can ride the bus.","m":{"idea":"priya can she can@2"}}
+,ro7:{"ch":[{"idea":"road was bus drove","conj":"because"},{"idea":"road was","conj":"because and"},{"idea":"road was","conj":"because"},{"idea":"road","conj":"because and"}]}
+,ro8:{"ch":[{"idea":"girl waved"},{"idea":"girl","conj":"and"},{"idea":"girl"},{"idea":"girl","conj":"and"}]}
+,ro9:{"ch":[{"idea":"we cleaned we@2 ate","conj":"after"},{"idea":"we cleaned we@2 ate","conj":"after"},{"idea":"we cleaned we@2 ate","conj":"after and"},{"idea":"we cleaned we@2 ate","conj":"after"}]}
+,ro10:{"ch":[{"idea":"dog barked"},{"idea":"dog barked made"},{"idea":"dog made"},{"idea":"dog barked"}]}
 };
 /* Spelling practice after each card: look, cover, type, check. Tricky part in [brackets]. */
 const SPW={separate:["sep[a]rate","Say it the silly way: SEP-A-RATE. The letter after p is a, not e."],tomorrow:["to[m]o[rr]ow","One m, two r."],believe:["bel[ie]ve","Never believe a lie: be-LIE-ve."],calendar:["calend[ar]","Ends in -ar."],
@@ -1063,7 +1152,7 @@ s15:["committee","library"],s16:["business"],s17:["address"],s18:["separate"],s1
 const spMark=w=>esc(w).replace(/\[([^\]]*)\]/g,"<mark>$1</mark>");
 const spPlain=w=>w.replace(/[\[\]]/g,"");
 const spWords=q=>(SPC[q.id]||[]).filter(w=>SPW[w]);
-const ALL=["tense","fig","spell","comma","ref","word","agree","combine","write","conj","prep","adj","cadv","pron6","sva6","tense6","formal6","move6"];
+const ALL=["tense","fig","spell","comma","ref","word","agree","combine","write","conj","prep","adj","cadv","quote","runon","pron6","sva6","tense6","formal6","move6"];
 const grOf=k=>SK[k].gr||5;
 const QS=new URLSearchParams(location.search);
 const pickList=(v,ok)=>(v||"").split(",").map(x=>x.trim()).filter(x=>ok.indexOf(x)>-1);
