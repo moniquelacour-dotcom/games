@@ -141,6 +141,7 @@ td.hi{color:var(--good)}
 .tok{display:inline;border-radius:6px;padding:2px 3px;font:inherit;line-height:inherit}
 button.tok:hover{outline:2px dashed var(--rule2)}
 .tok.qp{padding:2px 0;margin:0}.tok.qp[style]{padding:2px 2px}.tok.qp.pt{padding:2px 3px}
+.tok.qp.gl,.tok.qp.gl[style]{padding-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.tok.qp.gr,.tok.qp.gr[style]{padding-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 .tok.miss,.lt.miss{outline:3px dashed var(--ink2);outline-offset:1px}
 .tok.bad,.lt.bad{text-decoration:line-through;opacity:.6}
 .ltw{display:inline-flex;gap:3px;flex-wrap:wrap}
@@ -1335,7 +1336,7 @@ function groupHtml(gi,how){
   }
   if(g.toks)return g.toks.map((t,i)=>{
     const k=gi+"_"+i,mine=R.marks[k],want=g.exp[i],tap=how==="mark"&&t.p!=="x";
-    let use=how==="full"?want:how==="check"?(want||mine):mine,cls="tok qp"+(t.p==="cm"?" pt":"");
+    let use=how==="full"?want:how==="check"?(want||mine):mine,cls="tok qp"+(t.p==="cm"?" pt":"");const nx=g.toks[i+1],pv=g.toks[i-1];if(t.p!=="cm"){if(t.glue&&pv&&pv.p!=="cm")cls+=" gl";if(nx&&nx.glue&&nx.p!=="cm")cls+=" gr";}
     if(how==="check"){if(want&&mine!==want)cls+=" miss";else if(!want&&mine)cls+=" bad";}
     const st=use?` style="background:${PEN[use][1]};color:${PEN[use][2]}"`:"";
     const sp=t.glue?"":" ";
