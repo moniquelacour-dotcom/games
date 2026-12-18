@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snorkel Reef</title>
+<meta name="claude:search" content="A colorful tropical snorkeling game for grade 3 language skills. The player swims across a coral reef with nurse sharks and sea turtles, answering grammar, punctuation, spelling and dictionary questions to collect pearls while keeping their air bubbles. Like an underwater adventure quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#0fb5c9;--deep:#06788f;--ink:#103a4a;--sand:#ffe7b3;--coral:#ff6f61;--sun:#ffd23f;--pink:#ff8fc8;--card:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(#bff3f7,#e8fbfc 60%);color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 18px;max-width:1100px;margin:auto}
+h1{font:800 clamp(28px,5vw,42px)/1.05 "Baloo 2",cursive;margin:0;color:var(--deep)}
+.hud{display:flex;gap:12px;flex-wrap:wrap}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 2px 0 #9fe3ea;display:flex;gap:6px;align-items:center}
+.pill b{font-size:20px}
+#scene{display:block;width:100%;max-width:1100px;margin:0 auto;height:auto;max-height:46vh;border-radius:22px}
+.wrap{max-width:1100px;margin:auto;padding:0 14px}
+main{max-width:760px;margin:14px auto 40px;padding:0 14px}
+.card{background:var(--card);border-radius:24px;padding:20px 22px;box-shadow:0 6px 0 #9fe3ea,0 10px 30px #0a6b7a22;border:3px solid #7fdbe5}
+.tag{display:inline-block;background:#fff1c2;color:#7a4b00;border-radius:999px;padding:2px 12px;font-weight:800;font-size:15px}
+.q{font:800 22px/1.3 "Baloo 2",cursive;margin:10px 0 8px}
+.sent{background:#e6fbff;border-left:6px solid var(--sea);border-radius:12px;padding:10px 14px;margin:8px 0 14px;font-size:19px}
+.sent u{text-decoration-color:var(--coral);text-decoration-thickness:3px}
+.choices{display:grid;gap:10px}
+.choices button,.words button,.go{font:800 18px/1.3 Nunito,sans-serif;color:var(--ink);background:#f0fdff;border:3px solid #9fe3ea;border-radius:16px;padding:12px 14px;text-align:left;cursor:pointer;min-height:52px}
+.choices button:hover,.words button:hover{background:#d8f7fb;border-color:var(--sea)}
+.choices button:focus-visible,.words button:focus-visible,.go:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.choices button .l{display:inline-block;width:30px;height:30px;border-radius:50%;background:var(--sea);color:#fff;text-align:center;margin-right:10px;line-height:30px}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.words button{padding:8px 12px;text-align:center}
+.right{background:#d9ffe0!important;border-color:#2fbf5b!important}
+.wrong{background:#ffe1de!important;border-color:var(--coral)!important}
+.typerow{display:flex;gap:10px;flex-wrap:wrap}
+input{font:800 22px Nunito,sans-serif;padding:10px 14px;border:3px solid #9fe3ea;border-radius:16px;flex:1 1 200px;color:var(--ink)}
+.go{background:var(--sun);border-color:#e0ab00;text-align:center}
+.fb{margin-top:14px;border-radius:16px;padding:12px 16px;font-weight:700}
+.fb.ok{background:#e1ffe8;border:3px solid #2fbf5b}
+.fb.no{background:#fff4d6;border:3px solid var(--sun)}
+.fb .go{margin-top:10px}
+.big{text-align:center}
+.big h2{font:800 34px/1.1 "Baloo 2",cursive;color:var(--deep);margin:4px 0}
+.steps{display:grid;gap:10px;margin:14px 0}
+.step{border-radius:16px;padding:10px 14px;font-weight:700}
+.s1{background:#fff1c2}.s2{background:#ffe1ee}.s3{background:#dcf6ff}
+.map{margin-top:18px;border-radius:22px;padding:16px;background:radial-gradient(circle at 15% 10%,#fff 0 6%,transparent 7%),radial-gradient(circle at 85% 20%,#ffffffaa 0 3%,transparent 4%),linear-gradient(160deg,#c9f6fb 0%,#9be8f0 45%,#ffe9b8 100%);box-shadow:inset 0 -10px 0 #ffd98a}
+.mt{font:800 24px/1.1 "Baloo 2",cursive;color:var(--deep);margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.mt span{font:800 15px Nunito,sans-serif;background:#fff;color:var(--deep);border-radius:999px;padding:2px 12px}
+.mt.sm{font-size:16px;margin-bottom:6px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.shc{background:#ffffffb3;border:3px solid #fff;border-radius:20px;padding:10px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.shc .shv{width:62px;height:62px;animation:bob 3.2s ease-in-out infinite;animation-delay:var(--d);opacity:.55;filter:saturate(.6)}
+.shc b{font-size:15px;line-height:1.2;color:var(--ink)}
+.shc small{font-size:13px;font-weight:700;color:#5f8590}
+.shc.on{background:linear-gradient(#fff,color-mix(in srgb,var(--c) 22%,#fff));border-color:var(--c);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 55%,#fff)}
+.shc.on .shv{opacity:1;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 70%,#fff))}
+.shc.on small{color:var(--ink)}
+.map.sm{padding:8px 10px;margin-top:14px;box-shadow:inset 0 -6px 0 #ffd98a}
+.mini{display:flex;flex-wrap:wrap;gap:4px}
+.ms .shv{width:30px;height:30px;opacity:.5}
+.ms.on .shv{opacity:1}
+@keyframes swim{from{transform:translateX(-260px)}to{transform:translateX(1260px)}}
+@keyframes swimL{from{transform:translateX(1260px)}to{transform:translateX(-300px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes rise{from{transform:translateY(0);opacity:.8}to{transform:translateY(-420px);opacity:0}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.sR{animation:swim linear infinite}.sL{animation:swimL linear infinite}
+.bob{animation:bob 3s ease-in-out infinite}
+.bub{animation:rise linear infinite}
+.sway{transform-box:fill-box;transform-origin:bottom;animation:sway 4s ease-in-out infinite}
+#diver{transition:transform 1.2s ease}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Snorkel Reef 🐢</h1>
+  <div class="hud">
+    <span class="pill">Pearls <b id="pearls">0</b>/<span id="goal">15</span></span>
+    <span class="pill">Air <b id="air"></b></span>
+  </div>
+</header>
+
+<div class="wrap">
+<svg id="scene" viewBox="0 0 1000 420" role="img" aria-label="A tropical reef with nurse sharks, sea turtles, fish and a snorkeler swimming toward Turtle Lagoon">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ee7f0"/><stop offset=".55" stop-color="#18c0d3"/><stop offset="1" stop-color="#0a93ad"/></linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <symbol id="shark" viewBox="0 0 200 70">
+      <path d="M30 36C20 30 8 22 0 18C6 30 10 36 12 40C10 44 6 48 4 52C14 49 22 45 30 42Z" fill="#b78250"/>
+      <path d="M28 38C50 22 90 19 128 22C158 24 180 30 196 38C182 47 158 51 128 51C90 53 50 52 28 38Z" fill="#c99a63"/>
+      <path d="M40 41C80 50 140 50 190 41C176 48 150 52 120 52C90 53 60 50 40 41Z" fill="#f1d3a7"/>
+      <path d="M66 25C71 9 84 7 91 23Z" fill="#b78250"/>
+      <path d="M44 30C48 19 55 18 60 28Z" fill="#b78250"/>
+      <path d="M132 49C128 61 118 67 106 67C114 59 118 53 120 50Z" fill="#b78250"/>
+      <circle cx="176" cy="34" r="2.6" fill="#3b2412"/>
+      <path d="M194 41l4 8M190 42l2 8" stroke="#8a5a2c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M180 40q6 3 12 1" stroke="#8a5a2c" stroke-width="1.5" fill="none"/>
+    </symbol>
+    <symbol id="turtle" viewBox="0 0 140 90">
+      <path d="M40 62C28 74 14 80 4 80C12 70 22 62 34 56Z" fill="#7cc26a"/>
+      <path d="M92 64C102 78 112 86 124 88C120 76 110 66 98 58Z" fill="#7cc26a"/>
+      <path d="M38 34C28 22 16 14 6 12C12 24 22 32 34 40Z" fill="#7cc26a"/>
+      <path d="M96 32C108 18 120 10 132 8C128 22 116 32 102 40Z" fill="#7cc26a"/>
+      <ellipse cx="68" cy="48" rx="40" ry="28" fill="#2f8f5b"/>
+      <path d="M68 24l14 12-6 16H60l-6-16zM40 40l14-4 6 16-12 10-12-8zM96 40l-14-4-6 16 12 10 12-8z" fill="#58b36b" stroke="#1f6b42" stroke-width="2"/>
+      <circle cx="118" cy="46" r="13" fill="#8fd07a"/>
+      <circle cx="123" cy="42" r="2.6" fill="#173"/>
+      <path d="M120 52q5 2 9-1" stroke="#173" stroke-width="2" fill="none"/>
+    </symbol>
+    <symbol id="fish" viewBox="0 0 60 30"><path d="M8 15L0 4V26Z" fill="currentColor"/><ellipse cx="32" cy="15" rx="24" ry="12" fill="currentColor"/><circle cx="46" cy="12" r="2.4" fill="#123"/><path d="M26 6v18" stroke="#fff" stroke-width="3" opacity=".6"/></symbol>
+  </defs>
+  <rect width="1000" height="420" fill="url(#water)"/>
+  <g opacity=".9"><path d="M120 0h70L90 420H40Z" fill="url(#ray)"/><path d="M380 0h50L330 420h-60Z" fill="url(#ray)"/><path d="M640 0h80L600 420h-70Z" fill="url(#ray)"/><path d="M880 0h50L860 420h-50Z" fill="url(#ray)"/></g>
+  <g id="bubbles"></g>
+  <path d="M0 360C120 340 220 372 360 356S620 338 760 360 920 350 1000 356V420H0Z" fill="#ffe3a3"/>
+  <path d="M0 384C160 372 300 396 500 384S820 372 1000 386V420H0Z" fill="#ffd27a"/>
+  <g id="reef"></g>
+  <g transform="translate(860 250)">
+    <rect x="-14" y="-38" width="140" height="34" rx="17" fill="#fff" opacity=".85"/>
+    <text x="56" y="-15" text-anchor="middle" font-family="Baloo 2,cursive" font-weight="800" font-size="20" fill="#06788f">Turtle Lagoon</text>
+    <use href="#turtle" x="0" y="10" width="110" height="70" class="bob"/>
+  </g>
+  <g id="swimmers"></g>
+  <g id="diver" transform="translate(80 170)">
+    <g class="bob">
+      <path d="M-6 30l-30-8 6 14zM-6 40l-30 6 10 10z" fill="#ff4fa0"/>
+      <rect x="-8" y="24" width="38" height="12" rx="6" fill="#ffcf9e"/>
+      <rect x="-8" y="36" width="38" height="12" rx="6" fill="#ffcf9e"/>
+      <rect x="26" y="20" width="56" height="32" rx="16" fill="#ff5fb0"/>
+      <path d="M40 22h20v28H40z" fill="#ffd23f" opacity=".85"/>
+      <path d="M70 40q16 14 30 10" stroke="#ffcf9e" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <circle cx="96" cy="30" r="17" fill="#ffcf9e"/>
+      <path d="M80 22q16-18 34 2" fill="#5b3a1e"/>
+      <path d="M78 20q-14 2-20 18" stroke="#5b3a1e" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <rect x="92" y="22" width="22" height="15" rx="6" fill="#bff6ff" stroke="#0b6f86" stroke-width="4"/>
+      <path d="M94 16V0h6" stroke="#ff9f1c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g id="sparkle"></g>
+</svg>
+</div>
+
+<main>
+  <div class="card" id="card"></div>
+</main>
+
+<script>
+{
+const GOAL=15, AIR=5;
+const Q=[
+ {k:"Compound sentences",t:"mc",q:"Which sentence is a compound sentence?",c:["The turtle swam slowly, but the shark swam fast.","When the tide came in, we swam to the reef.","My sister saw a bright parrotfish today.","The nurse shark, a gentle fish, rested on the sand."],tip:"A compound sentence is two whole sentences glued with a comma and <b>and, but, or, so</b>. Cover the glue word: can each side stand alone?"},
+ {k:"Compound sentences",t:"mc",q:"Which sentence is a compound sentence?",c:["We put on our masks, and we jumped into the water.","After lunch, we went snorkeling.","The yellow fish hid in the pink coral.","Dad, our guide, pointed at a turtle."],tip:"Look for <b>, and</b> / <b>, but</b> / <b>, so</b> with a whole sentence on BOTH sides."},
+ {k:"Commas in places",t:"tap",q:"Choose the word that should be followed by a comma.",w:["We","went","snorkeling","in","Key","West","Florida."],a:5,tip:"The comma goes between the <b>city</b> and the <b>state</b>: Key West<b>,</b> Florida."},
+ {k:"Commas in places",t:"mc",q:"What is the correct way to write the underlined part?",s:"Our boat left from <u>Miami Florida</u> on Monday.",c:["Miami, Florida","Miami Florida,","Miami, Florida,","Leave as is"],tip:"City<b>,</b> State. One comma, right after the city."},
+ {k:"Commas in places",t:"tap",q:"Choose the word that should be followed by a comma.",w:["The","sea","turtles","nest","near","Tampa","Florida","every","year."],a:5,tip:"Tampa<b>,</b> Florida. The comma always comes after the city name."},
+ {k:"Speaker's words",t:"mc",q:"Which sentence shows the speaker's exact words punctuated correctly?",c:["“Look at that turtle,” said Mia. “It is so big!”","“Look at that turtle.” said Mia. “It is so big!”","Look at that turtle, “said Mia.” It is so big!","“Look at that turtle,” said Mia. It is so big!”"],tip:"Put quotation marks around <b>only</b> the words the person says. A comma comes before the closing mark when the sentence keeps going: “…turtle<b>,”</b> said Mia."},
+ {k:"Speaker's words",t:"mc",q:"Which sentence uses quotation marks correctly?",c:["Sam asked, “Can sharks sleep?”","Sam asked, Can sharks sleep?”","Sam asked “Can sharks sleep”?","“Sam asked, can sharks sleep?”"],tip:"Comma before the quote, and the question mark stays <b>inside</b> the closing mark."},
+ {k:"Dictionary meanings",t:"mc",q:"Read the dictionary entry. Which definition best fits the sentence?",s:"<b>school</b> \\skool\\ <i>noun</i> 1. a place where children learn 2. a large group of fish swimming together 3. a group of people who share ideas<br><br>“A <b>school</b> of blue fish swam past my mask.”",c:["Entry 2","Entry 1","Entry 3","None of them"],tip:"Try each meaning <b>in the sentence</b>. Which one makes sense in the ocean?"},
+ {k:"Dictionary meanings",t:"mc",q:"Read the dictionary entry. Which definition best fits the sentence?",s:"<b>float</b> \\floht\\ 1. <i>verb</i> to rest on top of the water 2. <i>noun</i> a decorated truck in a parade 3. <i>noun</i> a soda with ice cream in it<br><br>“I lay on my back and let myself <b>float</b>.”",c:["Entry 1","Entry 2","Entry 3","None of them"],tip:"Swap each meaning into the sentence. Only one fits a girl in the water."},
+ {k:"Describing words",t:"mc",q:"Which word in the sentence describes an adjective?",s:"“The calm turtle swam past an <u>extremely</u> bright coral.”",c:["extremely","calm","bright","past"],tip:"Find the adjective (bright). Which word tells <b>how</b> bright? Words like very, really, extremely describe adjectives."},
+ {k:"Describing words",t:"mc",q:"Which word is an adverb?",s:"“The sleepy shark swam slowly along the sand.”",c:["slowly","sleepy","shark","sand"],tip:"An adverb tells <b>how</b> something is done. How did it swim? Many adverbs end in <b>-ly</b>."},
+ {k:"Describing words",t:"mc",q:"Which word is an adjective?",s:"“A tiny crab hid quickly under the rock.”",c:["tiny","quickly","hid","under"],tip:"An adjective describes a <b>noun</b>. What kind of crab?"},
+ {k:"Possessives",t:"mc",q:"Which word correctly completes the sentence?",s:"“Our three turtles were hungry, so Mom filled the ______ bowl.”",c:["turtles'","turtles","turtle's","turtles's"],tip:"More than one turtle that already ends in s? Just add <b>'</b> after the s: turtles<b>'</b>."},
+ {k:"Possessives",t:"mc",q:"Which word correctly completes the sentence?",s:"“The nurse ______ tail swished in the sand.” (one shark)",c:["shark's","sharks'","sharks","sharkes"],tip:"One shark owns the tail: add <b>'s</b>."},
+ {k:"Adding endings",t:"type",q:"Add <b>-ed</b>. Type the new word.",s:"glide + ed = ?",a:"glided",tip:"Word ends in silent <b>e</b>? Drop the e, then add -ed: glid<b>ed</b>."},
+ {k:"Adding endings",t:"type",q:"Add <b>-ed</b>. Type the new word.",s:"stay + ed = ?",a:"stayed",tip:"A vowel before the y (a-y)? Keep the y: stay<b>ed</b>."},
+ {k:"Adding endings",t:"mc",q:"Which sentence is spelled correctly?",c:["The turtle stopped and rested on the sand.","The turtle stoped and rested on the sand.","The turtle stopped and restted on the sand.","The turtle stopt and rested on the sand."],tip:"Short vowel + one consonant (stop): double it before -ed. Two consonants (rest): just add -ed."},
+ {k:"Verbs that agree",t:"mc",q:"Which sentence has a verb that agrees with its subject?",c:["The sharks rest on the sandy floor.","The shark rest on the sandy floor.","The sharks rests on the sandy floor.","The turtle swim to the top."],tip:"One shark <b>rests</b>. Two sharks <b>rest</b>. The s jumps from the noun to the verb."},
+ {k:"Verbs that agree",t:"mc",q:"Which word correctly completes the sentence?",s:"“My mom and dad ______ next to me.”",c:["swim","swims","swimming","is swim"],tip:"Mom <b>and</b> dad is two people, so no s on the verb."},
+ {k:"Verbs and subjects",t:"mc",q:"Which word is the VERB?",s:"“Turtles glide through the warm water.”",c:["glide","Turtles","warm","through"],tip:"The verb is the action. What do the turtles <b>do</b>?"},
+ {k:"Verbs and subjects",t:"mc",q:"What is the subject of this sentence?",s:"“A gentle nurse shark slept under the ledge.”",c:["A gentle nurse shark","slept","under the ledge","slept under the ledge"],tip:"The subject is <b>who or what</b> the sentence is about."},
+ {k:"Verbs and subjects",t:"mc",q:"The complete predicate in this sentence is ______.",s:"“The little turtle paddled up to the surface.”",c:["paddled up to the surface","The little turtle","little turtle paddled","to the surface"],tip:"The predicate starts with the <b>verb</b> and keeps going to the end."},
+ {k:"Guide words",t:"mc",q:"Which dictionary guide words will help you find the page with the word <b>shark</b>?",c:["sea – shell","sand – scoop","shore – snack","coral – crab"],tip:"Shark must fit <b>between</b> the two guide words in ABC order. Check letter by letter: s-h-a comes after s-e-a and before s-h-e."},
+ {k:"Guide words",t:"mc",q:"Which dictionary guide words will help you find the page with the word <b>turtle</b>?",c:["tub – tusk","tide – toast","twin – type","tank – team"],tip:"t-u-r: look for guide words that start with <b>tu</b>, then check the third letter."},
+ {k:"ABC order",t:"mc",q:"Which list is in ABC order?",c:["coral, crab, current","crab, coral, current","current, coral, crab","coral, current, crab"],tip:"Same first letter? Look at the <b>second</b> letter: co, cr, cu."},
+ {k:"Sound-alike words",t:"mc",q:"Which word correctly completes the sentence?",s:"“The kids grabbed ______ fins and jumped in.”",c:["their","there","they're","thier"],tip:"<b>their</b> = belongs to them. <b>there</b> = a place. <b>they're</b> = they are."},
+ {k:"Sound-alike words",t:"mc",q:"Which word correctly completes the sentence?",s:"“______ going to see a sea turtle today!”",c:["You're","Your","Youre","Yore"],tip:"Say <b>you are</b> in the blank. If it works, use <b>you're</b>."},
+ {k:"Capital letters",t:"mc",q:"Which book title is written correctly?",c:["The Turtle on the Beach","The turtle on the beach","The Turtle On The Beach","the Turtle on the Beach"],tip:"Capitalize the first word and the big words. Little words like <b>on, the, of, to, at</b> stay small unless they come first."},
+ {k:"Capital letters",t:"mc",q:"Which sentence uses capital letters correctly?",c:["We swam with Uncle Joe in Mexico.","We swam with uncle Joe in mexico.","we swam with Uncle Joe in Mexico.","We swam with Uncle joe in Mexico."],tip:"Names of people and places get capitals. Uncle is a capital when it's part of the name."},
+ {k:"Verb tense",t:"mc",q:"Which word correctly completes the sentence?",s:"“Yesterday we ______ with a sea turtle.”",c:["swam","swim","swimmed","will swim"],tip:"<b>Yesterday</b> means past. Swim is tricky: the past is <b>swam</b>."},
+ {k:"Comparing words",t:"mc",q:"Which word correctly completes the sentence?",s:"“The nurse shark was ______ than the parrotfish.”",c:["bigger","biggest","more big","big"],tip:"Comparing <b>two</b> things: -er. Three or more: -est."},
+ {k:"Word meaning",t:"mc",q:"Which word shows the speaker is the MOST sure?",c:["“I definitely saw a shark.”","“I maybe saw a shark.”","“I probably saw a shark.”","“I might have seen a shark.”"],tip:"Line them up from least sure to most sure: might, maybe, probably, <b>definitely</b>."},
+ {k:"Word meaning",t:"mc",q:"Read the sentence. How does Mia feel?",s:"“Mia's hands shook and she held tight to Dad when the shark swam by.”",c:["nervous","bored","proud","sleepy"],tip:"Look at what her body does: shaking hands, holding tight. What feeling makes you do that?"},
+ {k:"Word meaning",t:"mc",q:"What does the phrase mean?",s:"“The water was <u>as clear as glass</u>.”",c:["very easy to see through","made of glass","very cold","full of bubbles"],tip:"This is a comparison, not real glass. What is glass like?"}
+];
+const LET=["A","B","C","D"];
+let S, last=-1;
+const TYPES=[...new Set(Q.map(q=>q.k))];
+const SHC=["#ff6f61","#ff8fc8","#ffb347","#c77dff","#2fbf9b","#3aa0ff","#ffd23f","#ff5fb0"];
+function fresh(){return {order:shuffle(Q.map((_,i)=>i)),pos:0,pearls:0,air:AIR,miss:[],got:[],cur:null,view:"start"}}
+const KIND=["scallop","conch","scallop","spiral","scallop","conch","spiral","scallop"];
+function shellSvg(n,on){
+  const c=SHC[n%SHC.length],k=KIND[n%KIND.length],id="g"+n+(on?"o":"x");
+  const fill=on?`url(#${id})`:"#ffffff",st=on?"#ffffffcc":c;
+  const grad=`<defs><radialGradient id="${id}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".85"/></radialGradient></defs>`;
+  let body;
+  if(k==="scallop") body=`<path d="M32 56C19 49 6 35 6 23C6 11 17 5 32 5S58 11 58 23C58 35 45 49 32 56Z" fill="${fill}" stroke="${st}" stroke-width="2.5"/>${[10,18,26,32,38,46,54].map(x=>`<path d="M32 53L${x} ${x<20||x>44?16:8}" stroke="${on?"#ffffff99":c+"88"}" stroke-width="2"/>`).join("")}<path d="M24 54h16l-3 6H27z" fill="${on?c:"#fff"}" stroke="${st}" stroke-width="2"/>`;
+  else if(k==="conch") body=`<path d="M10 40C8 24 20 8 38 6C50 5 58 14 54 24C51 32 44 34 44 42C44 52 34 58 24 56C16 54 11 48 10 40Z" fill="${fill}" stroke="${st}" stroke-width="2.5"/><path d="M38 6l3-5M46 8l5-4M53 14l6-2" stroke="${st}" stroke-width="3" stroke-linecap="round"/><path d="M22 46C26 36 32 30 44 26" stroke="${on?"#ffffff99":c+"88"}" stroke-width="2.5" fill="none"/>`;
+  else body=`<path d="M8 46C6 26 20 8 36 8C50 8 58 20 56 32C54 46 42 56 28 56C18 56 9 52 8 46Z" fill="${fill}" stroke="${st}" stroke-width="2.5"/><path d="M34 34c-4 0-6-4-3-7 4-4 11-1 11 6 0 8-9 13-17 10-9-4-10-16-3-22" stroke="${on?"#ffffffbb":c+"99"}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 64 64" class="shv" aria-hidden="true">${grad}${body}${on?`<circle cx="44" cy="44" r="7" fill="#fffdf5" stroke="#ffe9a8" stroke-width="2"/><circle cx="42" cy="42" r="2" fill="#fff"/>`:""}</svg>`;
+}
+function reefMap(small){
+  const got=S.got||[];
+  if(small) return `<div class="map sm"><div class="mt sm">🗺️ Reef map: ${got.length} of ${TYPES.length} shells</div><div class="mini">${TYPES.map((t,n)=>`<span class="ms${got.includes(t)?" on":""}" title="${t}">${shellSvg(n,got.includes(t))}</span>`).join("")}</div></div>`;
+  return `<div class="map"><div class="mt">🗺️ Your Reef Map <span>${got.length} of ${TYPES.length} shells found</span></div>
+  <div class="shelf">${TYPES.map((t,n)=>{const on=got.includes(t);return `<div class="shc${on?" on":""}" style="--c:${SHC[n%SHC.length]};--d:${(n%5)*.4}s">${shellSvg(n,on)}<b>${t}</b><small>${on?"✨ Found!":"Hiding in the reef"}</small></div>`}).join("")}</div></div>`;
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const $=id=>document.getElementById(id);
+const card=$("card");
+
+function nextQ(){
+  let i;
+  if(S.miss.length && (S.pos>=S.order.length || Math.random()<.35)) i=S.miss.shift();
+  else { if(S.pos>=S.order.length){S.order=shuffle(Q.map((_,j)=>j));S.pos=0} i=S.order[S.pos++]; }
+  const q=Q[i]; let arr=null;
+  if(q.t==="mc"){ let p; do{p=shuffle([0,1,2,3])}while(p.indexOf(0)===last); last=p.indexOf(0); arr=p; }
+  S.cur={i,arr,done:false}; S.view="q"; render();
+}
+function hud(){
+  $("pearls").textContent=S.pearls;
+  $("air").textContent="🫧".repeat(S.air)+"○".repeat(AIR-S.air);
+  const x=80+Math.min(S.pearls,GOAL)/GOAL*680;
+  $("diver").style.transform=`translate(${x}px,170px)`;
+}
+function render(){
+  hud(); save();
+  if(S.view==="start"){
+    card.innerHTML=`<div class="big"><h2>Swim to Turtle Lagoon!</h2></div>
+    <div class="steps">
+      <div class="step s1">🐚 Answer a question right to grab a <b>pearl</b>.</div>
+      <div class="step s2">🫧 A wrong answer pops one <b>air bubble</b>. Out of air? You float up and drop 2 pearls.</div>
+      <div class="step s3">🐢 Get <b>${GOAL} pearls</b> to reach the lagoon and swim with the turtles and nurse sharks.</div>
+      <div class="step s1">🗺️ Each kind of question hides a <b>shell</b>. Get one right to light up its shell on your reef map.</div>
+    </div>
+    ${reefMap()}
+    <button class="go" id="start">Dive in 🤿</button>`;
+    $("start").onclick=nextQ; return;
+  }
+  if(S.view==="win"){
+    card.innerHTML=`<div class="big"><h2>You made it to Turtle Lagoon! 🐢🦈</h2>
+    <p>${GOAL} pearls! The nurse sharks and sea turtles are swimming laps around you.</p>
+    <button class="go" id="again">Dive again</button></div>${reefMap()}`;
+    party(); $("again").onclick=()=>{S=fresh();S.view="start";render()}; return;
+  }
+  if(S.view==="air"){
+    card.innerHTML=`<div class="big"><h2>Up for air! 🌤️</h2><p>You floated up to breathe and 2 pearls slipped away. Fresh air bubbles, ready?</p><button class="go" id="dive">Dive back down</button></div>${reefMap()}`;
+    $("dive").onclick=nextQ; return;
+  }
+  const q=Q[S.cur.i];
+  let body=`<span class="tag">${q.k}</span><div class="q">${q.q}</div>${q.s?`<div class="sent">${q.s}</div>`:""}`;
+  if(q.t==="mc") body+=`<div class="choices">${S.cur.arr.map((o,n)=>`<button data-o="${o}"><span class="l">${LET[n]}</span>${q.c[o]}</button>`).join("")}</div>`;
+  if(q.t==="tap") body+=`<div class="sent words">${q.w.map((w,n)=>`<button data-o="${n}">${w}</button>`).join("")}</div>`;
+  if(q.t==="type") body+=`<form class="typerow" id="tf"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the word"><button class="go">Check</button></form>`;
+  body+=`<div id="fb"></div>${reefMap(true)}`;
+  card.innerHTML=body;
+  card.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>answer(q.t==="mc"?+b.dataset.o===0:+b.dataset.o===q.a,b));
+  if(q.t==="type"){$("ans").focus();$("tf").onsubmit=e=>{e.preventDefault();const v=$("ans").value.trim().toLowerCase();if(v)answer(v===q.a,$("ans"))}}
+}
+function answer(ok,el){
+  if(S.cur.done)return; S.cur.done=true;
+  const q=Q[S.cur.i];
+  card.querySelectorAll("[data-o],#ans,#tf button").forEach(b=>b.disabled=true);
+  el.classList.add(ok?"right":"wrong");
+  if(!ok){ if(q.t==="mc")card.querySelector('[data-o="0"]').classList.add("right");
+           if(q.t==="tap")card.querySelector(`[data-o="${q.a}"]`).classList.add("right"); }
+  let msg;
+  let newShell=false;
+  if(ok){ S.got=S.got||[]; if(!S.got.includes(q.k)){S.got.push(q.k);newShell=true}
+    const m=card.querySelector(".map");if(m)m.outerHTML=reefMap(true); }
+  if(ok){ S.pearls++; sparkle(); msg=`<div class="fb ok">🐚 Pearl!${newShell?` <b>New shell on your reef map: ${q.k}!</b>`:""} ${["A nurse shark gave you a sleepy smile.","A sea turtle swam a happy loop.","A school of fish cheered with bubbles.","Shiny! Your pearl bag is getting heavy."][S.pearls%4]}<br><button class="go" id="nx">Keep swimming →</button></div>`; }
+  else { S.air--; S.miss.push(S.cur.i); msg=`<div class="fb no">🫧 Pop! One bubble gone.${q.t==="type"?` The word is <b>${q.a}</b>.`:""}<br>💡 ${q.tip}<br><i>This one will swim back later.</i><br><button class="go" id="nx">Got it →</button></div>`; }
+  $("fb").innerHTML=msg; hud(); save();
+  $("nx").onclick=()=>{
+    if(S.pearls>=GOAL){S.view="win";render();return}
+    if(S.air<=0){S.air=AIR;S.pearls=Math.max(0,S.pearls-2);S.view="air";render();return}
+    nextQ();
+  };
+  $("nx").focus();
+}
+function sparkle(){
+  const x=80+Math.min(S.pearls,GOAL)/GOAL*680+90;
+  $("sparkle").innerHTML=`<g transform="translate(${x} 150)"><circle r="12" fill="#fff" stroke="#ffd23f" stroke-width="4"><animate attributeName="r" values="4;16;10" dur=".6s"/><animate attributeName="opacity" values="1;1;0" dur="1.4s" fill="freeze"/></circle></g>`;
+}
+function party(){
+  let g="";for(let i=0;i<6;i++){const y=60+i*45,d=6+i%3*2;g+= i%2?`<use href="#turtle" width="110" height="70" y="${y}" class="sR" style="animation-duration:${d}s"/>`:`<use href="#shark" width="190" height="66" y="${y}" class="sL" style="animation-duration:${d+2}s"/>`}
+  $("swimmers").innerHTML+=g;
+}
+function scene(){
+  const cor=[["#ff6f61",30],["#ff8fc8",140],["#ffb347",260],["#c77dff",420],["#ff6f61",560],["#ff8fc8",700],["#ffb347",800]];
+  $("reef").innerHTML=cor.map(([c,x],n)=>`<g transform="translate(${x} ${360+(n%2)*8})"><path class="sway" d="M0 0C-4-30 6-44 0-70M0-30C14-40 22-52 20-66M0-20C-16-30-24-40-22-56" stroke="${c}" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="40" cy="-6" r="14" fill="${c}" opacity=".75"/><circle cx="54" cy="-4" r="9" fill="#fff6" /></g>`).join("")
+   +[100,330,610,760].map(x=>`<path class="sway" d="M${x} 372c-8-30 10-50 0-90" stroke="#3fbf7f" stroke-width="7" fill="none" stroke-linecap="round"/>`).join("");
+  $("bubbles").innerHTML=[60,210,350,500,690,930].map((x,n)=>`<circle class="bub" cx="${x}" cy="400" r="${4+n%3*2}" fill="none" stroke="#fff" stroke-width="2" style="animation-duration:${6+n}s;animation-delay:-${n*1.3}s"/>`).join("");
+  const fish=[["#ffd23f",90,11],["#ff6f61",130,14],["#ff8fc8",300,9],["#7b5cff",250,12]];
+  $("swimmers").innerHTML=
+   `<use href="#shark" y="200" width="220" height="77" class="sL" style="animation-duration:22s"/>`+
+   `<use href="#shark" y="300" width="180" height="63" class="sR" style="animation-duration:28s;animation-delay:-9s"/>`+
+   `<use href="#shark" y="40" width="150" height="52" class="sL" style="animation-duration:34s;animation-delay:-20s"/>`+
+   `<use href="#turtle" y="110" width="120" height="77" class="sR" style="animation-duration:26s;animation-delay:-5s"/>`+
+   `<use href="#turtle" y="20" width="90" height="58" class="sR" style="animation-duration:31s;animation-delay:-17s"/>`+
+   fish.map(([c,y,d],n)=>`<use href="#fish" y="${y}" width="40" height="20" style="color:${c};animation-duration:${d}s;animation-delay:-${n*3}s" class="${n%2?"sL":"sR"}"/>`).join("");
+}
+const LS="snorkel-reef-v1";function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function start(d){S=(d&&d.view)?d:fresh();S.got=S.got||[];scene();if(S.view==="q"&&S.cur&&S.cur.done){if(S.pearls>=GOAL)S.view="win";else if(S.air<=0){S.air=AIR;S.pearls=Math.max(0,S.pearls-2);S.view="air"}else return nextQ()}render()}
+let saved={};try{saved=JSON.parse(localStorage.getItem(LS)||"{}")}catch(e){}start(saved);
+}
+</script>
+</body>
+</html>
