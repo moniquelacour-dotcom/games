@@ -210,7 +210,7 @@ function shellSvg(n,on){
 function peek(n){
   const t=TYPES[n],on=(S.got||[]).includes(t),q=Q.find(x=>x.k===t),c=SHC[n%SHC.length];
   const d=document.createElement("div");d.className="peek";d.style.setProperty("--c",c);
-  d.innerHTML=`<div>${shellSvg(n,on)}<h3>${t}</h3><p class="st">${on?"✨ You found this shell!":"🐚 Not found yet"}</p><p>💡 ${q.tip}</p><p>${on?"Keep swimming to find the rest!":"Get a <b>"+t+"</b> question right and this shell lights up!"}</p><button class="go" id="pk">Back to the reef</button></div>`;
+  d.innerHTML=`<div>${shellSvg(n,on)}<h3>${t}</h3><p class="st">${on?"✨ Answered! You got one right.":"🐚 Not answered yet"}</p><p>💡 ${q.tip}</p><p>${on?"Keep swimming to answer the rest!":"Get a <b>"+t+"</b> question right and this shell lights up!"}</p><button class="go" id="pk">Back to the reef</button></div>`;
   document.body.appendChild(d);const close=()=>d.remove();
   d.onclick=e=>{if(e.target===d)close()};d.querySelector("#pk").onclick=close;d.querySelector("#pk").focus();
 }
@@ -218,9 +218,9 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-sh]");if(
 document.addEventListener("keydown",e=>{const el=e.target.closest&&e.target.closest("[data-sh]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();peek(+el.dataset.sh)}else if(e.key==="Escape"){const p=document.querySelector(".peek");if(p)p.remove()}});
 function reefMap(small){
   const got=S.got||[];
-  if(small) return `<div class="map sm"><div class="mt sm">🗺️ Reef map: ${got.length} of ${TYPES.length} shells</div><div class="mini">${TYPES.map((t,n)=>`<span class="ms${got.includes(t)?" on":""}" data-sh="${n}" role="button" tabindex="0" aria-label="${t} shell">${shellSvg(n,got.includes(t))}</span>`).join("")}</div></div>`;
-  return `<div class="map"><div class="mt">🗺️ Your Reef Map <span>${got.length} of ${TYPES.length} shells found</span></div>
-  <div class="shelf">${TYPES.map((t,n)=>{const on=got.includes(t);return `<div class="shc${on?" on":""}" data-sh="${n}" role="button" tabindex="0" style="--c:${SHC[n%SHC.length]};--d:${(n%5)*.4}s">${shellSvg(n,on)}<b>${t}</b><small>${on?"✨ Found! Tap to peek":"Not found yet · tap"}</small></div>`}).join("")}</div></div>`;
+  if(small) return `<div class="map sm"><div class="mt sm">🗺️ Reef map: ${got.length} of ${TYPES.length} answered</div><div class="mini">${TYPES.map((t,n)=>`<span class="ms${got.includes(t)?" on":""}" data-sh="${n}" role="button" tabindex="0" aria-label="${t} shell">${shellSvg(n,got.includes(t))}</span>`).join("")}</div></div>`;
+  return `<div class="map"><div class="mt">🗺️ Your Reef Map <span>${got.length} of ${TYPES.length} answered</span></div>
+  <div class="shelf">${TYPES.map((t,n)=>{const on=got.includes(t);return `<div class="shc${on?" on":""}" data-sh="${n}" role="button" tabindex="0" style="--c:${SHC[n%SHC.length]};--d:${(n%5)*.4}s">${shellSvg(n,on)}<b>${t}</b><small>${on?"✨ Answered!":"Not answered yet"}</small></div>`}).join("")}</div></div>`;
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const $=id=>document.getElementById(id);
