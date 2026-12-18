@@ -250,7 +250,7 @@ const SK={
     rule:"Pairs stay together: either/or, neither/nor, both/and. A complete sentence has a subject, a verb and one finished thought. Because, when, after, although at the start need a second part."}
   ,quote:{name:"Quotation marks",em:"\u{1F4AC}",ds:"Commas, end marks and capital letters with quotes.",
     rule:"Quotation marks go around the exact words someone said or wrote. A comma sets the quote off from who said it. A . ? or ! that belongs to the quote goes inside the closing marks. The quote starts with a capital, unless it is the second half of a split sentence.",
-    ex:'<div class="qex"><span style="background:#ffd866;color:#3d2e00">Coach said</span><span style="background:#ff8a8a;color:#3d0000;margin-right:8px">,</span><span style="padding:2px 1px">“</span><span style="background:#8be0a4;color:#0b3a1a;border-radius:6px 0 0 6px;padding-right:1px">G</span><span style="background:#7cc4ff;color:#06263f;border-radius:0 6px 6px 0;padding-left:1px">reat job</span><span style="padding:2px 1px">!”</span><small>comma before the quote · capital letter to start it · end mark inside “ ”</small></div>'}
+    ex:'<div class="qex"><span>Coach said</span><span style="background:#ff8a8a;color:#3d0000;margin-right:8px">,</span><span style="padding:2px 1px">“</span><span style="background:#8be0a4;color:#0b3a1a;border-radius:6px 0 0 6px;padding-right:1px">G</span><span style="padding-left:1px">reat job</span><span style="padding:2px 1px">!”</span><small>comma before the quote · capital letter to start it · end mark inside “ ”</small></div>'}
   ,runon:{name:"Run-ons and fragments",em:"\u{2702}\u{FE0F}",ds:"Spot run-ons, fix fragments, cut extra words.",
     rule:"A complete sentence has a subject, a verb and one finished thought. A run-on sticks two complete ideas together: fix it with a period, or a comma and a joining word (and, but, so, or, yet). A fragment is missing a subject, a verb or the finished thought: because, when and after at the start need a second part. Cut words that repeat an idea."}
 };
@@ -905,12 +905,12 @@ const PEN={
   ,prep:["Preposition (in, on, under, of)","#7cc4ff","#06263f"], obj:["Its object (the noun it points to)","#ffd866","#3d2e00"]
   ,cmp:["Comparing word (-er, -est, more, most)","#8be0a4","#0b3a1a"], cnt:["How many? (than, of the two, of all)","#ffb27a","#3f1a00"]
   ,link:["Connecting word (however, therefore)","#c9a7ff","#26094d"]
-  ,qt:["Words inside the quotation marks","#7cc4ff","#06263f"], ot:["Words outside the quotation marks","#ffd866","#3d2e00"], cm:["Comma","#ff8a8a","#3d0000"], cap:["Capital letter","#8be0a4","#0b3a1a"]
+  ,qt:["Words inside the quotation marks","#7cc4ff","#06263f"], ot:["Words outside the quotation marks","#ffd866","#3d2e00"], cm:["Comma","#ff8a8a","#3d0000"], cap:["Capital letter","#8be0a4","#0b3a1a"], nei:["Neither","#e3e3e3","#2b2b2b"], who:["Character and what is happening","#ffd866","#3d2e00"], pro:["Good thing","#8be0a4","#0b3a1a"], con:["Problem","#ff8a8a","#3d0000"]
 };
 /* examples never reuse a sentence from a card */
 const PEX={list:"cats, dogs, and birds",name:"Jo, come here.",yn:"No, thank you.",tag:"That was fun, wasn't it?",intro:"After lunch, we read.",prep:"under the bed",obj:"under the bed",cmp:"taller, tallest",cnt:"than, of all",link:"; however,",qt:"“Hello,” she said.",ot:"she said",cm:"the comma in “Hello,”",cap:"the H in Hello"};
 const CDO={list:"every thing in a list",name:"the name of the person spoken to",yn:"a yes or no word",tag:"a tag question",intro:"an opening part"};
-const SKP={tense:["past","now","fut"],fig:["sim","met","big","idm"],spell:["bad"],comma:["list","name","yn","tag","intro"],ref:["need"],word:["sa"],pron6:["pro"],sva6:["subj","verb"],tense6:["past","now","fut"],formal6:["inf"],move6:["part","idea"],agree:["subj","verb","pro"],combine:["idea","intro"],write:["op","fact","sense"],conj:["conj"],prep:["prep","obj"],adj:["cmp","cnt"],cadv:["link","idea"],quote:["qt","ot","cm","cap"],runon:["idea","conj"]};
+const SKP={tense:["past","now","fut"],fig:["sim","met","big","idm"],spell:["bad"],comma:["list","name","yn","tag","intro"],ref:["need"],word:["sa"],pron6:["pro"],sva6:["subj","verb"],tense6:["past","now","fut"],formal6:["inf"],move6:["part","idea"],agree:["subj","verb","pro"],combine:["idea","intro"],write:["op","fact","sense"],conj:["conj"],prep:["prep","obj"],adj:["cmp","cnt"],cadv:["link","idea"],quote:["cm","cap"],runon:["idea","conj"]};
 const DO={
   tense:"Find each verb (the action word) and mark WHEN it happens: Past, Now or Future. A word that tells when (yesterday, tomorrow, last summer) gets a mark too.",
   fig:"Mark every clue: like or as (simile), a word that says it IS the thing (metaphor), anything too big to be true (hyperbole), and any idiom.",
@@ -924,12 +924,12 @@ const DO={
   formal6:"Mark every word or part that sounds too casual for a report.",
   move6:"Mark the part that moves, or each idea that must stay."
   ,agree:"Mark the real subject, its verb, and any pronoun. Skip the words in the middle."
-  ,combine:"Mark each idea in the original, and any opening part. Every idea has to stay."
+  ,combine:"Use <b>Idea</b> to mark who or what, and the verb, in each sentence. Every idea has to stay in your answer."
   ,write:"Mark the opinion, every fact you could check, and every word you could see, hear, smell, taste or feel."
   ,prep:"Mark every preposition and its object, the noun at the end of its phrase."
   ,adj:"Mark every comparing word, and every clue that tells how many things are compared (than, of the two, of all)."
   ,cadv:"Mark the connecting word and the two ideas it joins. Is the second idea a surprise, a result, one more thing, or at the same time?"
-  ,quote:"<br><b>1.</b> Mark the words inside the quotation marks and the words outside them.<br><b>2.</b> <span style=\"background:#ff8a8a;color:#3d0000;padding:0 4px;border-radius:4px\">Comma</span>: mark every comma.<br><b>3.</b> <span style=\"background:#8be0a4;color:#0b3a1a;padding:0 4px;border-radius:4px\">Capital letter</span>: mark every capital letter. Look hard at the first letter inside the quotation marks."
+  ,quote:"<br><b>1.</b> <span style=\"background:#ff8a8a;color:#3d0000;padding:0 4px;border-radius:4px\">Comma</span>: mark every comma.<br><b>2.</b> <span style=\"background:#8be0a4;color:#0b3a1a;padding:0 4px;border-radius:4px\">Capital letter</span>: mark every capital letter. Look hard at the first letter inside the quotation marks."
   ,runon:"Use <b>Idea</b> to mark the subject and verb of each idea. Use <b>Joining word</b> to mark every joining word (and, but, so, or, yet, because, when, after). Is each part a complete thought?"
   ,conj:"Mark every joining word (and, but, so, or, nor, because, when, after, although). Then check each choice is one complete thought."
 };
@@ -1081,18 +1081,18 @@ m6h:{t:"The shelf fell over with a loud crash.",m:{part:"with a loud crash"}}
 ,a6:{ch:[{subj:"club",pro:"their"},{subj:"club",pro:"its"},{subj:"club",pro:"his"},{subj:"club",pro:"them"}]}
 ,a7:{t:"If the bikes are left out in the rain, _____ will rust.",m:{subj:"bikes"}}
 ,a8:{ch:[{subj:"jury",pro:"its"},{subj:"birds",pro:"their"},{subj:"class",pro:"their"},{subj:"mom dad",pro:"their"}]}
-,b1:{t:"The wind was strong. It blew the trash cans over.",m:{idea:"strong blew trash cans over"}}
-,b2:{t:"We walked along the beach. I found a white shell.",m:{idea:"walked beach found shell"}}
-,b3:{t:"Mia studied hard for the quiz. She still missed two questions.",m:{idea:"studied hard still missed"}}
-,b4:{t:"The new bike is faster than the old bike, and the new bike is also lighter than the old bike.",m:{idea:"faster lighter old"}}
-,b5:{t:"The park was closed for repairs, _____",m:{idea:"closed repairs"}}
-,b6:{t:"The bell rang. The students lined up.",m:{idea:"rang lined"}}
-,op1:{ch:[{fact:"300 kids signed letter"},{op:"really cool"},{fact:"forty minutes"},{op:"everyone love"}]}
-,op2:{ch:[{fact:"play outside"},{fact:"some schools"},{op:"longer recess important",fact:"focus healthy"},{op:"like"}]}
-,op3:{ch:[{fact:"sizes colors"},{op:"should have class pet",fact:"teaches responsibility"},{fact:"some people"},{op:"pet"}]}
-,op4:{ch:[{op:"good"},{fact:"bowl table"},{sense:"steam curled smelled garlic warm"},{fact:"dinner"}]}
-,op5:{ch:[{sense:"tall big"},{fact:"jada spelling bee",sense:"shaking"},{op:"day"},{fact:"rounds"}]}
-,op6:{t:"Bike lanes keep riders safe. _____, they help traffic move faster. _____, some streets are too narrow for them.",m:{fact:"safe faster narrow"}}
+,b1:{t:"The wind was strong. It blew the trash cans over.",m:{idea:"wind was it blew"},pens:["idea"],do:"Use <b>Idea</b> to mark who or what, and the verb, in each sentence. Every idea has to stay in your answer."}
+,b2:{t:"We walked along the beach. I found a white shell.",m:{idea:"we walked i found"},pens:["idea"],do:"Use <b>Idea</b> to mark who or what, and the verb, in each sentence. Every idea has to stay in your answer."}
+,b3:{t:"Mia studied hard for the quiz. She still missed two questions.",m:{idea:"mia studied she missed"},pens:["idea"],do:"Use <b>Idea</b> to mark who or what, and the verb, in each sentence. Every idea has to stay in your answer."}
+,b4:{t:"The new bike is faster than the old bike, and the new bike is also lighter than the old bike.",m:{idea:"faster lighter"},pens:["idea"],do:"Use <b>Idea</b> to mark each thing the sentence says about the new bike. Your answer has to keep both, without saying anything twice."}
+,b5:{t:"The park was closed for repairs, _____",m:{idea:"park was"},pens:["idea"],do:"Use <b>Idea</b> to mark who or what (the subject) and the verb. The blank needs a second complete idea with its own subject and verb, after a joining word."}
+,b6:{t:"The bell rang. The students lined up.",m:{idea:"bell rang students lined"},pens:["idea"],do:"Use <b>Idea</b> to mark who or what, and the verb, in each sentence. Every idea has to stay in your answer."}
+,op1:{unit:1,k:["fact","op","fact","op"],pens:["op","fact"],do:"Pick a marker, then tap each choice. One tap colors the whole sentence. Is it a fact you could check, or only what someone thinks?"}
+,op2:{unit:1,k:["fact","fact","op","op"],pens:["op","fact"],do:"Pick a marker, then tap each choice. One tap colors the whole sentence. Is it the writer's opinion, or a plain fact?"}
+,op3:{unit:1,k:["fact","op","fact","nei"],pens:["op","fact","nei"],do:"Pick a marker, then tap each choice. One tap colors the whole sentence. Is it an opinion, a fact, or neither?"}
+,op4:{unit:1,k:["op","fact","sense","fact"],pens:["op","fact","sense"],do:"Pick a marker, then tap each choice. One tap colors the whole sentence. Is it an opinion, a plain fact, or full of sense words?"}
+,op5:{unit:1,k:["nei","who","nei","nei"],pens:["who","nei"],do:"Pick a marker, then tap each choice. One tap colors the whole sentence. Does it tell who the story is about AND what is happening?"}
+,op6:{unit:1,u:["Bike lanes keep riders safe.","_____, they help traffic move faster.","_____, some streets are too narrow for them."],k:["pro","pro","con"],pens:["pro","con"],do:"Pick a marker, then tap each sentence. One tap colors the whole sentence. Is it a good thing about bike lanes, or a problem? Then pick the words that link them."}
 ,j1:{ch:[{conj:"neither or"},{conj:"either or"},{conj:"both or"},{conj:"not only but also"}]}
 ,j2:{ch:[{conj:"because"},{},{conj:"so"},{}]}
 ,j3:{ch:[{},{conj:"when"},{conj:"and"},{}]}
@@ -1101,32 +1101,32 @@ m6h:{t:"The shelf fell over with a loud crash.",m:{part:"with a loud crash"}}
 ,pr2:{t:"After lunch, the dog slept under the porch.",m:{prep:"after under",obj:"lunch porch"}}
 ,pr3:{t:"The kite with the long tail flew over the trees.",m:{prep:"with over",obj:"tail trees"}}
 ,pr4:{t:"The deer ran across the wide field at dawn.",m:{prep:"across at",obj:"field dawn"}}
-,pr5:{t:"The cat squeezed _____ the fence and escaped into the yard.",m:{prep:"into",obj:"fence yard"}}
-,pr6:{t:"We read quietly _____ the thunderstorm.",m:{obj:"thunderstorm"}}
+,pr5:{t:"The cat squeezed _____ the fence and escaped into the yard.",m:{prep:"into",obj:"fence yard"},do:"The blank is a preposition. Mark the other preposition. Then mark the object (the noun) after the blank and after the other preposition."}
+,pr6:{t:"We read quietly _____ the thunderstorm.",m:{obj:"thunderstorm"},pens:["obj"],do:"The blank is a preposition. Mark its object: the noun right after the blank."}
 ,pr7:{pens:["prep","subj"],do:"Mark each preposition, then the real subject. Skip the prepositional phrases.",t:"The jar of coins on the shelves _____ almost full.",m:{prep:"of on",subj:"jar"}}
 ,pr8:{pens:["prep","subj","verb"],do:"In every choice, mark the preposition, the real subject and its verb.",ch:[{prep:"under",subj:"boxes",verb:"is"},{prep:"of",subj:"leader",verb:"are"},{prep:"on",subj:"songs",verb:"make"},{prep:"of",subj:"bowl",verb:"sit"}]}
 ,pr9:{pens:["prep","subj","verb"],do:"In every choice, mark the preposition, the real subject and its verb.",ch:[{prep:"in",subj:"flowers",verb:"need"},{prep:"to",subj:"keys",verb:"is"},{prep:"with",subj:"girl",verb:"runs"},{prep:"of",subj:"each",verb:"has"}]}
 ,pr10:{ch:[{},{prep:"in",obj:"lake"},{},{prep:"on",obj:"fence"}]}
-,ad1:{t:"Of the three puppies, Biscuit is the _____.",m:{cnt:"of the three"}}
-,ad2:{t:"My backpack is _____ than yours.",m:{cnt:"than"}}
+,ad1:{t:"Of the three puppies, Biscuit is the _____.",m:{cnt:"of the three"},pens:["cnt"],do:"The blank is the comparing word. Mark the clue that tells how many things are compared (than, of the two, of all, between the two)."}
+,ad2:{t:"My backpack is _____ than yours.",m:{cnt:"than"},pens:["cnt"],do:"The blank is the comparing word. Mark the clue that tells how many things are compared (than, of the two, of all, between the two)."}
 ,ad3:{ch:[{cmp:"best",cnt:"in town"},{cmp:"colder",cnt:"than"},{cmp:"more taller",cnt:"of the@2 two"},{cmp:"most exciting",cnt:"of the@2 year"}]}
 ,ad4:{ch:[{cmp:"worse",cnt:"than"},{cmp:"badder",cnt:"than"},{cmp:"worst",cnt:"than"},{cmp:"more bad",cnt:"than"}]}
-,ad5:{t:"Of all the players on the team, Jordan is the _____ runner.",m:{cnt:"of all"}}
-,ad6:{t:"This puzzle is _____ than the one we did last week.",m:{cnt:"than"}}
+,ad5:{t:"Of all the players on the team, Jordan is the _____ runner.",m:{cnt:"of all"},pens:["cnt"],do:"The blank is the comparing word. Mark the clue that tells how many things are compared (than, of the two, of all, between the two)."}
+,ad6:{t:"This puzzle is _____ than the one we did last week.",m:{cnt:"than"},pens:["cnt"],do:"The blank is the comparing word. Mark the clue that tells how many things are compared (than, of the two, of all, between the two)."}
 ,ad7:{ch:[{cmp:"most delicious"},{cmp:"gooder",cnt:"than"},{cmp:"happiest",cnt:"of my life"},{cmp:"most smartest",cnt:"in class"}]}
-,ad8:{t:"Between the two movies, the second one was _____.",m:{cnt:"between the two"}}
+,ad8:{t:"Between the two movies, the second one was _____.",m:{cnt:"between the two"},pens:["cnt"],do:"The blank is the comparing word. Mark the clue that tells how many things are compared (than, of the two, of all, between the two)."}
 ,ad9:{t:"Of all the planets, Jupiter is more larger.",m:{cnt:"of all",cmp:"more larger"}}
 ,ad10:{ch:[{cmp:"taller",cnt:"than"},{cmp:"tallest",cnt:"in the@2 class"},{cmp:"tallest",cnt:"of the@2 four"},{cmp:"tallest",cnt:"on the@2 team"}]}
-,cv1:{t:"Maya practiced every day; _____, she won the spelling bee.",m:{idea:"practiced won"}}
-,cv2:{t:"The forecast said sunny; _____, it rained all afternoon.",m:{idea:"sunny rained"}}
+,cv1:{t:"Maya practiced every day; _____, she won the spelling bee.",m:{idea:"practiced won"},pens:["idea"],do:"The blank is the connecting word. Use <b>Idea</b> to mark the verb in the idea on each side of the blank. Is the second idea a surprise, a result, one more thing, or at the same time?"}
+,cv2:{t:"The forecast said sunny; _____, it rained all afternoon.",m:{idea:"said rained"},pens:["idea"],do:"The blank is the connecting word. Use <b>Idea</b> to mark the verb in the idea on each side of the blank. Is the second idea a surprise, a result, one more thing, or at the same time?"}
 ,cv3:{ch:[{link:"however",idea:"late made"},{link:"however",idea:"late made"},{link:"however",idea:"late made"},{link:"however",idea:"late made"}]}
-,cv4:{t:"Dad started the grill; _____, Mom set the table.",m:{idea:"started set"}}
-,cv5:{t:"Owls have excellent hearing; _____, they can see well in the dark.",m:{idea:"hearing see"}}
+,cv4:{t:"Dad started the grill; _____, Mom set the table.",m:{idea:"started set"},pens:["idea"],do:"The blank is the connecting word. Use <b>Idea</b> to mark the verb in the idea on each side of the blank. Is the second idea a surprise, a result, one more thing, or at the same time?"}
+,cv5:{t:"Owls have excellent hearing; _____, they can see well in the dark.",m:{idea:"have see"},pens:["idea"],do:"The blank is the connecting word. Use <b>Idea</b> to mark the verb in the idea on each side of the blank. Is the second idea a surprise, a result, one more thing, or at the same time?"}
 ,cv6:{ch:[{link:"consequently",idea:"forgot soaked"},{link:"nevertheless",idea:"hard passed"},{link:"therefore",idea:"closed shop"},{link:"meanwhile",idea:"finished working"}]}
 ,cv7:{ch:[{link:"therefore",idea:"snowed closed"},{link:"therefore",idea:"snowed closed"},{link:"however",idea:"loves missed"},{link:"however",idea:"loves missed"}]}
 ,cv8:{t:"Leo studied his spelling words. He still missed two on the test.",m:{idea:"studied still missed"}}
 ,cv9:{t:"The river flooded; consequently, the bridge was closed.",m:{link:"consequently",idea:"flooded closed"}}
-,cv10:{t:"We wanted to swim. _____, the pool was closed.",m:{idea:"wanted closed"}}
+,cv10:{t:"We wanted to swim. _____, the pool was closed.",m:{idea:"wanted was"},pens:["idea"],do:"The blank is the connecting word. Use <b>Idea</b> to mark the verb in the idea on each side of the blank. Is the second idea a surprise, a result, one more thing, or at the same time?"}
 ,qm1:{"ch":[{"qt":"we should leave early","ot":"priya said"},{"qt":"we should leave early","ot":"priya said"},{"qt":"we should leave early","ot":"priya said"},{"qt":"we should leave early","ot":"priya said"}]}
 ,qm2:{"ch":[{"qt":"the movie starts at noon","ot":"ben said"},{"qt":"the movie starts at noon","ot":"ben said"},{"qt":"the movie starts at noon","ot":"ben said"},{"qt":"the movie starts at noon","ot":"ben said"}]}
 ,qm3:{"ch":[{"qt":"we won the game","ot":"ana shouted"},{"qt":"we won the game","ot":"ana shouted"},{"qt":"we won the game","ot":"ana shouted"},{"qt":"we won the game","ot":"ana shouted"}]}
@@ -1285,9 +1285,10 @@ function qExp(toks,m){const exp={},cnt={};
   Object.keys(m||{}).forEach(mk=>m[mk].split(" ").forEach(w=>{const p=w.split("@"),word=p[0],n=+(p[1]||1);let c=0;
     for(let i=0;i<toks.length;i++){const t=toks[i];if(t.k!==word)continue;if(++c===n){exp[i]=mk;return;}}
     BADKEY.push(mk+":"+w+" in quote card");}));
+  Object.keys(exp).forEach(i=>{if(exp[i]==="qt"||exp[i]==="ot")delete exp[i];});toks.forEach((t,i)=>{if(t.p==="cm")exp[i]="cm";else if(t.p==="cap")exp[i]="cap";});
   return exp;}
 const gToks=g=>g.toks||tokens(g.text).map(w=>({w,k:tkey(w)}));
-const isUnit=q=>q.sk==="fig"&&!AN[q.id].wd;
+const isUnit=q=>(q.sk==="fig"&&!AN[q.id].wd)||!!AN[q.id].unit;
 const needAll=q=>isUnit(q)||(modeOf(q)==="ch"&&(q.sk==="word"||q.sk==="quote"));
 function allMarked(){
   if(!Object.keys(R.marks).length)return false;
