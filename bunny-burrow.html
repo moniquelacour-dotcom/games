@@ -101,7 +101,9 @@ var clip=null;
 function say(w,k){try{if(clip)clip.pause();clip=new Audio("audio/bunny-burrow/"+w+"-"+k+".mp3");clip.play().catch(function(){})}catch(e){}}
 
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function newWord(){lastWrong=0;stage="read";slow=false;crossed={};order=shuffle([1,2,3])}
+var lastSpot=-1;
+/* The right bunny never sits in the same spot two words in a row. */
+function newWord(){lastWrong=0;stage="read";slow=false;crossed={};var spots=[0,1,2].filter(function(p){return p!==lastSpot});var p=spots[Math.floor(Math.random()*spots.length)];order=shuffle([2,3]);order.splice(p,0,1);lastSpot=p}
 
 function home(){
   if(clip)clip.pause();
