@@ -6,96 +6,25 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Echo's Scoop Walk</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐕</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap">
-<style>
-/* Echo's Scoop Walk: hear Coach read a sentence in scoops, read it back the same way,
-   and Echo takes one step per scoop. A finished story earns treats in Echo's Trick School
-   (same browser, key "echo-tricks.v1"). No timer, no speed score, no names.
-   Recordings stay on this device. Sound plays only when a button is tapped. */
-:root{--sky:#bfe6ff;--grass:#8fd16a;--path:#e8cf9c;--ink:#22303c;--card:#ffffff;--muted:#5b6b78;
-  --accent:#ff8a3d;--accent2:#e86f1f;--soft:#fff3e8;--line:#ecdcc9;--mint:#2fa35b;--mint-soft:#e1f4e8;--blue:#3d7be0;--blue-soft:#e4eefc;color-scheme:light}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;background:linear-gradient(var(--sky) 0 300px,#eaf6ff 300px);background-color:#eaf6ff;color:var(--ink);font:20px/1.5 "Lexend","Atkinson Hyperlegible",system-ui,sans-serif}
-main{max-width:820px;margin:0 auto;padding-block:14px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
-h1,h2{margin:0;font-weight:800;line-height:1.15;text-wrap:balance}
-h1{font-size:clamp(30px,6.5vw,44px);text-align:center}
-h2{font-size:24px}
-p{margin:0}
-button{font:inherit;cursor:pointer;color:inherit}
-.small{font-size:16px;color:var(--muted)}
-.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 5px 0 #0001;display:flex;flex-direction:column;gap:12px;min-width:0}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
-.btn{border:none;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:20px;padding:10px 22px;box-shadow:0 4px 0 var(--accent2)}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accent2)}
-.btn.blue{background:var(--blue);box-shadow:0 4px 0 #2a5bb0}
-.btn.mint{background:var(--mint);box-shadow:0 4px 0 #217a43}
-.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
-.btn:disabled{opacity:.4;cursor:default}
-.chip{background:#ffffffd9;border-radius:999px;padding:4px 14px;font-weight:700}
-.modes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.mode{border:3px solid var(--line);background:var(--soft);border-radius:18px;padding:8px 14px;font-weight:800}
-.mode[aria-pressed="true"]{border-color:var(--accent2);background:var(--accent);color:#fff}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
-.pick{text-align:left;border:3px solid var(--line);background:#fff;border-radius:18px;padding:12px;display:flex;gap:10px;align-items:center}
-.pick .ic{font-size:32px}
-.pick b{display:block;font-size:19px;line-height:1.2}
-.pick.did{border-color:var(--mint)}
-/* the walk */
-.walk{position:relative;height:96px;border-radius:18px;background:linear-gradient(#bfe6ff 0 55%,var(--grass) 55%);overflow:hidden}
-.walk .path{position:absolute;left:0;right:0;bottom:12px;height:20px;background:var(--path);border-radius:10px}
-.walk .step{position:absolute;bottom:18px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#c9a46a}
-.walk .step.done{background:var(--accent2)}
-.walk .goal{position:absolute;right:6px;bottom:22px;font-size:34px}
-.walk .dog{position:absolute;bottom:22px;font-size:44px;line-height:1;transform:translateX(-50%) scaleX(-1);transition:left .9s ease}
-.walk .dog.hop{animation:hop .45s ease 2}
-@keyframes hop{50%{bottom:40px}}
-/* sentences and scoops */
-.big{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px;font-size:clamp(26px,6.5vw,36px);font-weight:700;padding:20px 10px;border-radius:20px;background:var(--soft);line-height:1.3}
-.scoop{white-space:nowrap;padding:0 6px 10px;border-bottom:4px solid var(--accent);border-radius:0 0 50% 50% / 0 0 18px 18px}
-.scoop.lit{background:#ffe6cf}
-.coachline{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;font-size:clamp(19px,4.5vw,24px);padding:10px;border-radius:16px;background:var(--mint-soft)}
-.coachline .scoop{border-bottom-color:var(--mint)}
-.marks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;row-gap:14px;font-size:clamp(26px,6.5vw,36px);font-weight:700;padding:20px 6px;border-radius:20px;background:var(--blue-soft);line-height:1.3}
-.gap{width:34px;height:52px;margin:0 2px;border:2px dashed transparent;border-radius:10px;background:none;color:var(--muted);display:inline-grid;place-items:center;font-size:16px}
-.gap:hover{border-color:var(--line)}
-.gap::before{content:"·";font-size:28px;line-height:1}
-.gap.on::before{content:"";width:5px;height:40px;border-radius:3px;background:var(--blue)}
-.whole{display:flex;flex-wrap:wrap;gap:12px 22px;font-size:clamp(21px,5vw,27px);line-height:1.45;padding:6px 2px}
-.whole .scoop{padding:0 3px 6px;border-bottom-width:2px;border-bottom-color:#f3b98f}
-.prompt{font-weight:800;text-align:center}
-.fb{text-align:center;font-weight:700;color:var(--mint)}
-.status{min-height:1.4em;text-align:center;color:var(--muted);font-size:16px}
-.reward{text-align:center;align-items:center}
-.reward .bones{font-size:46px;letter-spacing:6px}
-.reward .earned{font-size:30px;font-weight:800}
-.fly{position:fixed;font-size:30px;pointer-events:none;z-index:8;animation:fly 1.3s ease-out forwards}
-@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(300deg);opacity:0}}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.brk{align-items:center;text-align:center}
-.pick.locked{opacity:.55;cursor:default;background:#f4f4f4}
-.unlocked{background:#e1f4e8;text-align:center;font-size:22px}
-.tell{background:#eaf6ff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;width:100%}
-.tell .msg{background:#fff;border:2px dashed #3d7be0;border-radius:12px;padding:10px 14px;font-size:18px;user-select:all}
-.brk .word{font-size:44px;font-weight:800;color:var(--accent2);letter-spacing:.04em;margin:0}
-.bigdog{font-size:90px;line-height:1;transform:scaleX(-1);display:inline-block}
-.trick{font-size:24px;padding:12px 26px}
-.fx-sit{animation:fsit .6s ease forwards}.fx-spin{animation:fspin .9s ease}.fx-jump{animation:fjump .8s ease 2}
-.fx-fetch{animation:ffetch 1.6s ease}.fx-roll{animation:froll 1s ease}.fx-shake{animation:fshake .5s ease 3}.fx-tilt{animation:ftilt .6s ease}
-@keyframes fsit{to{transform:scaleX(-1) scaleY(.75) translateY(14px)}}
-@keyframes fspin{to{transform:scaleX(-1) rotate(360deg)}}
-@keyframes fjump{50%{transform:scaleX(-1) translateY(-50px)}}
-@keyframes ffetch{40%{transform:scaleX(-1) translateX(-160px)}60%{transform:scaleX(1) translateX(160px)}100%{transform:scaleX(-1)}}
-@keyframes froll{to{transform:scaleX(-1) rotate(-360deg)}}
-@keyframes fshake{50%{transform:scaleX(-1) rotate(-12deg)}}
-@keyframes ftilt{50%{transform:scaleX(-1) rotate(18deg)}}
-@media (prefers-reduced-motion:reduce){[class*="fx-"]{animation:none!important}}
-@media (prefers-reduced-motion:reduce){.walk .dog{transition:none}.walk .dog.hop,.fly{animation:none}}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="echo-look.css">
+<!-- Echo's Scoop Walk (the first version): hear Coach read a sentence in scoops, read it back the same way, and Echo takes one step per scoop.
+     Each story's picture grows with every sentence. Look is in echo-look.css and echo-look.js; how practice works is below, unchanged.
+     A finished story earns treats in Echo's Trick School (same browser, key "echo-tricks.v1"). No timer, no speed score, no names.
+     Recordings stay on this device. Sound plays only when a button is tapped. -->
 </head>
-<body>
-<main id="app"></main>
+<body class="v2" data-v="home">
+<div class="bg" id="bg" aria-hidden="true"></div>
+<div id="app">
+<header class="bar">
+  <button type="button" class="homeb" id="homeb" data-act="home"></button>
+  <h1>Echo's Scoop Walk</h1>
+  <div class="tray" id="tray"></div>
+</header>
+<main id="view"><noscript><p class="paper" style="padding:24px;color:#1f2a52">This game needs JavaScript. Please turn it on and open the page again.</p></noscript></main>
+</div>
+<script src="echo-look.js"></script>
 <script>
 (function(){
 "use strict";
@@ -209,38 +138,77 @@ function startMe(btn){
 function hearMe(){ if(me.blob){ stopSound(); player.src = URL.createObjectURL(me.blob); player.onended = null; player.play().catch(function(){}); } }
 
 /* ---- screens ---- */
-var G = {p:null, i:0, phase:"say", marks:{}, steps:0, paid:false};
+var L = window.EchoLook, IC = L.icon;
+var G = {p:null, i:0, phase:"say", marks:{}, steps:0, paid:false, shown:0};
+function view(){ return $("view"); }
+function setV(v){ document.body.setAttribute("data-v", v); }
+function tray(){ var t = +readEcho().treats || 0, el = $("tray"); if(el) el.innerHTML = IC("bone") + '<span>' + t + ' treat' + (t === 1 ? '' : 's') + '</span>'; }
+$("homeb").innerHTML = IC("home") + '<span>Stories</span>';
 
 function home(){
-  stopSound(); stopMe();
+  stopSound(); stopMe(); setV("home"); tray();
   var t = +readEcho().treats || 0;
-  $("app").innerHTML =
-    '<h1>Echo\'s Scoop Walk</h1>' +
-    '<section class="card"><p>Echo wants to go for a walk! Read in <b>scoops</b>: the words in a scoop go together, with no stops in between. Every scoop you read, Echo takes a step. Finish a story and Echo earns treats for <b>Trick School</b>.</p>' +
-    '<div class="row"><span class="chip">🦴 Echo has ' + t + ' treat' + (t === 1 ? '' : 's') + '</span></div>' +
-    '<div class="modes" role="group" aria-label="Level">' +
-      '<button class="mode" data-mode="say" aria-pressed="' + (mine.mode !== "make") + '">📖 Level 1 · Read with scoops</button>' +
-      '<button class="mode" data-mode="make" aria-pressed="' + (mine.mode === "make") + '">✏️ Level 2 · Practice scooping</button></div>' +
-    '<p class="small" style="text-align:center">' + (mine.mode === "make" ? "Tap where each scoop ends, check it against Coach\'s scoops, then read it out loud." : "The scoops are marked for you. Read each sentence out loud, one scoop at a time.") + '</p></section>' +
-    (justOpened ? '<section class="card unlocked"><b>🔓 New story unlocked: ' + esc((P.filter(function(p){ return p.id === justOpened; })[0] || {title:"a new story"}).title) + '!</b></section>' : '') +
-    '<section class="card"><h2>Pick a story</h2><div class="picks">' + P.map(function(p){
+  view().innerHTML =
+    '<div class="home"><div class="left">' +
+    '<button type="button" class="hero" data-act="pet" id="homedog" aria-label="Pet Echo"><span class="ph">' + L.home() + '<span class="ew">' + L.echo("happy") + '</span></span><span class="cap" id="hi">Tap Echo to say hi!</span></button>' +
+    '<div class="banner"><span class="tr">' + IC("bone") + '<span>Echo has ' + t + ' treat' + (t === 1 ? '' : 's') + '</span></span></div>' +
+    '<div class="how"><p>Echo wants to go for a walk! Read in <b>scoops</b>: the words in a scoop go together, with no stops in between. Every scoop you read, Echo takes a step. Finish a story and Echo earns treats for <b>Trick School</b>.</p>' +
+    '<div class="modes" role="group" aria-label="Level" style="margin-top:10px"><button type="button" class="mode" data-mode="say" aria-pressed="' + (mine.mode !== "make") + '">Level 1 · Read with scoops</button>' +
+    '<button type="button" class="mode" data-mode="make" aria-pressed="' + (mine.mode === "make") + '">Level 2 · Practice scooping</button></div>' +
+    '<p class="small" style="text-align:center;margin-top:8px">' + (mine.mode === "make" ? "Tap where each scoop ends, check it against Coach\'s scoops, then read it out loud." : "The scoops are marked for you. Read each sentence out loud, one scoop at a time.") + '</p></div></div>' +
+    '<div class="right">' +
+    (justOpened ? '<p class="unlocked">New story unlocked: ' + esc((P.filter(function(p){ return p.id === justOpened; })[0] || {title:"a new story"}).title) + '!</p>' : '') +
+    '<h2>Pick a story</h2><div class="books">' + P.map(function(p){
       var did = mine.did.indexOf(p.id) >= 0, open = isOpen(p.id);
-      if(!open) return '<button class="pick locked" disabled aria-disabled="true"><span class="ic" aria-hidden="true">🔒</span><span><b>' + esc(p.title) + '</b><span class="small">Coach unlocks this one with you</span></span></button>';
-      return '<button class="pick' + (did ? ' did' : '') + '" data-pick="' + p.id + '"><span class="ic" aria-hidden="true">' + p.ic + '</span><span><b>' + esc(p.title) + '</b><span class="small">' + p.u.length + ' sentences' + (did ? ' · walked ✓' : '') + '</span></span></button>';
-    }).join("") + '</div></section>' +
-    '<div class="row"><a class="btn ghost" href="echo-tricks.html" style="text-decoration:none">🐶 Go to Echo\'s Trick School</a></div>' +
-    '<p class="small" style="text-align:center">No timer. Anything you record stays on this device.</p>';
+      if(!open) return '<button type="button" class="book locked" disabled aria-disabled="true"><span class="cover">' + L.scene(p.id, 0, {lock:true}) + '</span><b>' + esc(p.title) + '</b><span class="meta">' + IC("lock") + 'Coach unlocks this one with you</span></button>';
+      return '<button type="button" class="book' + (did ? ' did' : '') + '" data-pick="' + p.id + '"><span class="cover">' + L.scene(p.id, 99) + (did ? '<em>' + IC("check") + 'Walked</em>' : '') + '</span><b>' + esc(p.title) + '</b><span class="meta">' + p.u.length + ' sentences</span></button>';
+    }).join("") +
+    '<div class="book soon" role="group" aria-label="Coming soon: I read, we read, you read"><span class="cover soonart"><span aria-hidden="true"><span class="bub3">I</span><span class="bub3">we</span><span class="bub3">you</span></span><em class="soonb">Coming soon</em></span><b>I read, we read, you read</b><span class="meta">A new book is on its way</span></div>' +
+    '</div><div class="foot"><a class="btn ghost" href="echo-tricks.html">' + IC("paw") + 'Go to Echo\'s Trick School</a></div><p class="small" style="text-align:center;margin-top:10px;color:#d5d9f5">No timer. Anything you record stays on this device.</p></div></div>';
 }
 
-function walkHtml(){
-  var n = G.p.s.length, pct = function(k){ return 6 + (k / n) * 82; };
-  var dots = ""; for(var k = 1; k <= n; k++) dots += '<span class="step' + (k <= G.steps ? ' done' : '') + '" style="left:' + pct(k) + '%"></span>';
-  return '<div class="walk" aria-label="Echo has walked ' + G.steps + ' of ' + n + ' steps"><div class="path"></div>' + dots +
-    '<span class="goal" aria-hidden="true">🦴</span><span class="dog" id="dog" style="left:' + pct(G.steps) + '%" aria-hidden="true">🐕</span></div>';
+/* Each story's picture: a backdrop with one new piece for every sentence read, and Echo walking along the bottom. */
+var THEMES = {
+  pancakes: {prize:"🥞", name:"a pancake"}, biggame: {prize:"⚽", name:"a soccer ball"}, hill: {prize:"🪶", name:"a feather"},
+  showtime: {prize:"🌟", name:"a gold star"}, tacos: {prize:"🌮", name:"a taco"}, creek: {prize:"🪨", name:"a smooth creek stone"}
+};
+var PLAIN = {prize:"🦴", name:"a bone"};
+function theme(id){ return THEMES[id] || PLAIN; }
+function pctAt(k){ return 14 + (k / G.p.s.length) * 72; }
+function picHtml(){
+  var n = G.p.s.length;
+  return '<div class="pic" id="pic" role="img" aria-label="Echo has walked ' + G.steps + ' of ' + n + ' steps">' + L.scene(G.p.id, G.shown) +
+    '<div class="ew" id="ew" style="left:' + pctAt(G.steps) + '%"><span class="bub" id="bub"></span>' + L.echo() + '</div>' +
+    '<span class="prog" aria-hidden="true"><i id="pbar" style="width:' + (G.steps / n * 100) + '%"></i></span></div>';
+}
+function revealPiece(k){
+  var el = document.querySelector('#pic .pc[data-k="' + k + '"]');
+  if(el){ el.classList.remove("off"); el.classList.add("in"); }
+  G.shown = Math.max(G.shown, k + 1);
+}
+var echoT = null, bubT = null;
+/* Echo does a move (a Trick School move or a face) for a moment, then goes back to walking. */
+function echoDo(cls, ms){
+  var e = document.querySelector("#ew .echo"); if(!e) return;
+  clearTimeout(echoT); e.setAttribute("class", "echo"); void e.getBoundingClientRect(); e.setAttribute("class", "echo " + cls);
+  echoT = setTimeout(function(){ e.setAttribute("class", "echo"); }, ms || 1200);
+}
+function bark(t, ms){
+  var b = $("bub"); if(!b) return; clearTimeout(bubT); b.textContent = t; b.classList.add("on");
+  bubT = setTimeout(function(){ b.classList.remove("on"); }, ms || 1300);
+}
+function bones(n){
+  var w = $("ew"); if(!w) return; var r = w.getBoundingClientRect();
+  for(var i = 0; i < n; i++){ var s = document.createElement("span"); s.className = "fly"; s.textContent = "🦴";
+    s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + 10) + "px";
+    var a = -Math.PI / 2 + (Math.random() - .5) * 2.2, d = 60 + Math.random() * 70; s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+    document.body.appendChild(s); setTimeout(function(x){ return function(){ x.remove(); }; }(s), 1400); }
 }
 function moveDog(){
-  var d = $("dog"); if(!d) return; var n = G.p.s.length;
-  d.style.left = (6 + (G.steps / n) * 82) + "%"; d.classList.remove("hop"); void d.offsetWidth; d.classList.add("hop");
+  var d = $("ew"); if(!d) return; var n = G.p.s.length;
+  d.style.left = pctAt(G.steps) + "%"; d.classList.remove("hop"); void d.offsetWidth; d.classList.add("hop");
+  var pb = $("pbar"); if(pb) pb.style.width = (G.steps / n * 100) + "%";
+  var pc = $("pic"); if(pc) pc.setAttribute("aria-label", "Echo has walked " + G.steps + " of " + n + " steps");
 }
 function words(i){
   var w = [], br = {};
@@ -248,17 +216,23 @@ function words(i){
   delete br[w.length - 1];
   return {w:w, br:br};
 }
-function arcs(w, br){
+function groups(w, br){
   var out = [], cur = [];
-  w.forEach(function(x, k){ cur.push(x); if(br[k] || k === w.length - 1){ out.push('<span class="scoop">' + esc(cur.join(" ")) + '</span>'); cur = []; } });
-  return out.join("");
+  w.forEach(function(x, k){ cur.push(x); if(br[k] || k === w.length - 1){ out.push(cur.join(" ")); cur = []; } });
+  return out;
 }
-function top(){
-  return '<div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="home">← Stories</button><span class="chip">' + G.p.ic + ' ' + esc(G.p.title) + '</span></div>' + walkHtml();
+function arcs(w, br){
+  return groups(w, br).map(function(g, k){ return '<span class="scoop" id="sc' + k + '">' + esc(g) + '</span>'; }).join("");
+}
+function show(card){
+  var pl = $("play");
+  if(pl && pl.dataset.story === G.p.id && $("cardbox")) $("cardbox").innerHTML = card;
+  else { setV("story"); view().innerHTML = '<div class="play" id="play" data-story="' + G.p.id + '">' + picHtml() + '<div class="panel" id="cardbox">' + card + '</div></div>'; }
+  tray();
 }
 function start(id){
   if(!isOpen(id)) return;
-  G = {p:P.filter(function(x){ return x.id === id; })[0], i:0, phase:"", marks:{}, steps:0, paid:false};
+  G = {p:P.filter(function(x){ return x.id === id; })[0], i:0, phase:"", marks:{}, steps:0, paid:false, shown:0};
   sentence();
 }
 function sentence(){
@@ -267,65 +241,67 @@ function sentence(){
   G.phase = mine.mode === "make" ? "mark" : "say"; /* Level 1: scoops marked. Level 2: she marks them first. */
   draw();
 }
+function dotsHtml(done){
+  var n = G.p.u.length, h = "";
+  for(var k = 0; k < n; k++) h += '<i class="' + (done || k < G.i ? 'on' : k === G.i ? 'now' : '') + '">' + IC("star") + '</i>';
+  return '<span class="dots" role="img" aria-label="' + (done ? "All " + n + " sentences" : "Sentence " + (G.i + 1) + " of " + n) + '">' + h + '</span>';
+}
 function draw(){
   var sw = words(G.i), body, prompt, btns, extra = "", aud = G.p.rec !== false;
-  var head = '<span class="small">Sentence ' + (G.i + 1) + ' of ' + G.p.u.length + '</span>';
+  var head = '<div class="head"><h2 class="ttl">' + esc(G.p.title) + '</h2>' + dotsHtml() + '</div>';
   if(G.phase === "mark"){
-    body = '<div class="marks">' + sw.w.map(function(x, k){
-      return '<span>' + esc(x) + '</span>' + (k < sw.w.length - 1 ? '<button class="gap' + (G.marks[k] ? ' on' : '') + '" data-gap="' + k + '" aria-pressed="' + !!G.marks[k] + '" aria-label="Scoop ends after ' + esc(x) + '"></button>' : '');
+    body = '<div class="line marks">' + sw.w.map(function(x, k){
+      return '<span class="wd">' + esc(x) + '</span>' + (k < sw.w.length - 1 ? '<button type="button" class="gap' + (G.marks[k] ? ' on' : '') + '" data-gap="' + k + '" aria-pressed="' + !!G.marks[k] + '" aria-label="Scoop ends after ' + esc(x) + '"></button>' : '') ;
     }).join("") + '</div>';
-    prompt = aud ? "👂 Listen to Coach. Then tap between the words where each scoop ends." : "👀 Read it to yourself. Then tap between the words where each scoop ends.";
-    btns = (aud ? '<button class="btn blue" data-act="listen">🔊 Listen to Coach</button>' : '') + '<button class="btn mint" data-act="check">Show Coach\'s scoops</button>';
+    prompt = aud ? "Listen to Coach. Then tap between the words where each scoop ends." : "Read it to yourself. Then tap between the words where each scoop ends.";
+    btns = (aud ? '<button type="button" class="btn playb" data-act="listen">' + IC("speaker") + 'Listen to Coach</button>' : '') + '<button type="button" class="btn mint" data-act="check">' + IC("check") + 'Show Coach\'s scoops</button>';
   } else {
     if(G.phase === "after"){
       var cb = Object.keys(sw.br), got = cb.filter(function(k){ return G.marks[k]; }).length;
       var same = got === cb.length && !Object.keys(G.marks).some(function(k){ return G.marks[k] && !sw.br[k]; });
-      extra = '<p class="fb">' + (same ? "🌟 You scooped it just like Coach!" : "Nice listening! Here is how Coach scooped it. Read it this way.") + '</p>';
+      extra = '<p class="fb">' + (same ? "You scooped it just like Coach!" : "Nice listening! Here is how Coach scooped it. Read it this way.") + '</p>';
     }
-    body = '<div class="big">' + arcs(sw.w, sw.br) + '</div>';
-    prompt = aud ? "🗣 Read it out loud in scoops, just like Coach." : "🗣 Read it out loud in scoops. Each scoop goes together, with no stops inside it.";
-    btns = (aud ? '<button class="btn blue" data-act="listen">🔊 Listen to Coach</button>' : '') +
-      '<button class="btn mint" data-act="said">🗣 I read it out loud ✓</button>';
+    body = '<div class="line">' + arcs(sw.w, sw.br) + '</div>';
+    prompt = aud ? "Read it out loud in scoops, just like Coach." : "Read it out loud in scoops. Each scoop goes together, with no stops inside it.";
+    btns = (aud ? '<button type="button" class="btn playb" data-act="listen">' + IC("speaker") + 'Listen to Coach</button>' : '') +
+      '<button type="button" class="btn mint" data-act="said">' + IC("say") + 'I read it out loud</button>';
   }
-  $("app").innerHTML = top() + '<section class="card">' + head + extra + body +
-    '<p class="prompt">' + prompt + '</p><div class="row">' + btns + '</div><p class="status" id="status"></p></section>';
+  show(head + '<p class="say" id="say">' + prompt + '</p>' + extra + '<div class="txt">' + body + '</div><div class="ctl">' + btns + '</div><p class="status" id="status" role="status"></p>');
 }
 function whole(){
   stopSound(); stopMe(); me.blob = null;
+  G.shown = G.p.u.length; document.querySelectorAll("#pic .pc.off").forEach(function(x){ x.classList.remove("off"); });
   var all = G.p.s.map(function(_, j){ return j; });
-  $("app").innerHTML = top() + '<section class="card"><span class="small">The whole story</span>' +
-    '<p class="prompt">📖 Now read the whole story to Echo, in scoops.</p>' +
-    '<div class="whole">' + (mine.mode === "make" ? esc(all.map(function(j){ return G.p.s[j]; }).join(" ")) : all.map(function(j){ return '<span class="scoop">' + esc(G.p.s[j]) + '</span>'; }).join("")) + '</div>' +
-    '<div class="row">' + (G.p.rec !== false ? '<button class="btn blue" data-act="listenall">🔊 Hear Coach read it all</button>' : '') +
-    '<button class="btn mint" data-act="done">🗣 I read it all out loud ✓</button></div><p class="status" id="status"></p></section>';
+  show('<div class="head"><h2 class="ttl">' + esc(G.p.title) + '</h2>' + dotsHtml(true) + '</div><p class="say">Now read the whole story to Echo, in scoops.</p>' +
+    '<div class="txt"><div class="whole">' + (mine.mode === "make" ? '<span style="font-weight:700;text-align:center">' + esc(all.map(function(j){ return G.p.s[j]; }).join(" ")) + '</span>' : all.map(function(j){ return '<span class="scoop">' + esc(G.p.s[j]) + '</span>'; }).join("")) + '</div></div>' +
+    '<div class="ctl">' + (G.p.rec !== false ? '<button type="button" class="btn playb" data-act="listenall">' + IC("speaker") + 'Hear Coach read it all</button>' : '') +
+    '<button type="button" class="btn mint" data-act="done">' + IC("say") + 'I read it all out loud' + '</button></div><p class="status" id="status" role="status"></p>');
 }
 /* ---- game break: Echo stops on the walk and wants a trick (every 2 sentences) ---- */
 var TRICKS = [{w:"sit",fx:"sit",line:"Echo sat down!"},{w:"spin",fx:"spin",line:"Echo did a spin!"},{w:"jump",fx:"jump",line:"Echo jumped up high!"},{w:"fetch",fx:"fetch",line:"Echo ran and got the ball!"},{w:"roll over",fx:"roll",line:"Echo rolled over!"},{w:"shake",fx:"shake",line:"Echo shook your hand!"},{w:"dance",fx:"jump",line:"Echo danced on his back legs!"},{w:"down",fx:"sit",line:"Echo lay down!"}];
-var FINDS = ["Echo found a ball on the path!","Echo sees a squirrel!","Echo wants to play!","Echo stopped by a big tree!","Echo found a stick!"];
 function gameBreak(){
-  stopSound();
+  stopSound(); bark("🎾?", 1400);
   var pool = TRICKS.slice().sort(function(){ return Math.random() - .5; }).slice(0, 3);
   G.brk = {want: pool[Math.floor(Math.random() * 3)], opts: pool, tries: 0};
-  $("app").innerHTML = top() + '<section class="card brk"><p class="small">🎾 Game break</p>' +
-    '<p class="prompt">' + FINDS[Math.floor(Math.random() * FINDS.length)] + ' Tell Echo:</p>' +
+  show('<div class="brk"><p class="small">Game break</p>' +
+    '<p class="prompt">Echo stopped on the path. He wants to do a trick! Tell Echo:</p>' +
     '<p class="word">' + esc(G.brk.want.w) + '</p>' +
-    '<div class="bigdog" id="bigdog" aria-hidden="true">🐕</div>' +
-    '<div class="row">' + G.brk.opts.map(function(t){ return '<button class="btn ghost trick" data-trick="' + esc(t.w) + '">' + esc(t.w) + '</button>'; }).join("") + '</div>' +
-    '<p class="status" id="status"></p></section>';
+    '<div class="row">' + G.brk.opts.map(function(t){ return '<button type="button" class="btn ghost trick" data-trick="' + esc(t.w) + '">' + esc(t.w) + '</button>'; }).join("") + '</div>' +
+    '<p class="status" id="status" role="status"></p></div>');
 }
 function breakPick(b){
-  var w = b.dataset.trick, d = $("bigdog");
+  var w = b.dataset.trick;
   if(w === G.brk.want.w){
     document.querySelectorAll("[data-trick]").forEach(function(x){ x.disabled = true; });
-    d.className = "bigdog fx-" + G.brk.want.fx;
-    var t = addTreats(1);
-    setStatus(G.brk.want.line + " +1 treat 🦴 (" + t + " now)");
+    echoDo(G.brk.want.fx + " happy", G.brk.want.fx === "fetch" ? 1900 : 1300); setTimeout(function(){ bones(4); bark("🦴!", 1000); }, 500);
+    var t = addTreats(1); tray();
+    setStatus(G.brk.want.line + " +1 treat (" + t + " now)");
     var row = document.createElement("div"); row.className = "row";
-    row.innerHTML = '<button class="btn mint" data-act="goon">Keep walking →</button>';
-    setTimeout(function(){ b.closest(".card").appendChild(row); }, 700);
+    row.innerHTML = '<button type="button" class="btn playb" data-act="goon">Keep walking' + IC("arrow") + '</button>';
+    setTimeout(function(){ b.closest(".brk").appendChild(row); }, 700);
   } else {
     G.brk.tries++;
-    d.className = "bigdog fx-tilt";
+    echoDo("tilt", 900); bark("?", 900);
     setStatus("Echo tilts his head. That says “" + w + ".” Find “" + G.brk.want.w + ".”");
   }
 }
@@ -338,18 +314,21 @@ function copyMsg(){
 function reward(){
   stopSound(); stopMe();
   var total = G.paid ? (+readEcho().treats || 0) : addTreats(TREATS_PER_STORY);
-  G.paid = true;
+  G.paid = true; tray(); setV("story");
   if(mine.did.indexOf(G.p.id) < 0){ mine.did.push(G.p.id); saveMine(); }
-  $("app").innerHTML = '<h1>Walk done!</h1><section class="card reward" id="rw">' +
-    '<div class="bones" aria-hidden="true">' + "🦴".repeat(TREATS_PER_STORY) + '</div>' +
+  var bn = ""; for(var k = 0; k < TREATS_PER_STORY; k++) bn += IC("bone");
+  view().innerHTML = '<div class="play" id="play" data-story="' + G.p.id + '"><div class="pic" id="pic" role="img" aria-label="The finished picture">' + L.scene(G.p.id, 99) +
+    '<div class="ew" id="ew" style="left:50%">' + L.echo("happy") + '</div></div>' +
+    '<div class="panel" id="cardbox"><div class="fin" id="rw"><h2>Walk done!</h2>' +
+    '<div class="bones" aria-hidden="true">' + bn + '</div>' +
     '<p class="earned">Echo earned ' + TREATS_PER_STORY + ' treats!</p>' +
     '<p>He has <b>' + total + '</b> treats for Trick School now. Where do you want to train him?</p>' +
-    '<div class="row"><button class="btn" data-go="yard">🏡 Train Echo in the backyard</button><button class="btn mint" data-go="park">🌳 Train Echo at the dog park</button></div>' +
-    '<div class="tell"><p><b>📣 Finished? Tell Coach you are ready for the next story.</b></p>' +
+    '<div class="row"><button type="button" class="btn playb" data-go="yard">Train Echo in the backyard</button><button type="button" class="btn mint" data-go="park">Train Echo at the dog park</button></div>' +
+    '<div class="tell"><p><b>Finished? Tell Coach you are ready for the next story.</b></p>' +
     '<p class="msg" id="msg">' + esc(tellMsg()) + '</p>' +
-    '<div class="row"><button class="btn blue" data-act="copy">📋 Copy message</button></div>' +
+    '<div class="row"><button type="button" class="btn" data-act="copy">Copy message</button></div>' +
     '<p class="small" id="copied">Then paste it in your chat with Coach.</p></div>' +
-    '<div class="row"><button class="btn ghost" data-act="home">Walk another story</button></div></section>';
+    '<div class="row"><button type="button" class="btn ghost" data-act="home">Walk another story</button></div></div></div></div>';
   var r = $("rw").getBoundingClientRect();
   for(var i = 0; i < 12; i++){ var s = document.createElement("span"); s.className = "fly"; s.textContent = "🦴";
     s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + 40) + "px";
@@ -365,17 +344,19 @@ $("app").addEventListener("click", function(ev){
   if(b.dataset.gap !== undefined){ var g = b.dataset.gap; G.marks[g] = !G.marks[g]; b.classList.toggle("on", G.marks[g]); b.setAttribute("aria-pressed", G.marks[g]); return; }
   var a = b.dataset.act;
   if(a === "home") home();
+  else if(a === "pet"){ var hd = document.querySelector("#homedog .echo"); if(hd){ hd.setAttribute("class", "echo happy dance"); setTimeout(function(){ hd.setAttribute("class", "echo happy"); }, 1900); } var hi = $("hi"); if(hi) hi.textContent = "Let's go for a walk!"; }
   else if(a === "listen"){ stopMe(); play(G.p.id, G.i); }
   else if(a === "listenall"){ stopMe(); play(G.p.id, "all"); }
   else if(a === "check"){ stopSound(); G.phase = "after"; draw(); }
   else if(a === "rec"){ if(recording()) stopMe(); else startMe(b); }
   else if(a === "hearme") hearMe();
-  else if(a === "said"){ stopSound(); stopMe(); G.steps += G.p.u[G.i].length; moveDog(); b.disabled = true; setTimeout(function(){ G.i++; if(G.i % 2 === 0 && G.i < G.p.u.length) gameBreak(); else sentence(); }, 1000); }
+  else if(a === "said"){ stopSound(); stopMe(); G.steps += G.p.u[G.i].length; revealPiece(G.i); moveDog(); echoDo("jump happy", 900); bark("Woof! 🐾", 900); b.disabled = true; setTimeout(function(){ G.i++; if(G.i % 2 === 0 && G.i < G.p.u.length) gameBreak(); else sentence(); }, 1000); }
   else if(b.dataset.trick){ breakPick(b); }
   else if(a === "goon"){ sentence(); }
   else if(a === "done"){ reward(); }
   else if(a === "copy"){ copyMsg(); }
 });
+L.sky($("bg"));
 checkUnlock(home);
 window.addEventListener("hashchange", function(){ if(/^#unlock-/.test(location.hash)) checkUnlock(home); });
 })();

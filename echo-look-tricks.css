@@ -1,0 +1,52 @@
+/* Echo's Trick School, version 2 look: the same dusk sky, white storybook cards and firm coloured buttons as Echo's Scoop Walk.
+   Loaded after the page's own styles; only colours, fonts, frames and shapes change. How the game plays is untouched. */
+:root{--sky:#0e1740;--ink:#1f2a52;--mute:#576088;--line:#d8dcf0;--soft:#eef1fb;--chip:#26357a;--play:#c9531a;--playd:#8a3510;
+--p0:#fff0bf;--p0d:#e8d28a;--p1:#ffdbe8;--p1d:#efb4cb;--p2:#d3f3e2;--p2d:#a8dcc0;--p3:#d9e6ff;--p3d:#b4c8ef;
+--f-head:Grandstander,"Trebuchet MS",sans-serif;--f-body:Andika,"Trebuchet MS",Verdana,sans-serif}
+.bg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;overflow:hidden;background:var(--sky)}
+.bg>svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.tws{animation:twk 4s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.95}50%{opacity:.25}}
+.flies{position:absolute;top:0;right:0;bottom:0;left:0}
+.flies i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 10px 4px rgba(255,233,160,.55);animation:fdrift 18s ease-in-out infinite alternate,fglow 4s ease-in-out infinite;will-change:transform,opacity}
+@keyframes fdrift{from{transform:translate(0,0)}to{transform:translate(var(--dx),var(--dy))}}
+@keyframes fglow{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tws,.flies i{animation:none!important}.flies i{opacity:.7}}
+
+body.v2t{background:var(--sky);color:#fbf9ff;font-family:var(--f-body);font-weight:400}
+body.v2t h1{font-family:var(--f-head);font-weight:800;color:#fff;letter-spacing:0}
+body.v2t button,body.v2t input{font-family:var(--f-body)}
+body.v2t :focus-visible{outline:4px solid #ff9fcb;outline-offset:3px}
+body.v2t .card :focus-visible{outline-color:#3b66d6}
+
+/* a picture frame for Echo and his yard: night grass under the dusk sky */
+body.v2t .stage{border-radius:24px;overflow:hidden;box-shadow:0 0 0 5px #fff,0 10px 26px rgba(9,6,44,.5);background:linear-gradient(#27306f 0 58%,#3a7a58 58%)}
+body.v2t.park .stage{background:linear-gradient(#34449a 0 56%,#4a9a5e 56%)}
+body.v2t .stage::after{content:"";position:absolute;left:12%;top:16%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:60px 26px 0 #ffe9a0,130px -4px 0 #fff,210px 30px 0 #fff,300px 6px 0 #ffe9a0}
+body.v2t .stage>*{z-index:1}
+body.v2t .bubble{font-family:var(--f-head);color:var(--ink)}
+
+/* cards are white pages */
+body.v2t .card{background:#fff;color:var(--ink);border-radius:24px;box-shadow:0 12px 30px rgba(9,6,44,.5)}
+body.v2t .ask{font-weight:700}
+body.v2t .ask .word{font-family:var(--f-head);color:#b84915}
+body.v2t .say{background:var(--soft);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+body.v2t .msg{font-family:var(--f-head);color:#4a30b0}
+body.v2t .chip{background:var(--chip);color:#fff;font-weight:700}
+body.v2t .big{font-family:var(--f-head);background:var(--play);color:#fff;box-shadow:0 5px 0 var(--playd);padding-top:16px;padding-bottom:10px}
+body.v2t .big:hover{background:#b84915}
+body.v2t .big:active{box-shadow:0 2px 0 var(--playd)}
+body.v2t .cmd{font-family:var(--f-head);color:var(--ink);background:var(--p0);box-shadow:0 4px 0 var(--p0d);padding-top:16px}
+body.v2t .cmd:nth-child(4n+2){background:var(--p1);box-shadow:0 4px 0 var(--p1d)}
+body.v2t .cmd:nth-child(4n+3){background:var(--p2);box-shadow:0 4px 0 var(--p2d)}
+body.v2t .cmd:nth-child(4n+4){background:var(--p3);box-shadow:0 4px 0 var(--p3d)}
+body.v2t .cmd:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+body.v2t .cmd.locked{background:var(--soft);box-shadow:0 4px 0 var(--line)}
+body.v2t .toggle{background:var(--chip);color:#fff;border:0;font-family:var(--f-head);font-weight:700;font-size:16px;padding:10px 16px 6px}
+body.v2t .toggle[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:inset 0 0 0 2px #8f9bdc}
+body.v2t .card .toggle{background:var(--soft);color:var(--mute)}
+body.v2t .card .toggle[aria-pressed="true"]{background:var(--ink);color:#fff}
+body.v2t .place{font-family:var(--f-head);border:0;background:var(--soft);color:var(--mute);padding:14px 20px 8px;font-size:22px}
+body.v2t .place[aria-pressed="true"]{background:var(--ink);color:#fff}
+body.v2t input{border:3px solid var(--line);border-radius:16px;color:var(--ink)}
+body.v2t .unlock{background:rgba(17,12,58,.82)}
