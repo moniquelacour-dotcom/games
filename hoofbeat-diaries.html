@@ -55,17 +55,28 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .diary:before{content:"";position:absolute;left:26px;top:0;bottom:0;width:3px;background:#ff9fbf}
 .diary h2{margin:0 0 2px;font-size:23px}
 .diary .dd{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
-.sent{display:block;margin:0 0 7px;border-radius:10px;padding:3px 8px;transition:background .2s,box-shadow .2s}
+.sent{border-radius:8px;padding:1px 3px;transition:background .2s,box-shadow .2s}
 .sent.tap{cursor:pointer;background:#fff;box-shadow:0 0 0 2px #e4d4f7}
 .sent.tap:hover{background:#f3ecff}
 .sent.yes{background:#c9f0d6!important;box-shadow:0 0 0 3px var(--good)!important}
+.sent.no{opacity:.5;box-shadow:none!important;background:transparent!important;cursor:default}
+.ch.wait{opacity:.55}
+.step{font-weight:800;font-size:15px;margin:10px 0 6px}
 .sent.show{background:#fff1b8;box-shadow:0 0 0 3px var(--gold)}
+.para{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:14px;padding:8px 10px;margin:0 0 10px;border:2px solid #f1e6d6}
+.pnum{flex:none;color:#fff;font-weight:800;font-size:14px;border-radius:999px;min-width:26px;height:26px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.ptitle{font-weight:800;font-size:18px;margin:14px 0 8px;padding:6px 10px;background:#fff;border-radius:10px;border:2px dashed currentColor}
+.stanza{background:#fff;border-radius:14px;padding:8px 12px;margin:0 0 10px;border:2px solid #f1e6d6}.slabel{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.pline{display:flex;gap:8px;align-items:baseline}.lnum{color:#a99;font-size:13px;min-width:16px}
+.stage{font-style:italic;color:#6b5b7b;background:#f7f2fb;border-radius:12px;padding:6px 10px;margin:0 0 8px}
+.dline{background:#fff;border-radius:12px;padding:6px 10px;margin:0 0 8px;border:2px solid #f1e6d6}
 mark{background:linear-gradient(180deg,transparent 45%,#ffe066 45%);color:inherit;padding:0 1px}
 .tip{border-radius:16px;padding:10px 14px;margin:0 0 12px;font-size:17px}
 .qcard{background:#fff;border-radius:20px;padding:16px;border:3px solid #eee}
 .qn{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
 .q{font-size:21px;font-weight:700;margin:0 0 12px}
 .ch{display:block;width:100%;text-align:left;margin:0 0 10px;padding:12px 14px;border-radius:16px;border:3px solid #ece4f5;background:#fbf9ff;font-size:18px;transition:transform .1s}
+.ch .let{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;background:#fff;border:2px solid #d9cdea;font-weight:800;font-size:15px;margin-right:10px;color:#5d4b70}
 .ch:hover{transform:translateX(3px)}
 .ch.sel{border-color:#7c4dff;background:#f1ebff}
 .ch.right{border-color:var(--good);background:var(--good-s)}
@@ -96,253 +107,331 @@ mark{background:linear-gradient(180deg,transparent 45%,#ffe066 45%);color:inheri
 <body>
 <div class="wrap" id="app"></div>
 <script>
-/* Hoofbeat Diaries: Pepper's Road to the Ribbon. Original diary stories.
-   Each question: c = choices, the RIGHT one FIRST (the game shuffles). Each choice is [text, gentle why].
-   proof = sentence indexes that prove the right answer (any one counts). pick2 = two right answers (first two). */
+/* Hoofbeat Diaries v3: Pepper's Road to the Ribbon. Original texts.
+   Built from the recipe sweep (18 Dec 2026): her 53 G5 test-out misses, 114 items from three more G5 forms, and her Alpha Read quizzes.
+   parts: {t:"p"} numbered paragraph, {t:"st"} poem stanza (each line a sentence), {t:"stage"} stage direction,
+          {t:"line", who} play line, {t:"h", title} heading that starts a second (paired) text.
+   Each question: c = choices, the RIGHT one FIRST (the game shuffles). [text, gentle why].
+   pick2: the first TWO choices are right, five choices in all. proof = sentence indexes (any one counts). */
 const STORIES = [
 {
- id: "bath", day: "Monday", title: "The Great Bath Escape", course: "Big Idea Barn", skill: "What is the WHOLE entry about?",
- color: "#7c4dff", soft: "#efe7ff", icon: "🛁",
- tip: "The big idea is what the whole entry is about. A detail is just one moment. Ask: does this cover the beginning, middle AND end?",
- s: [
-  "Dear Diary, today Maya brought out the hose, and I knew exactly what that meant.",
-  "Bath day.",
-  "I backed into the corner of my stall and tried to look like a pile of hay.",
-  "It did not work, because hay does not have a tail.",
-  "Maya laughed and led me outside, where the sun was warm on my back.",
-  "The first splash of water was cold, so I stomped my hoof and snorted.",
-  "Then Maya started scrubbing my itchy spot, right behind my ear.",
-  "Diary, I had no idea a bath came with scratches!",
-  "I leaned into the brush so hard that Maya almost fell into the bucket.",
-  "By the end, my coat was shiny enough to see my own nose in it.",
-  "Maybe bath day is not a disaster after all.",
-  "Maybe I was so busy running from it that I never noticed the good parts.",
-  "Tomorrow I might even walk to the hose by myself. Might."],
- hi: ["big idea", "good parts"],
+ id: "bath", day: "Monday", title: "The Great Bath Escape", course: "Big Idea Barn", skill: "Central idea and summary",
+ color: "#7c4dff", soft: "#efe7ff", icon: "🛁", kind: "Diary entry",
+ tip: "The central idea covers the WHOLE entry. A true detail from one paragraph is a trap. Ask: does this answer cover the beginning, middle AND end?",
+ parts: [
+  { t: "p", s: ["Dear Diary, today Maya came out of the tack room with a hose, a bucket, and a smile that I did not trust.", "I knew exactly what that meant.", "Bath day."] },
+  { t: "p", s: ["I backed into the corner of my stall and tried to look like a pile of hay.", "It did not work, because hay does not have a tail.", "Maya laughed, clipped on my lead rope, and walked me out into the sunshine."] },
+  { t: "p", s: ["The first splash of water was so cold that I stomped my hoof and snorted.", "I was sure this would be the worst morning of my whole life.", "Then Maya started scrubbing a spot right behind my ear, the itchy one I can never reach."] },
+  { t: "p", s: ["Diary, I had no idea that a bath came with scratches!", "I leaned into the brush so hard that Maya almost tipped into the bucket.", "By the end, my coat was so shiny that I could see my own nose in it."] },
+  { t: "p", s: ["Maybe bath day is not a disaster after all.", "I think I was so busy running from it that I never noticed the good parts.", "Tomorrow I might even walk to the hose by myself.", "Might."] }
+ ],
+ hi: ["disaster"],
  qs: [
-  { q: "What is this diary entry <b>mostly</b> about?", proof: [10, 11],
-    c: [["Pepper finds out that something she was scared of has good parts.", "Yes! That covers the whole entry, from hiding to the happy ending."],
-        ["Pepper tries to hide by looking like a pile of hay.", "That's one funny moment near the start. The whole entry is bigger than that."],
-        ["Maya almost falls into the bucket.", "That's one moment in the middle, a nearby detail."],
-        ["Pepper's coat gets shiny enough to see her nose.", "True, but that's one detail near the end."]] },
-  { q: "Why does Pepper lean into the brush?", proof: [6, 7],
-    c: [["The scrubbing feels good on her itchy spot.", "Yes! She says she didn't know a bath came with scratches."],
-        ["She is trying to push Maya away.", "Look again at what Maya is scrubbing."],
-        ["She wants the bath to be over fast.", "By then she's enjoying it."],
-        ["The water is too cold.", "The cold was the first splash. Then something changed."]] },
-  { q: "Which sentence best tells the <b>big idea</b>?", proof: [11],
-    c: [["“Maybe I was so busy running from it that I never noticed the good parts.”", "Yes! That sentence sums up the whole entry."],
-        ["“It did not work, because hay does not have a tail.”", "Funny! But it's one detail."],
-        ["“The first splash of water was cold.”", "That's one moment, not the whole idea."],
-        ["“By the end, my coat was shiny.”", "That's a detail about the ending."]] },
-  { q: "Pepper ends with “Might.” What does that show?", proof: [12],
-    c: [["She's not totally sure yet, and it's a joke.", "Yes! She's changing, but just a little."],
-        ["She will never take a bath again.", "She says she might walk to the hose, so that's not it."],
-        ["She is angry at Maya.", "Nothing at the end sounds angry."],
-        ["She forgot about the bath.", "She's still thinking about it."]] }
+  { q: "Which sentence best states the central idea of the diary entry?", proof: [13],
+    c: [["Pepper finds out that something she dreaded has good parts.", "Yes! That covers the whole entry, from hiding to the happy ending."],
+        ["Pepper hides in the corner of her stall so that she will not have to get a bath.", "True, but that is only paragraph 2. The central idea covers the whole entry."],
+        ["Pepper's coat gets shiny after Maya washes and brushes her.", "True detail from paragraph 4, but it's not the whole entry."],
+        ["Pepper decides that she will walk to the hose every day.", "Look again: she says she MIGHT, just tomorrow."]] },
+  { q: "What is the best summary of paragraphs 2 through 4?", proof: [3, 6, 8],
+    c: [["Pepper tries to hide, hates the cold water, and then enjoys the scrubbing.", "Yes! All three paragraphs, in order."],
+        ["Pepper hides in the corner, so Maya laughs and leads her into the sun.", "That's only paragraph 2."],
+        ["Pepper stomps at the cold water, and then Maya falls into the bucket.", "Close, but Maya only ALMOST tips in. One wrong detail breaks a summary."],
+        ["Maya scrubs the itchy spot behind Pepper's ear until her coat is shiny enough to see her nose.", "That's only the end. A summary covers all of the paragraphs."]] },
+  { q: "Read this sentence from paragraph 1.<br><i>“Dear Diary, today Maya came out of the tack room with a hose, a bucket, and a smile that I did not trust.”</i><br>What can the reader conclude about Pepper?", proof: [0, 1],
+    c: [["She can guess what is coming, and she is worried.", "Yes! She knows the hose means bath day."],
+        ["She is afraid of going into the tack room.", "Pepper never says the tack room scares her."],
+        ["She thinks that Maya is about to play a funny trick on her.", "Tempting! But she knows exactly what the hose means: a bath."],
+        ["She hopes that Maya is bringing her a treat.", "A smile she 'did not trust' isn't a happy feeling."]] },
+  { q: "In paragraph 5, the word <b>disaster</b> means —", proof: [12],
+    c: [["something that goes terribly wrong", "Yes! She thought bath day would be terrible."],
+        ["a big, wet mess of water and soap on the ground", "That's what a bath LOOKS like, but it's not what the word means."],
+        ["a very long and boring day", "Long and boring isn't strong enough. A disaster is terrible."],
+        ["a loud and sudden noise", "Nothing in paragraph 5 is about noise."]] },
+  { q: "The author ends the entry with the word “Might.” most likely to —", proof: [15],
+    c: [["show that Pepper is only starting to change her mind", "Yes! She's changing, but just a little. It's a joke too."],
+        ["show that Pepper will never, ever take another bath again in her life", "She says she might walk to the hose, so that's the opposite."],
+        ["explain why Maya needs a hose and a bucket", "The hose is in paragraph 1, not the ending."],
+        ["show that Pepper is still angry at Maya", "Nothing at the end sounds angry."]] }
  ]
 },
 {
- id: "barrel", day: "Wednesday", title: "The Jump I Would Not Do", course: "Turn in the Trail", skill: "Find the moment things CHANGE",
- color: "#ff7a1a", soft: "#fff0e3", icon: "🛢️",
- tip: "A setback makes the problem worse. The turning point is the moment something NEW happens and things start to change.",
- s: [
-  "Dear Diary, there is a blue barrel in the arena, and I do not trust it.",
-  "Maya pointed me at it three times today.",
-  "Three times I stopped so fast that my hooves skidded in the dirt.",
-  "The third time, Maya slid right up onto my neck and said, “Oof.”",
-  "I felt terrible, but that barrel looked like it was hiding something.",
-  "Then Maya did something new.",
-  "She got off, walked to the barrel, and sat right on top of it.",
-  "She ate an apple there like it was the most normal chair in the world.",
-  "I walked over and sniffed it. It smelled like apple and old rain.",
-  "Nothing jumped out. Nothing growled.",
-  "When Maya climbed back on, we trotted toward it one more time.",
-  "This time I tucked my legs and sailed over, and Maya cheered so loud that the barn cat ran away.",
-  "Turns out the scariest part of the barrel was my imagination."],
- hi: ["something new", "turning point"],
+ id: "poem", day: "Tuesday", title: "Night in the Barn", course: "Poem Paddock", skill: "Poems: repetition, speaker, mood",
+ color: "#5b6cff", soft: "#e8ebff", icon: "🌙", kind: "Poem",
+ tip: "Poems have stanzas (groups of lines). Ask: who is the speaker? Why does the poet repeat words? How does the poem FEEL?",
+ parts: [
+  { t: "st", s: ["The barn is dark, the lanterns low,", "The wind is whistling soft and slow,", "And every stall is warm with hay,", "A blanket at the end of day."] },
+  { t: "st", s: ["I hear the owl up in the beams,", "I hear old Biscuit snore his dreams,", "I hear the rain, a gentle drum,", "That taps the roof: ba-dum, ba-dum."] },
+  { t: "st", s: ["This morning I was bold and loud,", "I raced the wind, I chased a cloud,", "But now I'm still, my eyes shut tight,", "And all the barn is saying “Good night.”"] }
+ ],
+ hi: [],
  qs: [
-  { q: "Which event is the <b>turning point</b>, where things start to change?", proof: [5, 6, 7],
-    c: [["Maya sits on the barrel and eats an apple.", "Yes! That's the new thing that changes everything."],
-        ["Pepper stops three times in a row.", "That's a setback. The problem keeps going there."],
-        ["Maya slides up onto Pepper's neck.", "That's a setback too. Look for when things get better."],
-        ["The barn cat runs away.", "That happens after the change, at the very end."]] },
-  { q: "What is the main <b>problem</b> in this entry?", proof: [0, 2],
-    c: [["Pepper is afraid to jump the barrel.", "Yes! That's the problem from the first line."],
-        ["Maya is hungry.", "She eats an apple, but that's not the problem."],
-        ["The barn cat is in the arena.", "The cat only shows up at the end."],
-        ["The dirt is too slippery.", "Her hooves skid because she stops fast."]] },
-  { q: "How does the problem get <b>solved</b>?", proof: [8, 9, 11],
-    c: [["Pepper sniffs the barrel, sees it's safe, and jumps it.", "Yes! Up close, it's just a barrel."],
-        ["Maya takes the barrel away.", "The barrel stays. Pepper jumps it."],
-        ["Maya gives Pepper the apple as a prize.", "Maya eats the apple herself!"],
-        ["Pepper jumps it on the first try.", "She stopped three times first."]] },
-  { q: "What lesson does Pepper learn?", proof: [12],
-    c: [["Looking at a fear up close can make it smaller.", "Yes! The scary part was her imagination."],
-        ["Barrels smell like apples.", "That's a funny detail, not the lesson."],
-        ["Ponies should never jump.", "She jumps it and Maya cheers!"],
-        ["Riders should sit on barrels.", "That's what Maya did, not the lesson."]] }
+  { q: "The poet repeats the words “I hear” in stanza 2 most likely to —", proof: [4, 5, 6],
+    c: [["help the reader notice the sounds of the barn at night", "Yes! Each “I hear” adds a new sound."],
+        ["show that the speaker cannot see anything at all inside the dark barn", "Tempting! But the poem never says she can't see."],
+        ["explain why the owl likes to live up in the beams", "The owl is one sound. The repeating covers all of them."],
+        ["show that the barn is too noisy for anyone to sleep", "The sounds are soft and gentle, not too loud."]] },
+  { q: "In stanza 1, the poet compares the hay to a blanket to show that the hay is —", proof: [2, 3],
+    c: [["warm and cozy", "Yes! Like a blanket at bedtime."],
+        ["made out of cloth", "That's the literal meaning. Hay isn't really cloth."],
+        ["messy and scattered", "Blankets aren't about messy. Think how a blanket feels."],
+        ["only used in winter", "The poem doesn't say anything about seasons."]] },
+  { q: "How is stanza 3 different from stanzas 1 and 2?", proof: [8, 9, 10],
+    c: [["It compares the speaker's busy morning to her quiet night.", "Yes! Bold and loud, then still."],
+        ["It describes even more of the sounds that the speaker hears inside the barn.", "That's what stanza 2 does."],
+        ["It tells about a storm that wakes the speaker up.", "The rain is gentle, and she's falling asleep."],
+        ["It explains how the speaker learned to race.", "She raced the wind, but the stanza isn't about learning."]] },
+  { q: "Which word best describes the mood of the poem?", proof: [1, 10, 11],
+    c: [["Peaceful", "Yes! Soft wind, gentle rain, good night."],
+        ["Energetic", "Only the morning lines are excited. The whole poem is calm."],
+        ["Lonely", "The whole barn says good night. She isn't alone."],
+        ["Scary", "Dark barns can be scary, but these sounds are gentle."]] },
+  { q: "Who is the speaker of the poem?", proof: [5, 8],
+    c: [["Pepper, telling about her own night", "Yes! She raced the wind this morning, and she hears Biscuit snore."],
+        ["Maya, watching the horses fall asleep", "Maya isn't in this poem."],
+        ["Biscuit, lying awake in his stall", "The speaker hears Biscuit snoring, so it can't be Biscuit."],
+        ["The owl, looking down from the beams", "The speaker hears the owl, so it isn't the owl."]] }
  ]
 },
 {
- id: "rain", day: "Friday", title: "Raining Cats and Dogs", course: "Hoof in Mouth", skill: "What do the words REALLY mean?",
- color: "#00a6c8", soft: "#e2f7fb", icon: "🌧️",
- tip: "Some phrases don't mean exactly what the words say. Picture it, then ask: what is the writer really telling me?",
- s: [
-  "Dear Diary, it was raining cats and dogs all morning, so we stayed in the barn.",
-  "Biscuit, the old horse next to me, says I have ants in my pants.",
-  "I do not have ants, and I do not wear pants, but I do like to move.",
-  "I paced my stall until Maya said I was wearing a path in the floor.",
-  "By lunch the barn was as quiet as a library at midnight.",
-  "Even the chickens were napping.",
-  "Then the sun broke through, and the field glittered like a jewelry box.",
-  "Maya opened the gate, and I shot out like a cork from a bottle.",
-  "I rolled in the wettest, muddiest spot I could find.",
-  "Biscuit just shook his head and said I was a hurricane with hooves.",
-  "I think that is a compliment."],
- hi: ["raining cats and dogs", "ants in my pants", "hurricane with hooves"],
+ id: "barrel", day: "Wednesday", title: "The Jump I Would Not Do", course: "Turn in the Trail", skill: "Plot: what changes, and why",
+ color: "#ff7a1a", soft: "#fff0e3", icon: "🛢️", kind: "Diary entry",
+ tip: "A setback makes the problem worse. The turning point is when something NEW happens and things start to change. Ask: is this before, at, or after the change?",
+ parts: [
+  { t: "p", s: ["Dear Diary, there is a blue barrel in the middle of the arena, and I do not trust it.", "Maya pointed me at it three times today.", "Three times I stopped so fast that my hooves skidded in the dirt."] },
+  { t: "p", s: ["The third time, Maya slid right up onto my neck and said, “Oof.”", "I felt terrible, but that barrel looked like it was hiding something.", "Maybe a snake.", "Maybe a very small bear."] },
+  { t: "p", s: ["Then Maya did something new.", "She climbed off, walked to the barrel, and sat right on top of it.", "She ate an apple there as if it were the most normal chair in the world."] },
+  { t: "p", s: ["I could not stand it.", "I walked over and sniffed the barrel from top to bottom.", "It smelled like apple and old rain.", "Nothing jumped out.", "Nothing growled."] },
+  { t: "p", s: ["When Maya climbed back on, we trotted toward it one more time.", "This time I tucked my legs and sailed right over.", "Maya cheered so loudly that the barn cat ran under the fence."] },
+  { t: "p", s: ["Turns out the scariest thing about that barrel was my own imagination."] }
+ ],
+ hi: ["sailed right over"],
  qs: [
-  { q: "“Raining cats and dogs” means…", proof: [0],
-    c: [["It was raining very hard.", "Yes! So hard they stayed inside."],
-        ["Animals were falling from the sky.", "Picture it… that would be silly! It's a saying."],
-        ["It was sprinkling a little.", "They stayed in all morning, so it was a lot of rain."],
-        ["There was a storm with pets outside.", "No pets in the sky. It's a saying for heavy rain."]] },
-  { q: "Biscuit says Pepper has “ants in her pants.” What does he mean?", proof: [2, 3],
-    c: [["She can't sit still and wants to move.", "Yes! She paces the stall."],
-        ["She has bugs in her stall.", "She even says she has no ants!"],
-        ["She is cold.", "Nothing here is about being cold."],
-        ["She is sleepy.", "The chickens are sleepy. Pepper is the opposite!"]] },
-  { q: "“The field glittered like a jewelry box.” What does this help you picture?", proof: [6],
-    c: [["Wet grass sparkling in the sun.", "Yes! The rain plus the sun makes it shine."],
-        ["A field full of real jewelry.", "It's a comparison, not real jewels."],
-        ["A very small field.", "The comparison is about sparkle, not size."],
-        ["A dark, gloomy field.", "The sun just broke through, so it's bright."]] },
-  { q: "Biscuit calls Pepper “a hurricane with hooves.” What does he mean?", proof: [7, 8, 9],
-    c: [["Pepper is wild and full of energy.", "Yes! She shot out and rolled in the mud."],
-        ["Pepper makes real storms.", "She's a pony, not the weather!"],
-        ["Pepper is scared of wind.", "Nothing here shows she's scared."],
-        ["Pepper is very slow.", "She shot out like a cork, so she's fast."]] }
+  { q: "Paragraph 3 is important to the plot because it is when —", proof: [7, 8],
+    c: [["Maya tries a new way to help Pepper", "Yes! “Then Maya did something new.” That's the turn."],
+        ["Pepper stops in front of the barrel again", "That's paragraph 1, a setback. The problem keeps going there."],
+        ["Maya slides up onto Pepper's neck", "That's paragraph 2, another setback."],
+        ["Pepper finally jumps over the barrel", "That happens later, in paragraph 5, after the change."]] },
+  { q: "Why does Pepper finally walk over to the barrel?", proof: [10, 11],
+    c: [["Maya sitting on it makes her curious enough to check it.", "Yes! “I could not stand it.” She had to go see."],
+        ["Maya pulls her over to the barrel with the lead rope.", "Maya is sitting on the barrel, not pulling Pepper."],
+        ["She wants to eat the apple that Maya is holding.", "Tempting! But the entry never says she wants the apple."],
+        ["She is tired out after stopping in front of it three times in a row.", "Being tired isn't in the text. Look at paragraph 4."]] },
+  { q: "Which sentence from the diary best supports the idea that the barrel was not dangerous?", proof: [13, 14],
+    c: [["“Nothing jumped out.”", "Yes! Up close, there was nothing there."],
+        ["“Three times I stopped so fast that my hooves skidded in the dirt.”", "That shows Pepper was scared, not that the barrel was safe."],
+        ["“I felt terrible, but that barrel looked like it was hiding something.”", "That's what Pepper imagined, before the change."],
+        ["“Maya cheered so loudly that the barn cat ran under the fence.”", "True, but it's about Maya cheering, not the barrel."]] },
+  { q: "In paragraph 5, the phrase <b>sailed right over</b> means —", proof: [16],
+    c: [["jumped over smoothly and easily", "Yes! Like a boat gliding, she jumped with no trouble."],
+        ["floated over the top on water", "That's the literal meaning. There's no water in the arena."],
+        ["trotted around the side of it", "“Over” means she went across the top."],
+        ["knocked the barrel down to the ground", "Then Maya wouldn't cheer! She cleared it."]] },
+  { q: "Which lesson does the diary entry teach?", proof: [18],
+    c: [["A fear often gets smaller when you look at it up close.", "Yes! The scariest part was her imagination."],
+        ["A rider should always bring an apple to the arena.", "The apple is a detail, not the lesson."],
+        ["It is always safer not to jump over things that you do not know well.", "That's the opposite. Pepper jumps it and is glad."],
+        ["A barn cat gets scared when people cheer loudly.", "That's a funny detail, not the lesson."]] }
  ]
 },
 {
- id: "clover", day: "Saturday", title: "The New Pony", course: "Who's in the Saddle?", skill: "What do actions SHOW about a character?",
- color: "#e8318a", soft: "#fde6f1", icon: "🍀",
- tip: "Characters don't always say how they feel. Watch what they DO. And notice how a character changes from beginning to end.",
- s: [
-  "Dear Diary, a new pony named Clover moved into the stall across from mine.",
-  "She is small and spotted, and she keeps her head low when anyone walks by.",
-  "At feeding time, she waited until everyone else had eaten before she took a bite.",
-  "I decided she was stuck-up.",
-  "Then I saw her shaking when the tractor rumbled past.",
-  "She was not stuck-up at all. She was scared.",
-  "So I did what Biscuit did for me when I was new.",
-  "I stood by the fence between us and chewed my hay very slowly and loudly.",
-  "After a while, Clover stepped closer and chewed too.",
-  "By evening she was nickering at me like we had been friends forever.",
-  "I was wrong about her, Diary. I am glad I looked again."],
- hi: ["scared", "looked again"],
+ id: "play", day: "Thursday", title: "The Missing Ribbon", course: "Barn Theater", skill: "Plays: stage directions and dialogue",
+ color: "#d6336c", soft: "#fde4ee", icon: "🎭", kind: "Play",
+ tip: "In a play, the words in [brackets] are stage directions. They show what characters DO. Ask: what does this action tell me about how they feel?",
+ parts: [
+  { t: "p", s: ["Dear Diary, the barn kids put on a play about me today, and Maya wrote it down so I could keep it."] },
+  { t: "stage", s: ["[The barn at sunrise. A blue ribbon is missing from the nail by PEPPER's stall. MAYA and her little brother, SAM, hurry in.]"] },
+  { t: "line", who: "MAYA", s: ["Sam, where is Pepper's ribbon? It was right here last night!"] },
+  { t: "line", who: "SAM", s: ["[looking down at his boots] Maybe the wind took it?"] },
+  { t: "line", who: "MAYA", s: ["The barn doors were closed all night."] },
+  { t: "stage", s: ["[PEPPER pushes her nose over the stall door and nibbles at SAM's back pocket. A blue tail of ribbon is sticking out.]"] },
+  { t: "line", who: "MAYA", s: ["[crossing her arms] Sam. What is in your pocket?"] },
+  { t: "line", who: "SAM", s: ["[quietly] I just wanted to show my class. I was going to bring it back."] },
+  { t: "line", who: "MAYA", s: ["[smiling] Next time, just ask. Pepper and I would have said yes."] },
+  { t: "stage", s: ["[PEPPER nods her head up and down. Everyone laughs.]"] }
+ ],
+ hi: [],
  qs: [
-  { q: "At first Pepper thinks Clover is stuck-up. What do Clover's actions <b>really</b> show?", proof: [4, 5],
-    c: [["Clover is shy and scared in a new place.", "Yes! She shakes when the tractor goes by."],
-        ["Clover thinks she's better than everyone.", "That's what Pepper guessed at first, but she was wrong."],
-        ["Clover isn't hungry.", "She waits to eat, but she does eat."],
-        ["Clover is angry at Pepper.", "Nothing she does looks angry."]] },
-  { q: "Which word best describes Pepper at the end?", proof: [6, 7],
-    c: [["Kind", "Yes! She helps Clover feel safe."],
-        ["Bossy", "She doesn't tell Clover what to do."],
-        ["Jealous", "Nothing shows she's jealous."],
-        ["Lazy", "She works hard to make a friend!"]] },
-  { q: "How does Pepper <b>change</b>?", proof: [3, 5, 10],
-    c: [["She goes from judging Clover to understanding her.", "Yes! She says she was wrong and is glad she looked again."],
-        ["She goes from friendly to mean.", "It's the other way around."],
-        ["She stops being scared of tractors.", "Clover is the one scared of the tractor."],
-        ["She doesn't change at all.", "She says, “I was wrong about her.”"]] },
-  { q: "Why does Pepper chew her hay slowly and loudly by the fence?", proof: [6, 7, 8],
-    c: [["To show Clover it's safe to eat close by.", "Yes! And it works. Clover comes closer."],
-        ["Because the hay is very hard.", "The hay isn't the reason."],
-        ["To annoy Clover.", "She's trying to help, not annoy."],
-        ["To tell Maya she's hungry.", "Maya isn't in this part."]] }
+  { q: "The stage directions in the play mainly help the reader understand —", proof: [1, 5, 9],
+    c: [["what the characters do and how they act", "Yes! Like Sam looking at his boots."],
+        ["where the author got the idea for the play", "Stage directions are inside the play, not about the author."],
+        ["how many people came to watch the play", "The audience isn't described."],
+        ["why the ribbon that was missing is blue", "The color is a detail, not what the directions are for."]] },
+  { q: "Sam looks down at his boots when he answers. What can the reader infer from this?", proof: [3],
+    c: [["He feels guilty and knows more than he is saying.", "Yes! People often look away when they're hiding something."],
+        ["His boots got muddy while he was in the barn.", "That's the literal reading. The action shows a feeling."],
+        ["He is looking down at the barn floor for the ribbon that was lost.", "Tempting! But the ribbon is in his pocket, and he knows it."],
+        ["He is bored and does not care about the ribbon.", "He took the ribbon to show his class, so he cares."]] },
+  { q: "Which event is the turning point of the play?", proof: [5],
+    c: [["Pepper nibbles Sam's pocket, and the ribbon shows.", "Yes! After that, the truth comes out."],
+        ["Maya notices that the blue ribbon is missing from its nail by the stall.", "That's the beginning, the problem."],
+        ["Sam says that maybe the wind took the ribbon.", "That's a setback. It hides the truth."],
+        ["Pepper nods her head, and everyone laughs.", "That's the ending, after the change."]] },
+  { q: "Which line best shows what Maya cares about most?", proof: [8],
+    c: [["“Next time, just ask. Pepper and I would have said yes.”", "Yes! She cares about honesty, not the ribbon."],
+        ["“Sam, where is Pepper's ribbon? It was right here last night!”", "That's about the ribbon, before she knows the truth."],
+        ["“The barn doors were closed all night.”", "That shows she's thinking, not what she cares about most."],
+        ["“Sam. What is in your pocket?”", "That's how she finds out. Look at what she says after."]] }
  ]
 },
 {
- id: "show", day: "Sunday", title: "Show Day", course: "Lesson of the Day", skill: "What's the lesson (the theme)?",
- color: "#1aa35a", soft: "#e3f6ea", icon: "🎪",
- tip: "The theme is the lesson the story teaches. It's bigger than this one pony. It's something true for anyone.",
- s: [
-  "Dear Diary, today was the County Fair, my very first show.",
-  "I had planned everything: a perfect trot, a perfect jump, and a big blue ribbon.",
-  "Then a balloon popped right as we entered the ring.",
-  "I jumped sideways, and Maya lost a stirrup.",
-  "We knocked down the first rail, and the crowd went “Ohhh.”",
-  "I wanted to run straight back to the trailer.",
-  "But Maya patted my neck and whispered, “Just the next jump, Pepper.”",
-  "So I did just the next jump. And the next one. And the next one.",
-  "We did not win the blue ribbon. We got a yellow one for fourth place.",
-  "Maya hugged me like it was made of gold.",
-  "She said the best part was how we kept going after the balloon.",
-  "I hung the yellow ribbon by my stall, and every time I see it, I stand a little taller."],
- hi: ["kept going", "the next jump"],
+ id: "rain", day: "Friday", title: "Raining Cats and Dogs", course: "Hoof in Mouth", skill: "Word meaning and figurative language",
+ color: "#00a6c8", soft: "#e2f7fb", icon: "🌧️", kind: "Diary entry",
+ tip: "Some phrases don't mean what the words say. Picture it, then ask: what is the writer REALLY telling me? Words nearby are clues.",
+ parts: [
+  { t: "p", s: ["Dear Diary, it rained cats and dogs all morning, so we stayed in the barn.", "Biscuit, the old horse next to me, says I have ants in my pants.", "I do not have ants, and I do not wear pants, but I do like to move."] },
+  { t: "p", s: ["I paced my stall until Maya said I was wearing a path in the floor.", "By lunch the barn was as quiet as a library at midnight.", "Even the chickens were napping."] },
+  { t: "p", s: ["Then the clouds drifted apart, and the sun peeked through.", "The wet field glittered like a jewelry box.", "Maya opened the gate, and I shot out like a cork from a bottle."] },
+  { t: "p", s: ["I galloped two laps, bucked once, and rolled in the muddiest spot I could find.", "Biscuit shook his heavy head.", "“That pony,” he sighed, “is a hurricane with hooves.”", "I think that is a compliment."] }
+ ],
+ hi: ["rained cats and dogs", "hurricane with hooves"],
  qs: [
-  { q: "What is the <b>theme</b> (the lesson) of this entry?", proof: [10, 11],
-    c: [["Keeping going after a mistake matters more than winning.", "Yes! That's true for anyone, not just Pepper."],
-        ["Balloons are dangerous at fairs.", "The balloon starts the trouble, but it's not the lesson."],
-        ["Only blue ribbons count.", "Pepper is proud of her yellow one!"],
-        ["Ponies shouldn't go to shows.", "She's glad she went."]] },
-  { q: "Which event is the <b>turning point</b>?", proof: [6, 7],
-    c: [["Maya whispers, “Just the next jump.”", "Yes! After that, things start to change."],
-        ["The balloon pops.", "That's a setback. It makes things worse."],
-        ["They knock down the first rail.", "Another setback. Look for when things get better."],
-        ["They get fourth place.", "That's the ending, after the change."]] },
-  { q: "Why does Maya hug Pepper “like it was made of gold”?", proof: [9, 10],
-    c: [["She is proud that Pepper kept going.", "Yes! She says that was the best part."],
-        ["The ribbon is made of real gold.", "It's a yellow ribbon. The gold is a comparison."],
-        ["They won first place.", "They got fourth place."],
-        ["She is cold.", "The hug is about feelings, not weather."]] },
-  { q: "What does “I stand a little taller” mean?", proof: [11],
-    c: [["Pepper feels proud.", "Yes! It's about how she feels inside."],
-        ["Pepper grew overnight.", "It's not about real height."],
-        ["Pepper stands on a box.", "Picture it… it's a saying about pride."],
-        ["Pepper is tired.", "Tired ponies droop. She stands tall!"]] }
+  { q: "In paragraph 1, the phrase <b>rained cats and dogs</b> means —", proof: [0],
+    c: [["rained very hard", "Yes! So hard they stayed inside all morning."],
+        ["rained on the animals outside", "Picture it: that's the literal reading. It's a saying."],
+        ["rained for only a short time", "It rained all morning, so not short."],
+        ["rained while the animals were loud", "It's a saying about heavy rain, not noise."]] },
+  { q: "Which words from paragraph 2 help the reader understand that Pepper moved around a lot?", proof: [3],
+    c: [["“wearing a path in the floor”", "Yes! She paced so much it could wear a path."],
+        ["“as quiet as a library at midnight”", "That's about the barn being quiet, not about moving."],
+        ["“the chickens were napping”", "That's the chickens, and they're still."],
+        ["“By lunch the barn”", "That tells when, not how she moved."]] },
+  { q: "The author compares the field to a jewelry box most likely to show that the field —", proof: [7],
+    c: [["sparkles in the sun after the rain", "Yes! Wet grass plus sun = glitter."],
+        ["is full of shiny things that people have lost", "That's taking the comparison literally."],
+        ["is small and closed in like a box", "The comparison is about sparkle, not size."],
+        ["is too wet for Pepper to run on", "She runs right out, so it isn't too wet."]] },
+  { q: "What does Biscuit mean when he calls Pepper “a hurricane with hooves”?", proof: [8, 9, 11],
+    c: [["Pepper is full of wild, fast energy.", "Yes! She shot out, galloped, bucked and rolled."],
+        ["Pepper is afraid of stormy and windy weather.", "Nothing shows she's afraid. She loves the outdoors."],
+        ["Pepper caused the rain that morning.", "She's a pony, not the weather!"],
+        ["Pepper runs faster than Biscuit.", "The entry never compares their speed."]] },
+  { q: "Why does the author include the sentence “Even the chickens were napping”?", proof: [4, 5],
+    c: [["to show how calm and quiet the barn has become", "Yes! Everything is still, except Pepper."],
+        ["to show that the chickens are tired of Pepper's pacing", "The sentence doesn't say why they're napping."],
+        ["to explain where the chickens sleep at night", "It's lunchtime, and it isn't about where they sleep."],
+        ["to show that it is nighttime in the barn", "It says “By lunch,” so it's daytime."]] }
+ ]
+},
+{
+ id: "clover", day: "Saturday", title: "The New Pony", course: "Who's in the Saddle?", skill: "Character, inference, point of view",
+ color: "#e8318a", soft: "#fde6f1", icon: "🍀", kind: "Diary entry",
+ tip: "Characters don't always say how they feel. Watch what they DO. And remember: in a diary, we only know what the writer knows.",
+ parts: [
+  { t: "p", s: ["Dear Diary, a new pony named Clover moved into the stall across from mine.", "She is small and spotted, and she keeps her head low whenever anyone walks by."] },
+  { t: "p", s: ["At feeding time, she waited until every other horse had eaten before she took a single bite.", "She never once looked my way.", "I decided she was stuck-up."] },
+  { t: "p", s: ["Then the tractor rumbled past, and I saw her legs shaking.", "She was not stuck-up at all.", "She was scared."] },
+  { t: "p", s: ["So I did what Biscuit did for me when I was new.", "I stood by the fence between us and chewed my hay very slowly and very loudly, as if to say, “See? Nothing bad happens here.”"] },
+  { t: "p", s: ["After a while, Clover stepped closer and chewed too.", "By evening she was nickering at me like we had been friends forever.", "I was wrong about her, Diary, and I am glad I looked again."] }
+ ],
+ hi: [],
+ qs: [
+  { q: "What can the reader conclude about Clover from paragraphs 1 and 2?", proof: [1, 2],
+    c: [["She feels nervous in her new home.", "Yes! Head low, waiting to eat: those are shy, nervous actions."],
+        ["She thinks she is better than the others.", "That's what Pepper guessed at first, and Pepper was wrong."],
+        ["She does not like the food at the barn.", "She waits, but she does eat."],
+        ["She wants Pepper to leave her alone.", "Nothing shows she wants that. She becomes Pepper's friend."]] },
+  { q: "Which sentence from the diary best shows how Pepper changes?", proof: [12],
+    c: [["“I was wrong about her, Diary, and I am glad I looked again.”", "Yes! Pepper goes from judging to understanding."],
+        ["“I decided she was stuck-up.”", "That's Pepper BEFORE she changes."],
+        ["“She is small and spotted, and she keeps her head low.”", "That describes Clover, not a change in Pepper."],
+        ["“By evening she was nickering at me like we had been friends forever.”", "Tempting! But that's Clover changing, not Pepper."]] },
+  { q: "The diary is told from Pepper's point of view. How does this affect what the reader knows?", proof: [4, 6],
+    c: [["The reader learns how Clover feels only when Pepper figures it out.", "Yes! We think she's stuck-up until Pepper sees the truth."],
+        ["The reader knows what every horse in the barn is thinking.", "A diary only shows what the writer thinks."],
+        ["The reader learns all of Clover's thoughts from Clover's own words in the entry.", "Clover never speaks in the entry."],
+        ["The reader knows the ending before Pepper knows it.", "We find out at the same time Pepper does."]] },
+  { q: "Why does Pepper chew her hay slowly and loudly by the fence?", proof: [9],
+    c: [["to show Clover that the barn is a safe place", "Yes! “See? Nothing bad happens here.”"],
+        ["to keep Clover from eating any of the hay in her own stall", "She wants Clover to come closer, not stay away."],
+        ["to let Maya know that she is still hungry", "Maya isn't in this part of the entry."],
+        ["to copy what she saw Clover doing", "She copies what Biscuit did, not Clover."]] }
+ ]
+},
+{
+ id: "show", day: "Sunday", title: "Show Day", course: "Two-Text Trot", skill: "Paired texts and theme",
+ color: "#1aa35a", soft: "#e3f6ea", icon: "🎪", kind: "Diary entry + tips article",
+ tip: "Two texts on one topic! Ask: what idea is in BOTH? How are they different? One tells a story, one gives facts or advice.",
+ parts: [
+  { t: "h", title: "Text 1: Show Day (Pepper's diary)" },
+  { t: "p", s: ["Dear Diary, today was the County Fair, my very first horse show.", "I had planned everything: a perfect trot, a perfect jump, and a big blue ribbon."] },
+  { t: "p", s: ["Then a balloon popped right as we entered the ring.", "I jumped sideways, and Maya lost a stirrup.", "We knocked down the very first rail, and the crowd went, “Ohhh.”"] },
+  { t: "p", s: ["I wanted to run straight back to the trailer.", "But Maya patted my neck and whispered, “Just the next jump, Pepper.”", "So I did just the next jump.", "And the next.", "And the next."] },
+  { t: "p", s: ["We did not win the blue ribbon.", "We won a yellow one for fourth place.", "Maya hugged me like it was made of gold, and she said the best part was how we kept going."] },
+  { t: "h", title: "Text 2: Your First Horse Show (tips by a young rider)" },
+  { t: "p", s: ["A first horse show can feel exciting and scary at the same time.", "Horses notice everything: flags, loudspeakers, even popping balloons.", "It is normal for a young horse to spook, or jump in surprise."] },
+  { t: "p", s: ["If something goes wrong, stay calm.", "Your horse can feel it when you are nervous.", "Take a deep breath, and think about only one thing: the next jump."] },
+  { t: "p", s: ["Finally, remember that ribbons are not the only way to measure a good day.", "Many riders say their proudest shows were the ones where they finished after a mistake."] }
+ ],
+ hi: ["spook"],
+ qs: [
+  { q: "Which idea is found in both texts?", proof: [6, 18],
+    c: [["Thinking about one jump at a time helps after a mistake.", "Yes! Maya says it in Text 1, and the tips say it in Text 2."],
+        ["A blue ribbon is the best prize a rider can win.", "Both texts say the opposite: finishing matters more."],
+        ["Balloons should not be allowed at horse shows.", "Neither text says that. Text 2 only says horses notice them."],
+        ["A young horse should never go to its very first show without a friend.", "That idea isn't in either text."]] },
+  { q: "In paragraph 1 of Text 2, the word <b>spook</b> means —", proof: [15],
+    c: [["to jump suddenly because of a scare", "Yes! The text even tells you: “or jump in surprise.”"],
+        ["to dress up in a white sheet and act like a ghost", "That's a different meaning of the word. Look at the clue right after it."],
+        ["to run away and hide in a trailer", "Pepper wanted to, but that isn't what spook means."],
+        ["to make a loud noise like a balloon", "The balloon causes the spook. It isn't the spook."]] },
+  { q: "How is Text 1 different from Text 2?", proof: [0, 16],
+    c: [["Text 1 tells one horse's story, and Text 2 gives advice to riders.", "Yes! A diary story versus a tips article."],
+        ["Text 1 gives advice to riders, and Text 2 tells one horse's story.", "Close, but it's switched around."],
+        ["Text 1 is about winning, and Text 2 is about losing a show.", "Pepper doesn't win first place, and Text 2 isn't about losing."],
+        ["Text 1 is about a county fair, and Text 2 is about caring for horses at home.", "Text 2 is about horse shows too."]] },
+  { q: "Which sentence best states the theme of Text 1?", proof: [12],
+    c: [["Finishing after a mistake can matter more than winning.", "Yes! That's true for anyone, not just Pepper."],
+        ["A loud noise can ruin a whole horse show for a rider.", "The balloon starts the trouble, but it doesn't ruin the day."],
+        ["Practice is the only way to win a blue ribbon at a show.", "Practice is never mentioned."],
+        ["Riders should hug their horses at the end of every show.", "The hug is a detail, not the lesson."]] },
+  { q: "The author of Text 2 most likely wrote it to —", proof: [13, 16],
+    c: [["help new riders get ready for their first show", "Yes! It gives tips: stay calm, think about the next jump."],
+        ["tell the story of Pepper's very first horse show at the fair", "That's Text 1's job. Text 2 talks to all riders."],
+        ["explain how judges choose ribbon winners", "Judges aren't mentioned."],
+        ["convince riders to buy calmer horses", "Text 2 says spooking is normal."]] }
  ]
 }
 ];
-/* Championship: mixed questions across all five entries, including two "pick TWO" questions. */
+/* Championship: mixed, test-style, including two "Select TWO correct answers" (five choices, first two right). */
 const CHAMP = [
- { from: "barrel", q: "Pick <b>TWO</b> details that show the barrel was not really scary.", pick2: true, proof: [8, 9],
-   c: [["It smelled like apple and old rain.", "Yes! Just a normal barrel smell."],
-       ["Nothing jumped out. Nothing growled.", "Yes! Nothing scary happened."],
-       ["Maya slid onto Pepper's neck.", "That's about Pepper stopping, not the barrel."],
-       ["Pepper stopped three times.", "That shows Pepper was scared, not that the barrel was."]] },
- { from: "rain", q: "Which sentence is the big idea of “Raining Cats and Dogs”?", proof: [7, 8, 9],
-   c: [["Pepper has so much energy that she bursts out as soon as she can.", "Yes! That covers the whole entry."],
-       ["Even the chickens were napping.", "That's one small detail."],
-       ["Biscuit is an old horse.", "That's a detail about Biscuit."],
-       ["The barn has a wooden floor.", "That's a tiny detail, not the big idea."]] },
- { from: "clover", q: "Pick <b>TWO</b> actions that show Clover is scared.", pick2: true, proof: [1, 4],
-   c: [["She keeps her head low when anyone walks by.", "Yes! A shy, nervous pony does that."],
-       ["She shakes when the tractor rumbles past.", "Yes! Shaking shows fear."],
-       ["She nickers at Pepper by evening.", "That's later, once she's happy."],
-       ["She is small and spotted.", "That's how she looks, not how she feels."]] },
- { from: "bath", q: "In “The Great Bath Escape,” what is the turning point?", proof: [6, 7],
-   c: [["Maya scrubs Pepper's itchy spot.", "Yes! That's when Pepper starts to like the bath."],
-       ["The first splash of water is cold.", "That's a setback. Pepper stomps and snorts."],
-       ["Pepper tries to look like hay.", "That's how the problem starts."],
-       ["Maya leads Pepper outside.", "Things haven't changed yet there."]] },
- { from: "show", q: "“I wanted to run straight back to the trailer.” How does Pepper feel there?", proof: [5],
-   c: [["Embarrassed and upset", "Yes! Right after the mistake."],
-       ["Proud", "Proud comes later, at the end."],
-       ["Bored", "A lot is happening. She isn't bored!"],
-       ["Sleepy", "She's upset, not sleepy."]] },
- { from: null, q: "Which TWO entries share the lesson “keep trying, even when it's hard”?", proof: null,
-   c: [["“The Jump I Would Not Do” and “Show Day”", "Yes! Pepper keeps trying in both."],
-       ["“Raining Cats and Dogs” and “The New Pony”", "Those are about energy and friendship."],
-       ["“The Great Bath Escape” and “The New Pony”", "Those are about good parts and looking again."],
-       ["“Raining Cats and Dogs” and “Show Day”", "One of those fits, but not the other."]] }
+ { from: "barrel", q: "Which TWO sentences support the idea that the barrel was not dangerous? <b>Select TWO correct answers.</b>", pick2: true, proof: [12, 14],
+   c: [["“It smelled like apple and old rain.”", "Yes! Just a normal barrel smell."],
+       ["“Nothing growled.”", "Yes! Nothing scary was there."],
+       ["“Three times I stopped so fast that my hooves skidded in the dirt.”", "That shows Pepper was scared, not that the barrel was."],
+       ["“The third time, Maya slid right up onto my neck and said, ‘Oof.’”", "That's a setback, not about the barrel."],
+       ["“Maya cheered so loudly that the barn cat ran under the fence.”", "That's Maya cheering, not proof about the barrel."]] },
+ { from: "clover", q: "Which TWO sentences best support the idea that Clover was scared, not stuck-up? <b>Select TWO correct answers.</b>", pick2: true, proof: [1, 5],
+   c: [["“She is small and spotted, and she keeps her head low whenever anyone walks by.”", "Yes! A nervous pony keeps her head low."],
+       ["“Then the tractor rumbled past, and I saw her legs shaking.”", "Yes! Shaking shows fear."],
+       ["“She never once looked my way.”", "Tricky! That's why Pepper thought she was stuck-up."],
+       ["“By evening she was nickering at me like we had been friends forever.”", "That's later, once she feels safe."],
+       ["“Dear Diary, a new pony named Clover moved into the stall across from mine.”", "That tells who she is, not how she feels."]] },
+ { from: "bath", q: "What is the best summary of “The Great Bath Escape”?", proof: [13],
+   c: [["Pepper hides from bath day, enjoys the scrubbing, and decides baths might be fine.", "Yes! Beginning, middle and end."],
+       ["Pepper hides in her stall, and Maya laughs because hay does not have a tail, then leads her out.", "That's only the beginning."],
+       ["Maya gives Pepper a cold bath, and Pepper stays angry at her all day long.", "Pepper ends up happy, not angry."],
+       ["Pepper walks to the hose by herself, and Maya scrubs her itchy spot.", "One wrong detail: she only MIGHT walk there tomorrow."]] },
+ { from: "rain", q: "Which sentence from paragraph 3 helps the reader understand that Pepper left the barn very fast?", proof: [8],
+   c: [["“Maya opened the gate, and I shot out like a cork from a bottle.”", "Yes! Corks pop out fast."],
+       ["“Then the clouds drifted apart, and the sun peeked through.”", "That's about the weather."],
+       ["“The wet field glittered like a jewelry box.”", "That's about how the field looks."],
+       ["“I galloped two laps, bucked once, and rolled in the muddiest spot I could find.”", "Fast, yes, but that's paragraph 4, after she left."]] },
+ { from: "play", q: "Why is Pepper nibbling Sam's pocket important to the plot of the play?", proof: [5],
+   c: [["It shows everyone where the missing ribbon is.", "Yes! That's what solves the problem."],
+       ["It shows that Pepper is hungry for breakfast.", "That's the literal reading. Look at what's in the pocket."],
+       ["It explains why Sam wanted to take the ribbon to show his class.", "Sam explains that himself, after."],
+       ["It makes Maya angry at Pepper for being rude.", "Maya isn't angry at Pepper."]] },
+ { from: null, q: "In which TWO diary entries does Pepper change her mind about something?", proof: null,
+   c: [["“The Great Bath Escape” and “The New Pony”", "Yes! Baths might be fine, and Clover isn't stuck-up."],
+       ["“Raining Cats and Dogs” and “Show Day”", "Pepper doesn't change her mind in either of those."],
+       ["“Night in the Barn” and “The Missing Ribbon”", "Those are the poem and the play."],
+       ["“Night in the Barn” and “Raining Cats and Dogs”", "Neither one is about changing her mind."]] }
 ];
 
-const KEY="hoofbeat-v2";
-const PRIZES=[[2,"🎀 Mane bow"],[5,"🌸 Flower crown"],[9,"🧣 Cozy blanket"],[13,"⭐ Star saddle pad"],[18,"👑 Fair crown"],[23,"🏆 Golden trophy"]];
-const RIB={bath:"🎗️",barrel:"🏅",rain:"🎖️",clover:"🎀",show:"🥇",champ:"🏆"};
+STORIES.forEach(st=>{st.s=[];st.parts.forEach(p=>{p.i=[];(p.s||[]).forEach(t=>{p.i.push(st.s.length);st.s.push(t)})})});
+const KEY="hoofbeat-v3";
+const PRIZES=[[3,"🎀 Mane bow"],[7,"🌸 Flower crown"],[12,"🧣 Cozy blanket"],[18,"⭐ Star saddle pad"],[25,"👑 Fair crown"],[32,"🏆 Golden trophy"]];
+const RIB={bath:"🎗️",poem:"🌟",barrel:"🏅",play:"🎭",rain:"🎖️",clover:"🎀",show:"🥇",champ:"🏆"};
 let S=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{shoes:0,gold:0,done:{}}}catch(e){return{shoes:0,gold:0,done:{}}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -363,8 +452,8 @@ function home(){
  const n=Object.keys(S.done).length;
  let h=topBar()+`<div class="hero"><div class="pony">🐴<div style="font-size:26px">${ponyWear()||"&nbsp;"}</div></div><div>
   <p>Pepper the pony keeps a diary. Read her week, clear every jump, and win a ribbon at each stop!</p>
-  <p style="margin-top:6px">Answer right to <b>clear a jump</b>. Then tap the sentence that proves it for a <b>golden horseshoe</b>. Golden horseshoes dress up Pepper. 🥕 Carrots are hints: each course gives you 2.</p>
-  <p style="margin-top:6px;font-weight:800">Ribbons won: ${n} of 6</p></div></div><div class="trail">`;
+  <p style="margin-top:6px">First tap the sentence that proves the answer: that earns a <b>golden horseshoe</b>. Then answer right to <b>clear a jump</b>. Golden horseshoes dress up Pepper. 🥕 Carrots are hints: each course gives you 2.</p>
+  <p style="margin-top:6px;font-weight:800">Ribbons won: ${n} of 8</p></div></div><div class="trail">`;
  STORIES.forEach(s=>{const d=S.done[s.id];
   h+=`<button class="stop" data-go="${s.id}" style="background:${s.soft};border-color:${s.color}">${d?`<span class="rib">${RIB[s.id]}</span>`:""}
    <div class="ic">${s.icon}</div><div class="day" style="color:${s.color}">${s.day}</div><div class="nm">${esc(s.course)}</div><div class="sk">${esc(s.skill)}</div>
@@ -383,13 +472,20 @@ function home(){
 let C=null;
 function start(id){
  const qs=id==="champ"?CHAMP.map(q=>({...q,sid:q.from})):story(id).qs.map(q=>({...q,sid:id}));
- C={id,qs,i:0,carrots:2,clear:0,goldNow:0,cur:null};
+ C={id,qs,i:0,carrots:2,clear:0,goldNow:0,cur:null,slots:planSlots(qs.length),last:[]};
  next();
 }
+function planSlots(n){let out=[];while(out.length<n){let b=shuffle(4);if(out.length&&b[0]===out[out.length-1])b.push(b.shift());out=out.concat(b)}return out.slice(0,n)}
+function orderFor(q){
+ const n=q.c.length;
+ if(q.pick2){let p;do{p=shuffle(n).slice(0,2).sort((a,b)=>a-b)}while(C.last.length===2&&p[0]===C.last[0]&&p[1]===C.last[1]);
+  C.last=p;const w=shuffle(n-2).map(x=>x+2),o=[];let r=[0,1];if(Math.random()<.5)r.reverse();for(let i=0;i<n;i++)o.push(p.includes(i)?r.shift():w.shift());return o}
+ const slot=C.slots[C.i],w=shuffle(n-1).map(x=>x+1),o=[];C.last=[slot];
+ for(let i=0;i<n;i++)o.push(i===slot?0:w.shift());return o}
 function next(){
  if(C.i>=C.qs.length)return win();
  const q=C.qs[C.i];
- C.cur={order:shuffle(q.c.length),tried:[],sel:[],cleared:false,proof:null,proofDone:!q.proof||!q.sid,removed:[]};
+ C.cur={order:orderFor(q),tried:[],sel:[],cleared:false,proof:null,proofDone:!q.proof||!q.sid,removed:[],evTried:[]};
  draw();
 }
 function theme(){if(C.id==="champ")return{color:"#e89a00",soft:"#fff3c4",course:"Championship",icon:"🏆"};return story(C.id)}
@@ -399,35 +495,43 @@ function trackHtml(){
  h+=`<span class="finish">${RIB[C.id]}</span><span class="runner" id="runner" style="left:${Math.max(5,C.clear/(n+1)*100)}%">🐎</span></div>`;return h}
 function diaryHtml(sid,mode){
  const s=story(sid);if(!s)return "";const q=C.qs[C.i],c=C.cur;
- let body=s.s.map((t,i)=>{let tx=esc(t);(s.hi||[]).forEach(w=>{const re=new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");tx=tx.replace(re,"<mark>$1</mark>")});
-  let cls="sent";if(mode==="proof"&&!c.proofDone)cls+=" tap";
-  if(c.proof!=null&&c.proof===i&&q.proof.includes(i))cls+=" yes";
-  if(c.proofDone&&c.proof!=null&&!q.proof.includes(c.proof)&&q.proof.includes(i))cls+=" show";
-  return `<span class="${cls}" data-i="${i}">${tx}</span>`}).join(" ");
- return `<div class="diary"><div class="dd" style="color:${s.color}">${s.icon} ${s.day}</div><h2>${esc(s.title)}</h2><div>${body}</div>
+ const sent=i=>{let tx=esc(s.s[i]);(s.hi||[]).forEach(w=>{const re=new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");tx=tx.replace(re,"<mark>$1</mark>")});
+  let cls="sent";if(mode==="proof"&&!c.proofDone)cls+=(c.evTried.includes(i)?" no":" tap");
+  if(c.proof!=null&&c.proof===i&&q.proof&&q.proof.includes(i))cls+=" yes";
+  if(c.proofDone&&c.proof!=null&&q.proof&&!q.proof.includes(c.proof)&&q.proof.includes(i))cls+=" show";
+  return `<span class="${cls}" data-i="${i}">${tx}</span>`};
+ let pn=0,sn=0,ln=0,body="";
+ s.parts.forEach(p=>{
+  if(p.t==="h"){pn=0;body+=`<div class="ptitle" style="color:${s.color}">${esc(p.title)}</div>`;return}
+  if(p.t==="p"){pn++;body+=`<div class="para"><span class="pnum" style="background:${s.color}">${pn}</span><div>${p.i.map(sent).join(" ")}</div></div>`;return}
+  if(p.t==="st"){sn++;body+=`<div class="stanza"><div class="slabel" style="color:${s.color}">Stanza ${sn}</div>${p.i.map(i=>{ln++;return `<div class="pline"><span class="lnum">${ln}</span>${sent(i)}</div>`}).join("")}</div>`;return}
+  if(p.t==="stage"){body+=`<div class="stage">${p.i.map(sent).join(" ")}</div>`;return}
+  if(p.t==="line"){body+=`<div class="dline"><b style="color:${s.color}">${esc(p.who)}:</b> ${p.i.map(sent).join(" ")}</div>`;return}
+ });
+ return `<div class="diary"><div class="dd" style="color:${s.color}">${s.icon} ${s.day} · ${esc(s.kind)}</div><h2>${esc(s.title)}</h2><div>${body}</div>
   <div class="row" style="margin-top:10px"><button class="ghost" id="say">🔊 Read it to me</button></div></div>`}
 function draw(){
  const t=theme(),q=C.qs[C.i],c=C.cur,n=C.qs.length;
- const inProof=c.cleared&&!c.proofDone;
+ const inProof=!c.proofDone;
  let h=topBar()+`<div class="row" style="justify-content:space-between;margin:0 0 4px"><div style="font-weight:800;font-size:20px;color:${t.color}">${t.icon} ${esc(t.course)}</div>
   <button class="ghost" id="home">🏠 Trail map</button></div>`+trackHtml();
- h+=`<div class="cols"><div>${q.sid?diaryHtml(q.sid,inProof?"proof":"read"):`<div class="diary"><h2>The whole week</h2><div>Think back over Pepper's diary. Which entries are about trying again?</div>${STORIES.map(s=>`<div style="margin-top:6px">${s.icon} <b>${esc(s.title)}</b></div>`).join("")}</div>`}</div><div>`;
+ h+=`<div class="cols"><div>${q.sid?diaryHtml(q.sid,inProof?"proof":"read"):`<div class="diary"><h2>The whole week</h2><div>Think back over Pepper's diary. Think about how Pepper feels at the start and end of each one.</div>${STORIES.map(s=>`<div style="margin-top:6px">${s.icon} <b>${esc(s.title)}</b></div>`).join("")}</div>`}</div><div>`;
  if(C.id!=="champ")h+=`<div class="tip" style="background:${t.soft};border:3px solid ${t.color}">💡 ${esc(t.tip)}</div>`;
  h+=`<div class="qcard" style="border-color:${t.color}"><div class="qn" style="color:${t.color}">Jump ${C.i+1} of ${n}</div><p class="q">${q.q}</p>`;
- c.order.forEach(k=>{const right=q.pick2?k<2:k===0,tried=c.tried.includes(k),gone=c.removed.includes(k);
+ if(!c.proofDone){h+=`<div class="msg proof">✨ <b>Step 1:</b> find the proof first. Tap the sentence in the diary that proves the answer.</div>`;if(c.evMsg)h+=`<div class="msg again">${c.evMsg}</div>`;h+=`<div class="step" style="color:${t.color}">Step 2: pick your answer</div>`}
+ else if(q.proof&&q.sid&&!c.cleared){h+=c.goldHere?`<div class="msg yes">✨ Golden horseshoe! That's the proof. Now pick the answer it proves.</div>`:`<div class="msg proof">Here's the proof, glowing in gold. Use it to pick the answer.</div>`}
+ c.order.forEach((k,pos)=>{const right=q.pick2?k<2:k===0,tried=c.tried.includes(k),gone=c.removed.includes(k);
   if(gone)return;
-  let cls="ch";if(c.cleared&&right)cls+=" right";else if(tried&&right)cls+=" right";else if(tried)cls+=" soft";else if(c.sel.includes(k))cls+=" sel";
+  let cls="ch";if(!c.proofDone)cls+=" wait";if(c.cleared&&right)cls+=" right";else if(tried&&right)cls+=" right";else if(tried)cls+=" soft";else if(c.sel.includes(k))cls+=" sel";
   const why=(tried||(c.cleared&&right))?`<span class="why">${esc(q.c[k][1])}</span>`:"";
-  h+=`<button class="${cls}" data-k="${k}" ${c.cleared||tried?"disabled":""}>${esc(q.c[k][0])}${why}</button>`});
- if(!c.cleared){
+  h+=`<button class="${cls}" data-k="${k}" ${c.cleared||tried||!c.proofDone?"disabled":""}><span class="let">${"ABCDE"[pos]}</span>${esc(q.c[k][0])}${why}</button>`});
+ if(!c.cleared&&c.proofDone){
   if(c.msg)h+=`<div class="msg again">${c.msg}</div>`;
   h+=`<div class="row">${q.pick2?`<button class="big" id="chk" style="background:${t.color}" ${c.sel.length&&c.sel.length===need()?"":"disabled"}>Jump!</button>`:""}
    <button class="carrot" id="carrot" ${C.carrots&&wrongLeft().length>0?"":"disabled"}>🥕 Use a carrot (${C.carrots} left)</button></div>`;
  }else{
   h+=`<div class="msg yes">🎉 Clear jump! 🏇</div>`;
-  if(!c.proofDone)h+=`<div class="msg proof">✨ Bonus: tap the sentence in the diary that <b>proves</b> it.</div><div class="row"><button class="ghost" id="skipP">Skip the bonus</button></div>`;
-  else{
-   if(c.proof!=null)h+=q.proof.includes(c.proof)?`<div class="msg yes">✨ Golden horseshoe! That's the proof.</div>`:`<div class="msg proof">Here's the proof, glowing in gold. Good looking!</div>`;
+  {
    h+=`<div class="row"><button class="big" id="nx" style="background:${t.color}">${C.i+1<n?"Next jump ➜":"Finish line! 🏁"}</button></div>`;
   }
  }
@@ -444,7 +548,7 @@ function clearJump(){
 function wire(){
  const q=C.qs[C.i],c=C.cur;
  $("home").onclick=home;
- if($("say"))$("say").onclick=()=>speak(story(q.sid).title+". "+story(q.sid).s.join(" "));
+ if($("say"))$("say").onclick=()=>speak(story(q.sid).title+". "+story(q.sid).s.join(" ").replace(/[\[\]]/g,""));
  document.querySelectorAll(".ch:not([disabled])").forEach(b=>b.onclick=()=>{
   const k=+b.dataset.k;
   if(q.pick2){const i=c.sel.indexOf(k);if(i>-1)c.sel.splice(i,1);else if(c.sel.length<need())c.sel.push(k);draw();return}
@@ -460,11 +564,13 @@ function wire(){
   c.msg=found===1?"You found 1 of 2! 🎉 Pick one more.":"Pepper circles back. Pick two again!";draw();
  };
  if($("carrot"))$("carrot").onclick=()=>{const w=wrongLeft();if(!w.length||!C.carrots)return;C.carrots--;c.removed.push(w[Math.floor(Math.random()*w.length)]);c.msg="🥕 Crunch! One choice is gone.";draw()};
- if(c.cleared&&!c.proofDone)document.querySelectorAll(".sent.tap").forEach(sp=>sp.onclick=()=>{
-  c.proof=+sp.dataset.i;c.proofDone=true;
-  if(q.proof.includes(c.proof)){S.gold++;C.goldNow++;save();draw();const g=$("cGold");if(g)g.classList.add("bump")}else draw();
+ if(!c.proofDone)document.querySelectorAll(".sent.tap").forEach(sp=>sp.onclick=()=>{
+  const i=+sp.dataset.i;
+  if(q.proof.includes(i)){c.proof=i;c.proofDone=true;c.goldHere=true;c.evMsg="";S.gold++;C.goldNow++;save();draw();const g=$("cGold");if(g)g.classList.add("bump");return}
+  c.evTried.push(i);
+  if(c.evTried.length>=2){c.proof=i;c.proofDone=true;c.evMsg="";draw();return}
+  c.evMsg="Good looking! Try another sentence. 🔍";draw();
  });
- if($("skipP"))$("skipP").onclick=()=>{c.proofDone=true;c.proof=null;draw()};
  if($("nx"))$("nx").onclick=()=>{C.i++;next();window.scrollTo({top:0,behavior:"smooth"})};
 }
 function win(){
