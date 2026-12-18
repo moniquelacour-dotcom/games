@@ -58,6 +58,11 @@ input{font:800 22px Nunito,sans-serif;padding:10px 14px;border:3px solid #9fe3ea
 .shc.on .shv{opacity:1;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 70%,#fff))}
 .shc.on small{color:var(--ink)}
 .map.sm{padding:8px 10px;margin-top:14px;box-shadow:inset 0 -6px 0 #ffd98a}
+.shc,.ms{cursor:pointer;transition:transform .15s}.shc:hover,.ms:hover{transform:translateY(-3px) scale(1.04)}
+.peek{position:fixed;inset:0;background:#06404d88;display:grid;place-items:center;z-index:50;padding:16px}
+.peek>div{background:#fff;border-radius:24px;max-width:380px;width:100%;padding:20px 22px;text-align:center;border:4px solid var(--c);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 45%,#fff);animation:pop .25s ease-out}
+.peek .shv{width:96px;height:96px}.peek h3{font:800 26px "Baloo 2",cursive;color:var(--deep);margin:4px 0}.peek p{font-size:17px;margin:8px 0}.peek .st{font-weight:800;color:var(--c)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
 .mini{display:flex;flex-wrap:wrap;gap:4px}
 .ms .shv{width:30px;height:30px;opacity:.5}
 .ms.on .shv{opacity:1}
@@ -202,11 +207,20 @@ function shellSvg(n,on){
   else body=`<path d="M8 46C6 26 20 8 36 8C50 8 58 20 56 32C54 46 42 56 28 56C18 56 9 52 8 46Z" fill="${fill}" stroke="${st}" stroke-width="2.5"/><path d="M34 34c-4 0-6-4-3-7 4-4 11-1 11 6 0 8-9 13-17 10-9-4-10-16-3-22" stroke="${on?"#ffffffbb":c+"99"}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
   return `<svg viewBox="0 0 64 64" class="shv" aria-hidden="true">${grad}${body}${on?`<circle cx="44" cy="44" r="7" fill="#fffdf5" stroke="#ffe9a8" stroke-width="2"/><circle cx="42" cy="42" r="2" fill="#fff"/>`:""}</svg>`;
 }
+function peek(n){
+  const t=TYPES[n],on=(S.got||[]).includes(t),q=Q.find(x=>x.k===t),c=SHC[n%SHC.length];
+  const d=document.createElement("div");d.className="peek";d.style.setProperty("--c",c);
+  d.innerHTML=`<div>${shellSvg(n,on)}<h3>${t}</h3><p class="st">${on?"✨ You found this shell!":"🔍 This shell is still hiding."}</p><p>💡 ${q.tip}</p><p>${on?"Keep swimming to find the rest!":"Get a <b>"+t+"</b> question right to light it up."}</p><button class="go" id="pk">Back to the reef</button></div>`;
+  document.body.appendChild(d);const close=()=>d.remove();
+  d.onclick=e=>{if(e.target===d)close()};d.querySelector("#pk").onclick=close;d.querySelector("#pk").focus();
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-sh]");if(el)peek(+el.dataset.sh)});
+document.addEventListener("keydown",e=>{const el=e.target.closest&&e.target.closest("[data-sh]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();peek(+el.dataset.sh)}else if(e.key==="Escape"){const p=document.querySelector(".peek");if(p)p.remove()}});
 function reefMap(small){
   const got=S.got||[];
-  if(small) return `<div class="map sm"><div class="mt sm">🗺️ Reef map: ${got.length} of ${TYPES.length} shells</div><div class="mini">${TYPES.map((t,n)=>`<span class="ms${got.includes(t)?" on":""}" title="${t}">${shellSvg(n,got.includes(t))}</span>`).join("")}</div></div>`;
+  if(small) return `<div class="map sm"><div class="mt sm">🗺️ Reef map: ${got.length} of ${TYPES.length} shells</div><div class="mini">${TYPES.map((t,n)=>`<span class="ms${got.includes(t)?" on":""}" data-sh="${n}" role="button" tabindex="0" aria-label="${t} shell">${shellSvg(n,got.includes(t))}</span>`).join("")}</div></div>`;
   return `<div class="map"><div class="mt">🗺️ Your Reef Map <span>${got.length} of ${TYPES.length} shells found</span></div>
-  <div class="shelf">${TYPES.map((t,n)=>{const on=got.includes(t);return `<div class="shc${on?" on":""}" style="--c:${SHC[n%SHC.length]};--d:${(n%5)*.4}s">${shellSvg(n,on)}<b>${t}</b><small>${on?"✨ Found!":"Hiding in the reef"}</small></div>`}).join("")}</div></div>`;
+  <div class="shelf">${TYPES.map((t,n)=>{const on=got.includes(t);return `<div class="shc${on?" on":""}" data-sh="${n}" role="button" tabindex="0" style="--c:${SHC[n%SHC.length]};--d:${(n%5)*.4}s">${shellSvg(n,on)}<b>${t}</b><small>${on?"✨ Found! Tap to peek":"Tap to peek"}</small></div>`}).join("")}</div></div>`;
 }
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const $=id=>document.getElementById(id);
