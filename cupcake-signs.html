@@ -7,65 +7,158 @@
 <title>Cupcake Signs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Baloo+2:wght@700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;800&display=swap">
 <script src="coach-gate.js"></script>
 <style>
-/* Cupcake Signs: starts with a Learn the signs lesson (learn, find, read for . ? !). End punctuation (. ? !), played alone. Every 3 right = one cupcake turn (pick ONE thing), then back to the signs. Progress saves on this device. */
-:root{--bg:#fff5f8;--card:#fff;--ink:#2a2233;--muted:#6b6178;--line:#f1d9e3;--pink:#e0528a;--pink-soft:#fde3ee;
-  --stop:#d33b3b;--stop-soft:#fde4e4;--up:#2f6fd6;--up-soft:#e2ecfc;--zap:#e07b00;--zap-soft:#fdeed9;--ok:#2e8a5c;--ok-soft:#e0f3e8;
-  --display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--body:"Lexend","Segoe UI",Arial,sans-serif}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 var(--body);padding:18px max(16px,env(safe-area-inset-left,0px)) 48px}
+/* Cupcake Signs, bakery look. Home menu: Learn the signs, Practice signs, My bakery.
+   Practice = a 3-line warm-up (pick the end sign), then read each sentence out loud honoring its sign.
+   Every 3 read = one cupcake turn (pick ONE thing). No timer, no score. Progress saves on this device. */
+:root{
+  --paper:#fffdf8;--ink:#2a2233;--mute:#6b6178;--line:#f1d9e3;--soft:#fdf1f5;
+  --pink:#e0528a;--pinkh:#ea6a9c;--pinkd:#b3366a;--berry:#7a3a6a;
+  --good:#2e8a5c;--chip:rgba(255,255,255,.92);--onchip:#4a3446;--shade:rgba(120,50,80,.18);
+  --stop:#d33b3b;--stop-soft:#fde4e4;--stopd:#a82828;
+  --up:#2f6fd6;--up-soft:#e2ecfc;--upd:#1f4fa3;
+  --zap:#e07b00;--zap-soft:#fdeed9;--zapd:#a85c00;
+  --ok:#2e8a5c;--ok-soft:#e0f3e8;
+  --head:"Grandstander","Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --read:"Andika","Lexend","Segoe UI",Arial,sans-serif;
+  --r:28px;--r2:20px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:19px/1.45 var(--read);background:#ffe9f0;overflow-x:hidden}
 [hidden]{display:none!important}
-main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-h1{font-family:var(--display);font-size:2.2rem;margin:0;line-height:1.1}
-h2{font-family:var(--display);font-size:1.6rem;margin:0;line-height:1.15}
-p{margin:0}.small{font-size:.9rem;color:var(--muted)}
-.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}
-.meter{display:flex;align-items:center;gap:10px;font-weight:700}
-.dots{display:flex;gap:6px}.dot{width:30px;height:30px;border-radius:50%;border:3px solid var(--pink);display:grid;place-items:center;font-size:16px}
-.dot.on{background:var(--pink);color:#fff}
-.line{font-size:1.8rem;line-height:1.4;font-weight:600}
-.slot{display:inline-block;min-width:1.4em;text-align:center;border-bottom:4px dashed var(--muted);margin-left:3px}
-.mk{border-radius:8px;padding:0 8px;margin-left:3px;font-weight:800}
+button{font:inherit;color:inherit;margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+h1,h2,p{margin:0}svg{display:block}
+h1,h2{font-family:var(--head);line-height:1.12}
+:focus-visible{outline:4px solid #ffb703;outline-offset:3px}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg svg{position:absolute;inset:0;width:100%;height:100%}
+#app{max-width:1100px;margin:0 auto;padding:0 16px 22px}
+
+/* top bar */
+.top{position:relative;z-index:1;padding:10px 0 12px}
+.bar{display:flex;align-items:center;gap:10px 12px;min-height:52px}
+.bar h1{font-size:clamp(24px,3.4vw,36px);margin-right:auto;color:var(--berry);text-shadow:0 2px 0 #fff}
+.chip{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:6px 16px;border:0;border-radius:999px;background:var(--chip);color:var(--onchip);font-family:var(--head);font-weight:700;font-size:17px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.chip:hover{background:#fff}
+body[data-v=home] #homeb{display:none}
+.meter{cursor:default}
+.dots{display:flex;gap:5px}
+.dot{width:24px;height:24px;border-radius:50%;background:#f6dde7;display:grid;place-items:center;font-size:13px;color:#fff;font-weight:800}
+.dot.on{background:var(--pink);box-shadow:inset 0 -3px 0 var(--pinkd)}
+
+/* chunky buttons */
+.btn{border:0;border-radius:999px;min-height:54px;padding:10px 26px;font-family:var(--head);font-weight:800;font-size:21px;line-height:1.1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--berry);color:#fff;box-shadow:0 5px 0 #4f2244;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #4f2244}
+.btn.pink{background:var(--pink);box-shadow:0 5px 0 var(--pinkd)}
+.btn.pink:hover{background:var(--pinkh)}
+.btn.pink:active{box-shadow:0 1px 0 var(--pinkd)}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--line)}
+.btn.ghost:active{box-shadow:inset 0 0 0 2px var(--line),0 1px 0 var(--line)}
+.btn.big{font-size:25px;min-height:64px;padding:12px 36px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
+
+/* cards (used by every screen, the lesson and the kitchen) */
+.card{background:var(--paper);border-radius:var(--r);padding:18px 18px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 6px #fff,0 14px 30px var(--shade);max-width:860px;width:100%;margin:0 auto}
+.card>h2{font-size:clamp(23px,3vw,30px);color:var(--berry)}
+.small{font-size:15px;color:var(--mute);font-family:var(--head);font-weight:700}
+.tag{align-self:center;font-family:var(--head);font-weight:800;font-size:16px;background:#fff1d6;color:#b25e00;border-radius:999px;padding:4px 14px}
+.line{font-family:var(--read);font-weight:700;font-size:clamp(27px,3.6vw,36px);line-height:1.45;text-align:center}
+.slot{display:inline-block;min-width:1.4em;text-align:center;border-bottom:5px dashed #c9b6c0;margin-left:3px}
+.slot.try{opacity:.55;border-bottom-color:transparent}
+.mk{display:inline-block;border-radius:8px;padding:0 8px;margin-left:2px;font-weight:800}
 .mk.stop{background:var(--stop-soft);color:var(--stop)}.mk.up{background:var(--up-soft);color:var(--up)}.mk.zap{background:var(--zap-soft);color:var(--zap)}
-.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.choice{font:inherit;font-weight:800;font-size:1.15rem;border-radius:18px;padding:14px 8px;cursor:pointer;border:3px solid;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px}
-.choice span{font-size:2rem;line-height:1}
-.choice.stop{background:var(--stop-soft);border-color:var(--stop);color:var(--stop)}
-.choice.up{background:var(--up-soft);border-color:var(--up);color:var(--up)}
-.choice.zap{background:var(--zap-soft);border-color:var(--zap);color:var(--zap)}
+.ask{font-family:var(--head);font-weight:700;font-size:21px;color:var(--berry);text-align:center}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:580px;margin:0 auto}
+.choice{border:0;border-radius:22px;padding:12px 6px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--head);font-weight:700;font-size:18px;min-height:96px;transition:transform .08s}
+.choice span{font-size:40px;line-height:1}
+.choice.stop{background:var(--stop-soft);color:var(--stop);box-shadow:inset 0 0 0 3px var(--stop),0 5px 0 var(--stopd)}
+.choice.up{background:var(--up-soft);color:var(--up);box-shadow:inset 0 0 0 3px var(--up),0 5px 0 var(--upd)}
+.choice.zap{background:var(--zap-soft);color:var(--zap);box-shadow:inset 0 0 0 3px var(--zap),0 5px 0 var(--zapd)}
+.choice:active{transform:translateY(4px)}
 .choice.no{opacity:.35}
-.choice:disabled{cursor:default}
-.fb{font-weight:700;min-height:1.6em}.fb.good{color:var(--ok)}
-.btn{font:inherit;font-weight:700;border-radius:999px;padding:12px 22px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:#fff;min-height:52px}
-.btn.ghost{background:none;color:var(--ink)}
-.btn.pink{background:var(--pink);border-color:var(--pink)}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fb{font-family:var(--head);font-weight:700;min-height:1.5em;text-align:center;color:var(--mute)}.fb.good{color:var(--ok)}
+.card p{text-align:center}
+.card>.row h2{color:var(--berry)}
+
+/* home */
+.home{display:grid;gap:18px 22px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.home{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.hero{border-radius:var(--r);overflow:hidden;background:var(--paper);box-shadow:0 0 0 6px #fff,0 12px 28px var(--shade)}
+.ph{position:relative}.ph::before{content:"";display:block;padding-top:56.25%}
+.ph>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-family:var(--head);font-weight:700;font-size:19px;text-align:center;padding:10px 14px 12px;color:var(--berry)}
+.tiles{display:flex;flex-direction:column;gap:14px}
+.tile{display:grid;grid-template-columns:70px minmax(0,1fr);gap:2px 16px;align-items:center;text-align:left;border:0;border-radius:var(--r2);padding:14px 18px;cursor:pointer;background:var(--paper);box-shadow:0 6px 0 #e7c9d6,0 10px 20px var(--shade);transition:transform .14s;position:relative}
+.tile:hover{transform:translateY(-3px)}
+.tile .ic{grid-row:span 2;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:38px;box-shadow:inset 0 -5px 0 rgba(0,0,0,.08)}
+.tile b{font-family:var(--head);font-size:25px;line-height:1.1;color:var(--berry)}
+.tile span.sub{font-size:16px;color:var(--mute);line-height:1.25}
+.tile em{position:absolute;right:12px;top:-10px;font-style:normal;font-family:var(--head);font-weight:800;font-size:14px;background:#ffb703;color:#4a2a00;border-radius:999px;padding:4px 12px;box-shadow:0 3px 0 #c98800}
+.how{background:var(--paper);border-radius:var(--r2);padding:14px 18px;box-shadow:0 8px 20px var(--shade);display:flex;flex-direction:column;gap:10px}
+.how h2{font-size:22px;color:var(--berry)}
+.key{display:flex;gap:8px;flex-wrap:wrap}
+.k{border-radius:14px;padding:4px 10px;font-size:15px;font-weight:700;display:flex;gap:6px;align-items:center}
+.k b{font-family:var(--head);font-size:22px;line-height:1}
+.stop{background:var(--stop-soft);color:var(--stop)}.up{background:var(--up-soft);color:var(--up)}.zap{background:var(--zap-soft);color:var(--zap)}
+
+/* read-aloud card */
+.readcard{display:flex;flex-direction:column;align-items:center;gap:14px;background:linear-gradient(#fff,#fff6fa);border:3px solid #f6c6d9;border-radius:26px;padding:18px 16px 22px;box-shadow:0 6px 0 #eeb0c8}
+.rc-h{font-family:var(--head);font-weight:800;font-size:clamp(24px,3vw,30px);color:var(--berry)}
+.big-line{font-size:clamp(32px,4.4vw,46px)}
+.vb{border-radius:14px;padding:6px 14px;font-family:var(--head);font-weight:700;font-size:18px;display:inline-flex;gap:6px;align-items:center}
+.vb b{font-size:26px;line-height:1}
+.rc-tip{color:var(--mute);font-size:17px}
+
+/* kitchen + bakery */
 .kitchen{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:center}
 .cake svg{width:100%;height:auto;display:block}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.opt{font:inherit;font-weight:700;font-size:.95rem;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px}
-.opt:hover,.opt:focus-visible{border-color:var(--pink)}
-.opt .sw{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;border:2px solid rgba(0,0,0,.08)}
-.tray{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
-.tray svg{width:56px;height:auto}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.opt{border:0;background:#fff;color:var(--ink);border-radius:18px;padding:10px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;font-family:var(--head);font-weight:700;font-size:16px;box-shadow:inset 0 0 0 3px var(--line),0 5px 0 var(--line);transition:transform .08s}
+.opt:hover{box-shadow:inset 0 0 0 3px var(--pink),0 5px 0 var(--pinkd)}
+.opt:active{transform:translateY(4px)}
+.opt.no{opacity:.4}
+.opt .sw{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;border:2px solid rgba(0,0,0,.08)}
+.shelf{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-end;padding:14px 12px 10px;background:linear-gradient(transparent 82%,#c98b5f 82%,#c98b5f 92%,#a96c43 92%);border-radius:14px;min-height:120px}
+.shelf svg{width:80px;height:auto}
+.empty{color:var(--mute);text-align:center}
 .pop{animation:pop .5s ease}
-@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
-button:focus-visible{outline:3px solid var(--zap);outline-offset:2px}
-@media (max-width:560px){.kitchen{grid-template-columns:1fr}.cake{max-width:200px;margin:0 auto}.line{font-size:1.45rem}.choice{font-size:1rem}}
+@media (max-width:560px){.kitchen{grid-template-columns:1fr}.cake{max-width:200px;margin:0 auto}.choice{font-size:15px}.choice span{font-size:32px}
+  .bar h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}.chip{min-height:40px;padding:4px 10px;font-size:15px;gap:6px}.dot{width:18px;height:18px;font-size:11px}#homeb .t{display:none}
+  .tile{grid-template-columns:56px minmax(0,1fr)}.tile .ic{width:56px;height:56px;font-size:30px}.tile b{font-size:21px}}
 </style>
 </head>
-<body>
-<main>
-  <header class="row" style="justify-content:space-between">
-    <h1>🧁 Cupcake Signs</h1>
-    <div class="row"><button type="button" class="btn ghost" id="learn" style="min-height:44px;padding:6px 14px;font-size:.9rem">📘 Learn the signs</button><div class="meter" id="meter"></div></div>
-  </header>
-  <section id="pane" aria-live="polite"></section>
-  <section class="card" id="trayCard" hidden><h2 style="font-size:1.2rem">Your bakery tray</h2><div class="tray" id="tray"></div></section>
-</main>
+<body data-v="home">
+<div class="bg" aria-hidden="true"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice">
+<rect width="1200" height="800" fill="#ffe9f0"/>
+<g fill="#ffd9e6">
+<rect x="0" y="0" width="60" height="800"/><rect x="120" y="0" width="60" height="800"/><rect x="240" y="0" width="60" height="800"/><rect x="360" y="0" width="60" height="800"/><rect x="480" y="0" width="60" height="800"/><rect x="600" y="0" width="60" height="800"/><rect x="720" y="0" width="60" height="800"/><rect x="840" y="0" width="60" height="800"/><rect x="960" y="0" width="60" height="800"/><rect x="1080" y="0" width="60" height="800"/>
+</g>
+<path d="M0 0 H1200 V60 Q1170 95 1140 60 Q1110 95 1080 60 Q1050 95 1020 60 Q990 95 960 60 Q930 95 900 60 Q870 95 840 60 Q810 95 780 60 Q750 95 720 60 Q690 95 660 60 Q630 95 600 60 Q570 95 540 60 Q510 95 480 60 Q450 95 420 60 Q390 95 360 60 Q330 95 300 60 Q270 95 240 60 Q210 95 180 60 Q150 95 120 60 Q90 95 60 60 Q30 95 0 60Z" fill="#f48fb1"/>
+<g><rect x="40" y="330" width="230" height="14" rx="4" fill="#c98b5f"/><rect x="930" y="300" width="230" height="14" rx="4" fill="#c98b5f"/>
+<rect x="60" y="270" width="42" height="60" rx="10" fill="#fff" opacity=".8"/><circle cx="81" cy="300" r="13" fill="#ff9ec4"/>
+<rect x="120" y="282" width="38" height="48" rx="10" fill="#fff" opacity=".8"/><circle cx="139" cy="306" r="11" fill="#ffd23f"/>
+<rect x="176" y="262" width="46" height="68" rx="10" fill="#fff" opacity=".8"/><circle cx="199" cy="296" r="14" fill="#a8e6cf"/>
+<rect x="950" y="246" width="44" height="54" rx="10" fill="#fff" opacity=".8"/><circle cx="972" cy="273" r="12" fill="#9fa8ff"/>
+<rect x="1012" y="236" width="40" height="64" rx="10" fill="#fff" opacity=".8"/><circle cx="1032" cy="268" r="13" fill="#ff9ec4"/>
+<rect x="1070" y="252" width="46" height="48" rx="10" fill="#fff" opacity=".8"/><circle cx="1093" cy="276" r="11" fill="#ffd23f"/></g>
+<rect x="0" y="640" width="1200" height="160" fill="#e9b98f"/><rect x="0" y="628" width="1200" height="20" fill="#d79c6c"/>
+<g fill="#f3cfa9"><rect x="0" y="680" width="1200" height="6"/><rect x="0" y="730" width="1200" height="6"/></g>
+</svg></div>
+
+<div id="app">
+  <div class="top">
+    <header class="bar">
+      <h1>🧁 Cupcake Signs</h1>
+      <button type="button" class="chip" id="homeb">🏠 <span class="t">Home</span></button>
+      <div class="chip meter" id="meter" aria-label="Signs read toward the next cupcake turn"></div>
+    </header>
+  </div>
+  <main id="pane" aria-live="polite"></main>
+</div>
 <script>
 (function(){
 "use strict";
@@ -118,29 +211,86 @@ function sw(step,v){
 }
 
 /* ---------- screens ---------- */
-function meter(){var h='<span class="small">Cupcake turn</span><span class="dots">';for(var i=0;i<NEED;i++)h+='<span class="dot'+(i<S.right?" on":"")+'">'+(i<S.right?"✓":"")+'</span>';$("meter").innerHTML=h+'</span>';}
-function tray(){ $("trayCard").hidden=!S.tray.length; $("tray").innerHTML=S.tray.map(function(c){return cupcake(c,true);}).join(""); }
-function question(){
-  mode="q"; meter(); tray();
-  if(S.i>=S.order.length){S.order=shuffle(Q.length);S.i=0;save();}
-  var q=Q[S.order[S.i]], kind=S.i%2?"voice":"mark", right=picked===q[1];
-  var h='<div class="card">';
-  if(kind==="mark"){
-    h+='<p class="small">Which sign goes at the end?</p><p class="line">'+esc(q[0])+(right?'<span class="mk '+SIGN[q[1]].k+'">'+q[1]+'</span>':'<span class="slot">&nbsp;</span>')+'</p>';
-    h+='<div class="choices">'+[".","?","!"].map(function(ch){var s=SIGN[ch];return '<button type="button" class="choice '+s.k+(picked===ch&&!right?" no":"")+'" data-c="'+ch+'"'+(right?" disabled":"")+'><span>'+s.icon+'</span>'+ch+' '+s.name+'</button>';}).join("")+'</div>';
-  }else{
-    h+='<p class="small">How should your voice sound?</p><p class="line">'+esc(q[0])+'<span class="mk '+SIGN[q[1]].k+'">'+q[1]+'</span></p>';
-    h+='<div class="choices">'+[".","?","!"].map(function(ch){var s=SIGN[ch];return '<button type="button" class="choice '+s.k+'" data-c="'+ch+'"'+(right?" disabled":"")+'><span>'+s.icon+'</span>'+s.voice+'</button>';}).join("")+'</div>';
-  }
-  h+='<p class="fb'+(right?" good":"")+'">'+(right?"✅ Yes! "+SIGN[q[1]].say+" Read it out loud.":(picked?"Not that one. Try another sign.":""))+'</p>';
-  h+='<div class="row"><button type="button" class="btn ghost" id="hear">🔊 Hear it</button>'+(right?'<button type="button" class="btn pink" id="next">'+(S.right>=NEED?"🧁 Cupcake time! ▶":"Next ▶")+'</button>':"")+'</div></div>';
+function each(sel,fn){Array.prototype.forEach.call(document.querySelectorAll(sel),fn);}
+function view(v){document.body.setAttribute("data-v",v);window.scrollTo(0,0);}
+function meter(){var h='🧁 <span class="dots">';for(var i=0;i<NEED;i++)h+='<span class="dot'+(i<S.right?" on":"")+'">'+(i<S.right?"✓":"")+'</span>';$("meter").innerHTML=h+'</span>';}
+function tray(){}
+function nest(svg,x,y,w){return svg.replace("<svg ",'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+(w*1.15)+'" ');}
+function hero(){
+  var a=nest(cupcake({wrap:"#f48fb1",frost:"#fff3d6",spr:"rainbow",top:"🍓"}),40,62,70),
+      b=nest(cupcake({wrap:"#64b5f6",frost:"#f8a5c2",spr:"♥",top:"🐰",candle:"#f06292"}),122,36,84),
+      c=nest(cupcake({wrap:"#ffca28",frost:"#a8e6cf",spr:"★",top:"⭐"}),216,62,70);
+  return '<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="180" fill="#ffeef4"/>'+
+    '<g fill="#ffdbe8"><rect x="0" width="20" height="180"/><rect x="40" width="20" height="180"/><rect x="80" width="20" height="180"/><rect x="120" width="20" height="180"/><rect x="160" width="20" height="180"/><rect x="200" width="20" height="180"/><rect x="240" width="20" height="180"/><rect x="280" width="20" height="180"/></g>'+
+    '<path d="M0 0 H320 V18 Q300 32 280 18 Q260 32 240 18 Q220 32 200 18 Q180 32 160 18 Q140 32 120 18 Q100 32 80 18 Q60 32 40 18 Q20 32 0 18Z" fill="#f48fb1"/>'+
+    '<rect x="0" y="146" width="320" height="34" fill="#e9b98f"/><rect x="0" y="140" width="320" height="10" rx="3" fill="#d79c6c"/>'+
+    '<ellipse cx="75" cy="146" rx="42" ry="6" fill="#fff"/><ellipse cx="164" cy="146" rx="48" ry="6" fill="#fff"/><ellipse cx="251" cy="146" rx="42" ry="6" fill="#fff"/>'+a+b+c+'</svg>';
+}
+function home(){
+  mode="home"; view("home"); meter(); clearTimeout(back);
+  var n=S.tray.length;
+  var h='<div class="home"><div style="display:flex;flex-direction:column;gap:16px"><div class="hero"><div class="ph">'+hero()+'</div><p class="cap">Read the signs. Bake cupcakes!</p></div>';
+  h+='<div class="how"><h2>What the signs tell your voice</h2><div class="key"><span class="k stop"><b>.</b> voice goes down</span><span class="k up"><b>?</b> voice goes up</span><span class="k zap"><b>!</b> big feeling</span></div></div></div>';
+  h+='<div class="tiles">'+
+    '<button type="button" class="tile" id="tLearn"><span class="ic" style="background:#e2ecfc">📘</span><b>Learn the signs</b><span class="sub">Meet . ? and ! one at a time.</span>'+(S.learned?'':'<em>Start here</em>')+'</button>'+
+    '<button type="button" class="tile" id="tPlay"><span class="ic" style="background:#fde3ee">🐇</span><b>Practice signs</b><span class="sub">Warm up, then read each sentence out loud. Every 3 = a cupcake turn.</span></button>'+
+    '<button type="button" class="tile" id="tBake"><span class="ic" style="background:#fff1d6">🧁</span><b>My bakery</b><span class="sub">'+(n?n+' cupcake'+(n>1?'s':'')+' on your tray.':'Your cupcakes go here.')+'</span></button>'+
+    '</div></div>';
   $("pane").innerHTML=h;
-  Array.prototype.forEach.call(document.querySelectorAll("[data-c]"),function(b){b.addEventListener("click",function(){
-    var c=b.getAttribute("data-c"); if(picked===q[1])return; picked=c; tries++;
-    if(c===q[1]){S.right=Math.min(NEED,S.right+1);S.done++;S.i++;save();}
-    question(); var n=$("next"); if(n)n.focus(); });});
-  $("hear").addEventListener("click",function(){ say(right?q[0]+q[1]:q[0]); });
-  var n=$("next"); if(n)n.addEventListener("click",function(){ picked=null; tries=0; if(S.right>=NEED)kitchen(); else question(); });
+  $("tLearn").addEventListener("click",function(){S.lesson=0;lwrong=-1;save();view("lesson");lesson();});
+  $("tPlay").addEventListener("click",practice);
+  $("tBake").addEventListener("click",bakery);
+}
+function bakery(){
+  mode="bakery"; view("bakery"); meter(); clearTimeout(back);
+  var left=NEED-S.right, started=Object.keys(S.cur).length;
+  var h='<div class="card pop"><h2>🧁 My bakery</h2>';
+  h+='<div class="kitchen"><div class="cake">'+cupcake(S.cur)+'</div><div style="display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">'+
+     '<p class="ask">'+(started?'Your next cupcake is on its way.':'A new cupcake is waiting.')+'</p><p>'+(S.right>=NEED?'You have a cupcake turn ready!':'Read '+left+' more sign'+(left>1?'s':'')+' for your next cupcake turn.')+'</p>'+
+     '<button type="button" class="btn pink" id="bgo">'+(S.right>=NEED?'🧁 Cupcake time! ▶':'🐇 Practice signs ▶')+'</button></div></div>';
+  h+='<h2 style="font-size:22px;text-align:center;border-top:2px dashed var(--line);padding-top:12px">Your bakery tray</h2><div class="shelf">'+(S.tray.length?S.tray.map(function(c){return cupcake(c,true);}).join(""):'<p class="empty">Finished cupcakes go on this shelf.</p>')+'</div></div>';
+  $("pane").innerHTML=h;
+  $("bgo").addEventListener("click",function(){if(S.right>=NEED)kitchen();else practice();});
+}
+
+/* Practice: a short warm-up (pick the end sign for 3 sentences), then read-aloud. */
+var warm=null;
+function pickWarm(){var by={".":[],"?":[],"!":[]};Q.forEach(function(q,i){by[q[1]].push(i);});
+  var l=[".","?","!"].map(function(ch){var a=by[ch];return a[Math.floor(Math.random()*a.length)];});
+  for(var k=l.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),x=l[k];l[k]=l[r];l[r]=x;}return l;}
+function practice(){warm={list:pickWarm(),k:0,tried:null,solved:false};warmUp();}
+function warmUp(){
+  mode="warm"; view("warm"); meter(); clearTimeout(back);
+  var q=Q[warm.list[warm.k]], W=warm.list.length, h='<div class="card pop"><p class="tag">🔥 Warm-up '+(warm.k+1)+' of '+W+'</p>';
+  if(!warm.solved){
+    var slot=warm.tried?'<span class="slot try"><span class="mk '+SIGN[warm.tried].k+'">'+warm.tried+'</span></span>':'<span class="slot">&nbsp;</span>';
+    h+='<p class="line">'+esc(q[0])+slot+'</p><p class="ask">Which sign goes at the end?</p><div class="choices">'+[".","?","!"].map(function(ch){var s=SIGN[ch];
+      return '<button type="button" class="choice '+s.k+'" data-c="'+ch+'"><span>'+ch+'</span>'+s.name+'</button>';}).join("")+'</div>';
+    h+='<p class="fb">'+(warm.tried?"Read it with that sign. Does it sound right? Try another one.":"&nbsp;")+'</p>';
+  }else{
+    h+='<p class="line">'+esc(q[0])+'<span class="mk '+SIGN[q[1]].k+'">'+q[1]+'</span></p><p class="fb good">Yes! '+esc(SIGN[q[1]].say)+'</p>';
+    h+='<div class="row"><button type="button" class="btn pink" id="wnext">'+(warm.k+1<W?'Next ▶':'Now read the signs! 🧁')+'</button></div>';
+  }
+  h+='<div class="row"><button type="button" class="btn ghost" id="wskip" style="min-height:44px;font-size:17px">Skip warm-up ▶</button></div></div>';
+  $("pane").innerHTML=h;
+  function start(){warm=null;question();}
+  $("wskip").addEventListener("click",start);
+  var wn=$("wnext");if(wn){wn.addEventListener("click",function(){if(warm.k+1<W){warm.k++;warm.tried=null;warm.solved=false;warmUp();}else start();});wn.focus();}
+  each("[data-c]",function(b){b.addEventListener("click",function(){var c=b.getAttribute("data-c");if(c===q[1]){warm.solved=true;warm.tried=null;}else warm.tried=c;warmUp();});});
+}
+var VOICE={".":"⬇️ Voice goes down","?":"⬆️ Voice goes up","!":"⚡ Big feeling"};
+var TIP={".":"Let your voice drop at the period.","?":"Let your voice go up at the end, like you are asking.","!":"Say it big, with lots of feeling!"};
+function question(){
+  mode="q"; view("read"); meter(); clearTimeout(back);
+  if(S.i>=S.order.length){S.order=shuffle(Q.length);S.i=0;save();}
+  var q=Q[S.order[S.i]], s=SIGN[q[1]];
+  var h='<div class="card pop"><div class="readcard"><p class="rc-h">🗣️ Read it out loud</p>'+
+    '<p class="line big-line">'+esc(q[0])+'<span class="mk '+s.k+'">'+q[1]+'</span></p>'+
+    '<span class="vb '+s.k+'"><b>'+q[1]+'</b> '+VOICE[q[1]]+'</span><p class="rc-tip">'+TIP[q[1]]+'</p>'+
+    '<div class="row"><button type="button" class="btn ghost" id="hear">🔊 Hear it</button><button type="button" class="btn pink big" id="did">🧁 I read it!</button></div></div></div>';
+  $("pane").innerHTML=h;
+  $("hear").addEventListener("click",function(){say(q[0]+q[1]);});
+  $("did").addEventListener("click",function(){S.right=Math.min(NEED,S.right+1);S.done++;S.i++;save();meter();if(S.right>=NEED)kitchen();else question();});
 }
 function nextStep(){ for(var i=0;i<STEPS.length;i++) if(!S.cur[STEPS[i].k]) return STEPS[i]; return null; }
 function kitchen(){
@@ -199,8 +349,8 @@ function lesson(){
     else{lwrong=i;lesson();}});});
 }
 S=load();
-$("learn").addEventListener("click",function(){S.lesson=0;lwrong=-1;save();lesson();});
-if(!S.learned)lesson(); else if(S.right>=NEED)kitchen(); else question();
+$("homeb").addEventListener("click",home);
+home();
 })();
 </script>
 </body>
