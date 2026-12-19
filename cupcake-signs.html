@@ -80,6 +80,10 @@ body[data-v=home] #homeb{display:none}
 .choice.no{opacity:.35}
 .fb{font-family:var(--head);font-weight:700;min-height:1.5em;text-align:center;color:var(--mute)}.fb.good{color:var(--ok)}
 .card p{text-align:center}
+.card *{max-width:100%}
+.card p,.card h2,.line,.opt,.choice{overflow-wrap:break-word;word-break:normal}
+.signline{font-family:var(--head);font-weight:800;font-size:clamp(26px,3.4vw,34px);color:var(--berry)}
+.signline .mk{font-size:1.2em}
 .card>.row h2{color:var(--berry)}
 
 /* home */
@@ -162,9 +166,9 @@ body[data-v=home] #homeb{display:none}
 <script>
 (function(){
 "use strict";
-var SIGN={".":{k:"stop",icon:"🛑",name:"Period",voice:"Voice goes down",say:"Stop. Let your voice go down."},
-          "?":{k:"up",icon:"⬆️",name:"Question",voice:"Voice goes up",say:"It's a question. Let your voice go up."},
-          "!":{k:"zap",icon:"⚡",name:"Exclamation",voice:"Say it with feeling",say:"Say it with lots of feeling!"}};
+var SIGN={".":{k:"stop",icon:"🛑",name:"Period",voice:"Voice goes down",say:"Telling. ⬇️ Voice goes down."},
+          "?":{k:"up",icon:"⬆️",name:"Question",voice:"Voice goes up",say:"Asking. ⬆️ Voice goes up."},
+          "!":{k:"zap",icon:"⚡",name:"Exclamation",voice:"Say it with feeling",say:"Big feeling. ⚡ Say it big!"}};
 var Q=[["I have a pet bunny","."],["My bunny likes to hop","."],["We ski down the big hill","."],["I sing with my mom","."],["The cupcakes are in the oven","."],["Snow fell on the trees","."],["My bunny eats a carrot","."],["I put on my warm hat","."],
        ["Can my bunny hop high","?"],["Do you like to ski","?"],["What song will we sing","?"],["Is the cake ready yet","?"],["Where did my mitten go","?"],["Can I have a cupcake","?"],["Who wants to sing with me","?"],["Is it cold outside","?"],
        ["Look out for the tree","!"],["I won the ski race","!"],["The bunny got out","!"],["Yum, this cupcake is so good","!"],["Wow, look at all the snow","!"],["Hooray, it is my birthday","!"],["Oh no, I dropped the frosting","!"],["We did it","!"]];
@@ -232,8 +236,8 @@ function home(){
   var h='<div class="home"><div style="display:flex;flex-direction:column;gap:16px"><div class="hero"><div class="ph">'+hero()+'</div><p class="cap">Read the signs. Bake cupcakes!</p></div>';
   h+='<div class="how"><h2>What the signs tell your voice</h2><div class="key"><span class="k stop"><b>.</b> voice goes down</span><span class="k up"><b>?</b> voice goes up</span><span class="k zap"><b>!</b> big feeling</span></div></div></div>';
   h+='<div class="tiles">'+
-    '<button type="button" class="tile" id="tLearn"><span class="ic" style="background:#e2ecfc">📘</span><b>Learn the signs</b><span class="sub">Meet . ? and ! one at a time.</span>'+(S.learned?'':'<em>Start here</em>')+'</button>'+
-    '<button type="button" class="tile" id="tPlay"><span class="ic" style="background:#fde3ee">🐇</span><b>Practice signs</b><span class="sub">Warm up, then read each sentence out loud. Every 3 = a cupcake turn.</span></button>'+
+    '<button type="button" class="tile" id="tLearn"><span class="ic" style="background:#e2ecfc">📘</span><b>Learn the signs</b><span class="sub">Meet . ? !</span>'+(S.learned?'':'<em>Start here</em>')+'</button>'+
+    '<button type="button" class="tile" id="tPlay"><span class="ic" style="background:#fde3ee">🐇</span><b>Practice signs</b><span class="sub">Read. Bake!</span></button>'+
     '<button type="button" class="tile" id="tBake"><span class="ic" style="background:#fff1d6">🧁</span><b>My bakery</b><span class="sub">'+(n?n+' cupcake'+(n>1?'s':'')+' on your tray.':'Your cupcakes go here.')+'</span></button>'+
     '</div></div>';
   $("pane").innerHTML=h;
@@ -246,7 +250,7 @@ function bakery(){
   var left=NEED-S.right, started=Object.keys(S.cur).length;
   var h='<div class="card pop"><h2>🧁 My bakery</h2>';
   h+='<div class="kitchen"><div class="cake">'+cupcake(S.cur)+'</div><div style="display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">'+
-     '<p class="ask">'+(started?'Your next cupcake is on its way.':'A new cupcake is waiting.')+'</p><p>'+(S.right>=NEED?'You have a cupcake turn ready!':'Read '+left+' more sign'+(left>1?'s':'')+' for your next cupcake turn.')+'</p>'+
+     '<p class="ask">'+(started?'Your next cupcake is on its way.':'A new cupcake is waiting.')+'</p><p>'+(S.right>=NEED?'A cupcake turn is ready!':left+' more to go!')+'</p>'+
      '<button type="button" class="btn pink" id="bgo">'+(S.right>=NEED?'🧁 Cupcake time! ▶':'🐇 Practice signs ▶')+'</button></div></div>';
   h+='<h2 style="font-size:22px;text-align:center;border-top:2px dashed var(--line);padding-top:12px">Your bakery tray</h2><div class="shelf">'+(S.tray.length?S.tray.map(function(c){return cupcake(c,true);}).join(""):'<p class="empty">Finished cupcakes go on this shelf.</p>')+'</div></div>';
   $("pane").innerHTML=h;
@@ -266,7 +270,7 @@ function warmUp(){
     var slot=warm.tried?'<span class="slot try"><span class="mk '+SIGN[warm.tried].k+'">'+warm.tried+'</span></span>':'<span class="slot">&nbsp;</span>';
     h+='<p class="line">'+esc(q[0])+slot+'</p><p class="ask">Which sign goes at the end?</p><div class="choices">'+[".","?","!"].map(function(ch){var s=SIGN[ch];
       return '<button type="button" class="choice '+s.k+'" data-c="'+ch+'"><span>'+ch+'</span>'+s.name+'</button>';}).join("")+'</div>';
-    h+='<p class="fb">'+(warm.tried?"Read it with that sign. Does it sound right? Try another one.":"&nbsp;")+'</p>';
+    h+='<p class="fb">'+(warm.tried?"Try another one.":"&nbsp;")+'</p>';
   }else{
     h+='<p class="line">'+esc(q[0])+'<span class="mk '+SIGN[q[1]].k+'">'+q[1]+'</span></p><p class="fb good">Yes! '+esc(SIGN[q[1]].say)+'</p>';
     h+='<div class="row"><button type="button" class="btn pink" id="wnext">'+(warm.k+1<W?'Next ▶':'Now read the signs! 🧁')+'</button></div>';
@@ -278,6 +282,7 @@ function warmUp(){
   var wn=$("wnext");if(wn){wn.addEventListener("click",function(){if(warm.k+1<W){warm.k++;warm.tried=null;warm.solved=false;warmUp();}else start();});wn.focus();}
   each("[data-c]",function(b){b.addEventListener("click",function(){var c=b.getAttribute("data-c");if(c===q[1]){warm.solved=true;warm.tried=null;}else warm.tried=c;warmUp();});});
 }
+var SHORT={".":"telling. ⬇️ Voice goes down.","?":"asking. ⬆️ Voice goes up.","!":"big feeling. ⚡ Say it big!"};
 var VOICE={".":"⬇️ Voice goes down","?":"⬆️ Voice goes up","!":"⚡ Big feeling"};
 var TIP={".":"Let your voice drop at the period.","?":"Let your voice go up at the end, like you are asking.","!":"Say it big, with lots of feeling!"};
 function question(){
@@ -286,7 +291,7 @@ function question(){
   var q=Q[S.order[S.i]], s=SIGN[q[1]];
   var h='<div class="card pop"><div class="readcard"><p class="rc-h">🗣️ Read it out loud</p>'+
     '<p class="line big-line">'+esc(q[0])+'<span class="mk '+s.k+'">'+q[1]+'</span></p>'+
-    '<span class="vb '+s.k+'"><b>'+q[1]+'</b> '+VOICE[q[1]]+'</span><p class="rc-tip">'+TIP[q[1]]+'</p>'+
+    '<span class="vb '+s.k+'"><b>'+q[1]+'</b> '+VOICE[q[1]]+'</span>'+
     '<div class="row"><button type="button" class="btn ghost" id="hear">🔊 Hear it</button><button type="button" class="btn pink big" id="did">🧁 I read it!</button></div></div></div>';
   $("pane").innerHTML=h;
   $("hear").addEventListener("click",function(){say(q[0]+q[1]);});
@@ -296,13 +301,13 @@ function nextStep(){ for(var i=0;i<STEPS.length;i++) if(!S.cur[STEPS[i].k]) retu
 function kitchen(){
   mode="cake"; meter(); tray(); clearTimeout(back);
   var st=nextStep();
-  var h='<div class="card pop"><h2>🧁 Cupcake turn! '+esc(st.title)+'</h2><p class="small">Pick one thing. Then you go back to the signs.</p><div class="kitchen"><div class="cake">'+cupcake(S.cur)+'</div><div class="opts">';
+  var h='<div class="card pop"><h2>🧁 Cupcake turn! '+esc(st.title)+'</h2><p class="small">Pick one!</p><div class="kitchen"><div class="cake">'+cupcake(S.cur)+'</div><div class="opts">';
   h+=st.opts.map(function(o,i){return '<button type="button" class="opt" data-o="'+i+'">'+sw(st.k,o[1])+esc(o[0])+'</button>';}).join("");
   $("pane").innerHTML=h+'</div></div></div>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-o]"),function(b){b.addEventListener("click",function(){
     S.cur[st.k]=st.opts[+b.getAttribute("data-o")][1]; S.right=0;
     var finished=!nextStep(), msg;
-    if(finished){ S.tray.push(S.cur); S.cur={}; msg="🎉 Your cupcake is done! It goes on your bakery tray."; } else msg="Yum! Next cupcake turn in 3 more signs.";
+    if(finished){ S.tray.push(S.cur); S.cur={}; msg="🎉 Your cupcake is done!"; } else msg="Yum! 3 more to go.";
     save(); meter(); tray();
     $("pane").innerHTML='<div class="card pop"><h2>'+msg+'</h2><div class="kitchen"><div class="cake">'+cupcake(finished?S.tray[S.tray.length-1]:S.cur)+'</div><div class="row"><button type="button" class="btn pink" id="go">Back to the signs ▶</button></div></div></div>';
     $("go").addEventListener("click",function(){clearTimeout(back);question();}); $("go").focus();
@@ -325,26 +330,25 @@ function lesson(){
   var n=+S.lesson||0;
   if(n>=LSTEPS.length){
     S.learned=true; S.lesson=0; S.right=NEED; save();
-    $("pane").innerHTML='<div class="card pop"><h2>🎉 You know all 3 signs!</h2><p>🛑 Period: stop, voice goes down.<br>⬆️ Question mark: voice goes up.<br>⚡ Exclamation mark: say it with feeling!</p><p>You earned your first cupcake turn. Then you play Cupcake Signs.</p><div class="row"><button type="button" class="btn pink" id="go">🧁 Cupcake time! ▶</button></div></div>';
+    $("pane").innerHTML='<div class="card pop"><h2>🎉 You know all 3 signs!</h2><p class="signline"><span class="mk stop">.</span> ⬇️ &nbsp; <span class="mk up">?</span> ⬆️ &nbsp; <span class="mk zap">!</span> ⚡</p><p>You get a cupcake turn!</p><div class="row"><button type="button" class="btn pink" id="go">🧁 Cupcake time! ▶</button></div></div>';
     $("go").addEventListener("click",kitchen); $("go").focus(); return; }
   var ch=LSTEPS[n][0], k=LSTEPS[n][1], L=LESSON[ch], s=SIGN[ch], h='<div class="card pop">';
-  h+='<p class="small">Learn the signs · sign '+([".","?","!"].indexOf(ch)+1)+' of 3 · '+(k==="learn"?"Learn it":k==="find"?"Find it":"Read it")+'</p>';
+  h+='<p class="tag">'+(k==="learn"?"Learn it":k==="find"?"Find it":"Read it")+' · '+([".","?","!"].indexOf(ch)+1)+' of 3</p>';
   if(k==="learn"){
-    h+='<div class="row"><span class="choice '+s.k+'" style="min-height:0;padding:10px 18px;cursor:default"><span>'+s.icon+'</span>'+(ch==="."?"•":ch)+'</span><h2>'+esc(L.title)+'</h2></div>';
-    h+=L.tell.map(function(t){return '<p>'+esc(t)+'</p>';}).join("");
+    h+='<p class="signline"><span class="mk '+s.k+'">'+ch+'</span> = '+SHORT[ch]+'</p>';
     h+='<p class="line">'+mkLine(L.ex)+'</p><div class="row"><button type="button" class="btn ghost" data-hear="'+esc(L.ex)+'">🔊 Hear it</button><button type="button" class="btn pink" id="lnext">Got it ▶</button></div>';
   }else if(k==="find"){
-    h+='<h2>'+esc(L.find.q)+'</h2><div class="opts" style="grid-template-columns:1fr">'+L.find.o.map(function(t,i){return '<button type="button" class="opt'+(i===lwrong?' no':'')+'" style="min-height:64px;font-size:1.4rem;flex-direction:row;justify-content:center" data-f="'+i+'">'+esc(t.slice(0,-1))+'<b style="font-size:1.8rem;margin-left:0">'+t.slice(-1)+'</b></button>';}).join("")+'</div>';
-    h+='<p class="fb">'+(lwrong>=0?"Look again. Find the "+s.icon+" "+s.name.toLowerCase()+(ch==="."?"":" mark")+".":"")+'</p>';
+    h+='<p class="ask">Find the <span class="mk '+s.k+'">'+ch+'</span></p><div class="opts" style="grid-template-columns:1fr">'+L.find.o.map(function(t,i){return '<button type="button" class="opt'+(i===lwrong?' no':'')+'" style="min-height:64px;font-size:1.4rem;flex-direction:row;justify-content:center" data-f="'+i+'">'+esc(t.slice(0,-1))+'<b style="font-size:1.8rem;margin-left:0">'+t.slice(-1)+'</b></button>';}).join("")+'</div>';
+    h+='<p class="fb">'+(lwrong>=0?"Look again.":"&nbsp;")+'</p>';
   }else{
-    h+='<h2>Read it out loud</h2><p class="line">'+mkLine(L.read)+'</p><p>'+esc(s.say)+'</p><div class="row"><button type="button" class="btn ghost" data-hear="'+esc(L.read)+'">🔊 Hear it</button><button type="button" class="btn pink" id="lnext">I read it ✓</button></div>';
+    h+='<p class="rc-h">🗣️ Read it out loud</p><p class="line big-line">'+mkLine(L.read)+'</p><span class="vb '+s.k+'"><b>'+ch+'</b> '+VOICE[ch]+'</span><div class="row"><button type="button" class="btn ghost" data-hear="'+esc(L.read)+'">🔊 Hear it</button><button type="button" class="btn pink" id="lnext">I read it ✓</button></div>';
   }
   $("pane").innerHTML=h+'</div>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-hear]"),function(b){b.addEventListener("click",function(){say(b.getAttribute("data-hear"));});});
   var nx=$("lnext"); if(nx) nx.addEventListener("click",function(){S.lesson=n+1;save();lesson();});
   Array.prototype.forEach.call(document.querySelectorAll("[data-f]"),function(b){b.addEventListener("click",function(){
     var i=+b.getAttribute("data-f");
-    if(i===L.find.a){lwrong=-1;$("pane").querySelector(".fb").className="fb good";$("pane").querySelector(".fb").textContent="✅ Yes! That one ends with "+(ch==="."?"a period":ch==="?"?"a question mark":"an exclamation mark")+" "+s.icon;
+    if(i===L.find.a){lwrong=-1;$("pane").querySelector(".fb").className="fb good";$("pane").querySelector(".fb").textContent="✅ Yes!";
       setTimeout(function(){S.lesson=n+1;save();lesson();},1400);}
     else{lwrong=i;lesson();}});});
 }
