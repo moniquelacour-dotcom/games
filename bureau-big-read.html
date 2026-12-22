@@ -77,10 +77,22 @@ body.qmode .qside{display:block}
 @media (max-width:760px){.row{grid-template-columns:1fr}.note{order:2}}
 .own{display:flex;gap:8px;margin-top:8px}.own input{flex:1;min-width:0;font:inherit;font-size:17px;padding:8px 10px;border:3px solid #e6dcf7;border-radius:12px}.own input:focus{outline:none;border-color:#7c4dff}.go2{background:#7c4dff;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px}
 .done{font-size:18px}
+/* 22 Dec: 2-minute paragraph clock, cheers, case break */
+.clock{position:fixed;right:16px;bottom:16px;z-index:40;background:#fff;border:3px solid var(--accent);border-radius:999px;padding:6px 16px;font-weight:800;font-size:18px;box-shadow:0 6px 18px rgba(60,20,90,.15);display:flex;align-items:center;gap:10px}
+.clock .bar{width:110px;height:10px;border-radius:999px;background:#eee6f8;overflow:hidden}.clock .bar i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#e8318a);transition:width 1s linear}
+.clock.late{border-color:#ffb703}.clock.late .bar i{background:#ffb703}
+.cheer{position:fixed;left:0;right:0;top:38%;z-index:50;text-align:center;pointer-events:none;font-size:44px;font-weight:900;color:#fff;-webkit-text-stroke:2px #7c4dff;text-shadow:0 4px 0 #e8318a,0 8px 20px rgba(124,77,255,.4);animation:fly 2.2s ease-out forwards}
+.cheer small{display:block;font-size:24px;-webkit-text-stroke:1px #a0620a;color:#ffe066;text-shadow:0 3px 0 #a0620a}
+@keyframes fly{0%{transform:translateX(-60vw) rotate(-6deg);opacity:0}18%{transform:translateX(0) rotate(-2deg) scale(1.1);opacity:1}75%{transform:translateX(0) rotate(0) scale(1);opacity:1}100%{transform:translateX(60vw) rotate(4deg);opacity:0}}
+.casebreak{position:fixed;inset:0;z-index:60;background:rgba(42,27,61,.55);display:flex;align-items:center;justify-content:center}
+.casebreak .card{background:#fffaf2;border:4px solid #ffd166;border-radius:24px;padding:22px 26px;text-align:center;max-width:420px}
+.casebreak .big{font-size:56px}.casebreak a{display:inline-block;margin-top:10px;background:#ffb703;color:#2a1b3d;font-weight:800;border-radius:999px;padding:10px 22px;text-decoration:none}
+.ask.jump{cursor:pointer;opacity:.8}
 </style>
 </head>
 <body>
 <div class="wrap">
+ <div class="clock" id="clock" style="display:none" aria-live="off"></div>
  <div class="top">
   <div class="brand">Bureau Big Read<small>One long case file, one paragraph at a time</small></div>
   <div class="shoes" id="shoes" title="Carrots"></div>
@@ -249,7 +261,7 @@ const KEY = "bigread:" + READ.id;
 const LET = "ABCDE";
 // flatten paragraphs with numbers
 const PARAS = []; READ.sections.forEach(sec => sec.paras.forEach(p => PARAS.push(p)));
-const LABELS = [{"lab":[["Muscles always at work","Yes! Still or racing, the muscles are working."],["The quick zigzag escape","That's one detail. What do the last sentences say about BOTH the stillness and the speed?"],["Tired rabbit muscles","Look again: the muscles work even when the rabbit sits still."],["Long, strong back legs","That's from a later paragraph."]],"keys":["muscle"]},{"lab":[["Muscles it controls","Yes! Voluntary muscles do what the rabbit decides."],["Messages in the nerves","True, but that's one step. What kind of muscle is this paragraph about?"],["The heart muscle","Flipped! The heart works on its own. That's a later section."],["Wiggly rabbit noses","Just one example. What do hopping, digging and nose-wiggling have in common?"]],"keys":["voluntary","control","choose","choice","decide","order"]},{"write":true,"lab":[["Muscles work in pairs",""]],"keys":["pair","partner","pull","two muscle","turns","team"]},{"lab":[["Legs built to jump","Yes! Springy thigh muscles power long jumps."],["Foxes and hawks","That's why the jumps matter. What gives the rabbit its jump?"],["Strong front legs","Flipped! The BACK legs are the strong ones."],["Real metal springs inside","\"Like springs\" is a comparison. The muscles aren't metal."]],"keys":["jump","leap","hop","leg","thigh","spring"]},{"lab":[["Zigzag turns to escape","Yes! Sharp turns are the other half of the escape plan."],["How fast hungry foxes run","One detail. What does the rabbit DO about it?"],["Running in a line","Reversed! The rabbit turns again and again."],["Only running fast","Running is only HALF of the plan."]],"keys":["zigzag","zig","turn","twist","escape","dodge"]},{"write":true,"lab":[["Exercise keeps muscles strong",""]],"keys":["strong","exercise","practice","active","weak","move","workout","use"]},{"lab":[["The heart works alone","Yes! The heart is an involuntary muscle: it never needs a choice."],["200 beats a minute","True, but it's one number. What KIND of muscle is the heart?"],["A heart she controls","Flipped! The rabbit doesn't choose when its heart beats."],["A heart that rests at night","Look again: it keeps beating, even during sleep."]],"keys":["heart","involuntary","on its own","alone","automatic","beat"]},{"lab":[["Muscles that move food","Yes! Squeezing muscles move food along by themselves."],["Tough grass and hay","True detail. Why does the author tell you about the muscles?"],["Squeezing on purpose","Flipped! The rabbit never has to think about it."],["Food that looks like toothpaste","\"Like toothpaste\" compares the squeezing, not how the food looks."]],"keys":["food","stomach","digest","squeez","intestin","gut","belly","tummy"]},{"write":true,"lab":[["The breathing muscle",""]],"keys":["breath","breathing","diaphragm","lung","sniff","both ways"]},{"lab":[["Both kinds together","Yes! The ending puts both kinds of muscles together."],["Choices keep it alive","Flipped! Choices are voluntary; staying alive is involuntary."],["Resting in the grass","The muscles never really stop. What's the big idea?"],["Zigzag runs across fields","That's from the \"Built to Jump\" section."]],"keys":["both","together","two kind","all","voluntary","involuntary","teamwork"]}];
+const LABELS = [{"lab":[["Muscles always at work","Yes! Still or racing, the muscles are working."],["The quick zigzag escape","That's one detail. What do the last sentences say about BOTH the stillness and the speed?"],["Tired rabbit muscles","Look again: the muscles work even when the rabbit sits still."],["Long, strong back legs","That's from a later paragraph."]],"keys":["muscle"]},{"lab":[["Muscles it controls","Yes! Voluntary muscles do what the rabbit decides."],["Messages in the nerves","True, but that's one step. What kind of muscle is this paragraph about?"],["The heart muscle","Flipped! The heart works on its own. That's a later section."],["Wiggly rabbit noses","Just one example. What do hopping, digging and nose-wiggling have in common?"]],"keys":["voluntary","control","choose","choice","decide","order"]},{"write":true,"lab":[["Muscles work in pairs",""]],"keys":["pair","partner","pull","push","two muscle","turns","team","seesaw","one thing"]},{"lab":[["Legs built to jump","Yes! Springy thigh muscles power long jumps."],["Foxes and hawks","That's why the jumps matter. What gives the rabbit its jump?"],["Strong front legs","Flipped! The BACK legs are the strong ones."],["Real metal springs inside","\"Like springs\" is a comparison. The muscles aren't metal."]],"keys":["jump","leap","hop","leg","thigh","spring"]},{"lab":[["Zigzag turns to escape","Yes! Sharp turns are the other half of the escape plan."],["How fast hungry foxes run","One detail. What does the rabbit DO about it?"],["Running in a line","Reversed! The rabbit turns again and again."],["Only running fast","Running is only HALF of the plan."]],"keys":["zigzag","zig","turn","twist","escape","dodge"]},{"write":true,"lab":[["Exercise keeps muscles strong",""]],"keys":["strong","exercise","practice","active","weak","move","workout","use"]},{"lab":[["The heart works alone","Yes! The heart is an involuntary muscle: it never needs a choice."],["200 beats a minute","True, but it's one number. What KIND of muscle is the heart?"],["A heart she controls","Flipped! The rabbit doesn't choose when its heart beats."],["A heart that rests at night","Look again: it keeps beating, even during sleep."]],"keys":["heart","involuntary","on its own","alone","automatic","beat"]},{"lab":[["Muscles that move food","Yes! Squeezing muscles move food along by themselves."],["Tough grass and hay","True detail. Why does the author tell you about the muscles?"],["Squeezing on purpose","Flipped! The rabbit never has to think about it."],["Food that looks like toothpaste","\"Like toothpaste\" compares the squeezing, not how the food looks."]],"keys":["food","stomach","digest","squeez","intestin","gut","belly","tummy"]},{"write":true,"lab":[["The breathing muscle",""]],"keys":["breath","breathing","diaphragm","lung","sniff","both ways"]},{"lab":[["Both kinds together","Yes! The ending puts both kinds of muscles together."],["Choices keep it alive","Flipped! Choices are voluntary; staying alive is involuntary."],["Resting in the grass","The muscles never really stop. What's the big idea?"],["Zigzag runs across fields","That's from the \"Built to Jump\" section."]],"keys":["both","together","two kind","all","voluntary","involuntary","teamwork"]}];
 PARAS.forEach((p, i) => Object.assign(p, LABELS[i]));
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function labelOk(p, t){ const v = " " + t.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ") + " "; return p.keys.some(k => v.includes(" " + k)); }
@@ -301,7 +313,7 @@ function row(p, i){
  } else if (isNow) {
   right = work.open ? panel(p, i) : `<button class="ask go" data-open="${i}">✏️ Label Paragraph ${i + 1}</button>`;
  } else {
-  right = `<button class="ask" disabled>Paragraph ${i + 1}: read it first</button>`;
+  right = i === st.at + 1 && !st.notes[st.at] ? `<button class="ask jump" data-jump="${st.at}">⬆️ Finish Paragraph ${st.at + 1} first</button>` : `<button class="ask" disabled>Paragraph ${i + 1}: read it first</button>`;
  }
  return `<div class="row" id="row${i}"><div class="ptext${isNow && !note ? " now" : ""}${endProof ? " proofpick" : ""}" data-pp="${i + 1}"><span class="pnum">${i + 1}</span><p>${sents}</p></div><div class="note">${right}</div></div>`;
 }
@@ -328,6 +340,7 @@ function bindRows(){
  document.querySelectorAll("[data-own]").forEach(b => b.onclick = ownLabel);
  const oi = document.getElementById("own"); if (oi) oi.onkeydown = e => { if (e.key === "Enter") ownLabel(); };
  document.querySelectorAll(".sent.tap").forEach(s => s.onclick = () => pickProof(+s.dataset.p, +s.dataset.s, s));
+ document.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { const r = document.getElementById("row" + b.dataset.jump); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); });
  document.querySelectorAll(".proofpick").forEach(el => el.onclick = () => endProofPick(+(el.dataset.pp || el.dataset.note)));
 }
 
@@ -348,7 +361,12 @@ function ownLabel(){
 function pickProof(i, k, el){
  const p = PARAS[i];
  if (p.proof.includes(k)) {
+  const fast = clock.left > 0;
   st.notes[i] = { ev: k, lab: work.lab }; st.at = i + 1; work = { out: [], phase: "mi", why: null, good: false, sOut: [] }; save(); render();
+  cheer(fast);
+  const made = Object.keys(st.notes).length;
+  if (made % 3 === 0 && made < PARAS.length) caseBreak(2600);
+  else startClock();
   const next = document.getElementById("row" + st.at);
   if (next) next.scrollIntoView({ behavior: "smooth", block: "center" });
   else window.scrollTo({ top: 0, behavior: "smooth" });
@@ -371,6 +389,7 @@ function endProofPick(n){
 function renderEnd(){
  const box = document.getElementById("qside");
  if (st.endAt >= READ.end.length) {
+  if (!st.finKey) { st.finKey = true; save(); setTimeout(() => caseBreak(0), 1800); }
   box.innerHTML = `<div class="finish"><div class="big">🏆</div><h2>Case closed!</h2><p>You read a test-length article and labeled every paragraph like an outline. That's exactly what strong readers do on long passages.</p><button class="reset" id="again">Start this read over</button></div>`;
   document.getElementById("again").onclick = () => { if (confirm("Start over and clear your notes?")) { st = fresh(); save(); litPara = null; render(); window.scrollTo(0, 0); } };
   return;
@@ -399,7 +418,44 @@ function pickEnd(ci, q){
  } else { ew.out.push(ci); ew.why = q.c[ci][1]; ew.good = false; }
  render();
 }
+/* ---------- 22 Dec: 2-minute clock per paragraph (no penalty), cheers, clue keys ---------- */
+const CHEERS = ["You're an amazing reader!", "Nonfiction text PRO!", "You read like a superstar!", "Main idea master!", "Outline boss!", "Detective-level reading!", "That's how strong readers do it!", "Paragraph crushed!", "Focus like a champion!", "Your brain is on fire!", "Reading rock star!", "Bureau-level detective!"];
+const clock = { left: 120, t: null, para: -1 };
+function startClock(){
+ clearInterval(clock.t);
+ const el = document.getElementById("clock");
+ if (st.at >= PARAS.length) { el.style.display = "none"; return; }
+ clock.left = 120; clock.para = st.at; el.style.display = "flex"; drawClock();
+ clock.t = setInterval(() => { if (clock.left > 0) clock.left--; drawClock(); if (clock.left <= 0) clearInterval(clock.t); }, 1000);
+}
+function drawClock(){
+ const el = document.getElementById("clock"), m = Math.floor(clock.left / 60), s = String(clock.left % 60).padStart(2, "0");
+ el.classList.toggle("late", clock.left <= 0);
+ el.innerHTML = clock.left > 0
+  ? `⏱️ Paragraph ${clock.para + 1} · ${m}:${s}<span class="bar"><i style="width:${clock.left / 120 * 100}%"></i></span>`
+  : `⏱️ Keep going, finish Paragraph ${clock.para + 1}!`;
+}
+function cheer(fast){
+ const n = (+localStorage.getItem("bigread:cheer") || 0); try { localStorage.setItem("bigread:cheer", n + 1); } catch(e){}
+ const d = document.createElement("div"); d.className = "cheer";
+ d.innerHTML = CHEERS[n % CHEERS.length] + (fast ? "<small>⚡ Beat the 2-minute clock!</small>" : "");
+ document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
+}
+function caseBreak(wait){
+ setTimeout(() => {
+  let k; try { k = JSON.parse(localStorage.getItem("clover-keys.v1") || "null"); } catch(e){} if (!k || typeof k !== "object") k = {};
+  k.earned = (+k.earned || 0) + 1;
+  try { localStorage.setItem("clover-keys.v1", JSON.stringify(k)); localStorage.setItem("clover-return.v1", "bureau-big-read.html"); } catch(e){}
+  clearInterval(clock.t); document.getElementById("clock").style.display = "none";
+  const d = document.createElement("div"); d.className = "casebreak";
+  d.innerHTML = '<div class="card"><div class="big">🗝️🐇</div><h2>Case break!</h2><p>You earned a clue key. Off to Clover Hollow to solve <b>one</b> clue, then right back to your read.</p><a href="clover-hollow.html">🐇 Go now</a></div>';
+  document.body.appendChild(d);
+  setTimeout(() => { location.href = "clover-hollow.html"; }, 2500);
+ }, wait);
+}
+try { localStorage.setItem("clover-return.v1", "bureau-big-read.html"); } catch(e){}
 render();
+startClock();
 if (st.at < PARAS.length && st.at > 0) setTimeout(() => { const r = document.getElementById("row" + st.at); if (r) r.scrollIntoView({ block: "center" }); }, 50);
 </script>
 </body>

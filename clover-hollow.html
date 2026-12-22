@@ -1683,13 +1683,14 @@ function viewBrief(){
    After each solved clue she goes back to her case file and has to earn
    a NEW key before the next clue opens. */
 const KEYS='clover-keys.v1';
+function retPage(){ let r=''; try{ r=localStorage.getItem('clover-return.v1')||''; }catch(e){} return r==='bureau-big-read.html'?r:'field-notes.html'; }
 function keyBank(){ try{ const k=JSON.parse(localStorage.getItem(KEYS)||'null'); return (k&&typeof k==='object')?k:{}; }catch(e){ return {}; } }
 function keyTag(){ return S.caseId+':'+(S.stage==='accuse'?'F':S.ci); }
 function keyGate(){
   const k=keyBank(), earned=+k.earned||0, left=earned-(+k.spent||0);
-  const back='<div class="footrow"><a class="btn big" href="field-notes.html" style="text-decoration:none">&#128214; Back to my case file &#8594;</a></div>';
+  const back='<div class="footrow"><a class="btn big" href="'+retPage()+'" style="text-decoration:none">&#128214; Back to my case file &#8594;</a></div>';
   if(S.waitKey!=null&&earned<=S.waitKey){
-    setTimeout(function(){ location.href='field-notes.html'; },2500);
+    setTimeout(function(){ location.href=retPage(); },2500);
     return '<div class="paper"><span class="mono">Clue solved</span><h2 class="stage-title">Nice work, detective. &#10003;</h2>'
       +'<p class="lede">Heading back to your case file for the next question. Earn another clue key to open the next clue.</p>'+back+'</div>';
   }
@@ -1879,7 +1880,7 @@ function viewClosed(){
    +'<p style="color:var(--lamp-dim);font-weight:800">'+c.closer+'</p>'
    +'<p style="font-weight:800;color:var(--ink)">Every detective on this case earns <b>'+(KEEPS[c.keep]||{name:'the keepsake'}).name+'</b> — it stays on your bunny for good.</p>'
    +'<div class="footrow"><button class="btn" onclick="openLocker(\'legend\')">Pick your legend mark</button>'
-   +'<a class="btn" href="field-notes.html" style="text-decoration:none">&#128214; Back to my case file</a>'
+   +'<a class="btn" href="'+retPage()+'" style="text-decoration:none">&#128214; Back to my case file</a>'
    +'<button class="btn ghost" onclick="go(\'gallery\')">See the burrow</button>'
    +'<button class="btn ghost" onclick="go(\'files\')">Back to the case files</button></div></div>'
    +coachPanel(c);
