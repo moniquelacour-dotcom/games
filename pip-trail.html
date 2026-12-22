@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="A reusable reading practice game: read a passage aloud on a sentence ladder, tap the words you read just right, earn short play time with a dog character, and climb levels.">
+<title>Pip's Reading Trail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff6e5; --card:#ffffff; --ink:#3b2f2a; --accent:#e07a3f; --accent2:#f2b84b;
+  --gold:#ffd24a; --goldInk:#5a3d00; --soft:#f6e3c4; --good:#3f9b6b;
+  --font:"Lexend","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#app{width:100%;max-width:980px;padding:12px 16px 32px;display:flex;flex-direction:column;gap:14px;flex:1}
+#hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:20px}
+#hud .lvl{font-weight:700;font-size:24px}
+#paws{display:flex;gap:8px;align-items:center}
+.paw{width:34px;height:34px;fill:#e6d6bb;transition:fill .3s,transform .3s}
+.paw.on{fill:var(--accent);transform:scale(1.15)}
+#total b{font-size:26px;color:var(--accent)}
+.screen{display:none;flex-direction:column;align-items:center;gap:20px;text-align:center;flex:1;justify-content:center;animation:fade .35s ease}
+.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:28px;padding:28px 24px;box-shadow:0 6px 0 var(--soft),0 10px 24px rgba(90,60,20,.12);width:100%}
+h1,h2{margin:0;line-height:1.25}
+h2{font-size:clamp(30px,5vw,44px)}
+.big-q{font-size:clamp(32px,5.5vw,48px);font-weight:700}
+.sub{font-size:clamp(22px,3.4vw,30px);margin:0;line-height:1.5}
+.btn{min-height:64px;min-width:160px;padding:14px 36px;border:0;border-radius:40px;background:var(--accent);color:#fff;font-size:28px;font-weight:700;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.btn.alt{background:var(--good)}
+.passage{font-size:clamp(32px,4.8vw,42px);line-height:2;text-align:left;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:flex-start}
+.passage.plain{display:block}
+.word{font:inherit;font-size:inherit;border:0;background:transparent;color:inherit;padding:2px 8px;min-height:52px;border-radius:14px}
+.coach .word{background:#fbf2de;box-shadow:inset 0 0 0 2px #efdcb4}
+.word.gold{background:var(--gold)!important;color:var(--goldInk);box-shadow:0 2px 0 #d9a91f!important;animation:pop .28s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+#mic{width:170px;height:170px;border-radius:50%;border:0;background:var(--accent);color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
+#mic svg{width:84px;height:84px;fill:#fff}
+#mic.rec{background:#d9534f;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.banner{position:relative}
+.banner .echo{width:200px;height:auto;animation:bounce 1s ease infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.banner h2{color:var(--accent);animation:pop .5s ease}
+#gameTop{display:flex;justify-content:space-between;width:100%;font-size:26px;font-weight:700}
+#arena{position:relative;width:100%;height:min(62vh,520px);min-height:340px;background:linear-gradient(#bfe6ff,#e9f7ff 70%,#9bd37a 70%);border-radius:28px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 0 var(--soft)}
+#arena .echoSpot{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);width:120px;pointer-events:none}
+.bone{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;display:flex;align-items:center;justify-content:center;touch-action:none}
+.bone svg{width:68px;height:68px;pointer-events:none}
+.bone.caught{transition:left .3s ease-in,top .3s ease-in,opacity .3s,transform .3s;opacity:0;transform:scale(.4)}
+.sr{position:absolute;left:-9999px}
+@media (max-width:560px){.btn{font-size:24px;padding:12px 26px}#mic{width:140px;height:140px}.banner .echo{width:150px}}
+/* warm read / cold read rungs */
+#rung{display:flex;gap:6px;align-items:center;font-size:16px;font-weight:700}
+#rung .r{padding:4px 12px;border-radius:999px;background:#efe3cf;color:#8a7458}
+#rung .r.on.warm{background:#ffd9b8;color:#a04a12;box-shadow:inset 0 0 0 2px #f0a066}
+#rung .r.on.cold{background:#cfe8ff;color:#1f5f99;box-shadow:inset 0 0 0 2px #7fb6ea}
+#rung .arrow{color:#b9a481}
+/* pick your job */
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:100%}
+.job{border:0;border-radius:24px;padding:20px 16px;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.job:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.job .ic{font-size:52px;line-height:1}
+.job .nm{font-size:28px;font-weight:700}
+.job .ln{font-size:18px;line-height:1.35}
+.job.c0{background:#e3f4ea}.job.c1{background:#ffe6dc}.job.c2{background:#ece4ff}
+.jobpill{display:inline-flex;gap:8px;align-items:center;font-size:20px;font-weight:700;padding:8px 16px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--accent2)}
+.kindline{font-size:22px;font-weight:700;margin:0}
+.kindline.warm{color:#b4561a}.kindline.cold{color:#1f5f99}
+/* marks on a warm read */
+.scoop{margin-right:.35em;text-decoration:underline 6px #7cc8a0;text-underline-offset:12px;text-decoration-skip-ink:none}
+.scoop:nth-child(3n+2){text-decoration-color:#f2a15e}
+.scoop:nth-child(3n){text-decoration-color:#8fa8f0}
+.sg{font-weight:700;padding:0 4px;border-radius:8px;margin-left:2px}
+.sg.p{background:#ffd6d6;color:#b3261e}.sg.q{background:#e6dcff;color:#5b2fb8}.sg.e{background:#ffe2b8;color:#a45400}.sg.c{background:#fff1a8;color:#7a6200}
+.say{background:#e9f3ff;border-radius:10px;padding:0 4px}
+.voiceline{font-size:20px;color:#5b2fb8;margin:0 0 8px;font-weight:600}
+/* coach steps */
+.steps{display:flex;flex-direction:column;gap:14px;width:100%}
+.step{border-radius:24px;padding:16px 18px;text-align:left;display:flex;flex-direction:column;gap:12px}
+.step.s1{background:#e3f4ea}.step.s2{background:#ece4ff}.step.s3{background:#fff4d6}
+.step .sh{display:flex;gap:12px;align-items:center;font-size:clamp(20px,3vw,26px);font-weight:700}
+.step .dot{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px}
+.s1 .dot{background:#3f9b6b}.s2 .dot{background:#7a55d6}.s3 .dot{background:#d99a12}
+.rates{display:flex;flex-wrap:wrap;gap:10px}
+.rate{flex:1 1 150px;border:0;border-radius:18px;padding:12px;font:inherit;font-size:20px;font-weight:700;background:#fff;box-shadow:inset 0 0 0 2px #d6c8f5;display:flex;gap:8px;align-items:center;justify-content:center}
+.rate .ic{font-size:30px}
+.rate[aria-pressed="true"]{background:#7a55d6;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.step .passage{background:#fff;border-radius:18px;padding:10px}
+.btn[disabled]{opacity:.45}
+[hidden]{display:none!important}
+.sents{display:flex;flex-direction:column;gap:14px;width:100%}
+.scard{background:#fff;border-radius:24px;padding:16px 18px;box-shadow:0 5px 0 rgba(0,0,0,.1);text-align:left}
+.stext{font-size:clamp(26px,4vw,36px);line-height:1.5;font-weight:600;margin-bottom:12px}
+.sbtns{display:flex;flex-wrap:wrap;gap:12px}
+.sbtn{flex:1 1 220px;min-height:68px;border:0;border-radius:22px;font:inherit;font-size:clamp(20px,3vw,26px);font-weight:700;background:#f4f0fa;color:var(--ink);box-shadow:inset 0 0 0 3px #d9cdee}
+.sbtn.star.on{background:var(--gold);color:var(--goldInk);box-shadow:0 4px 0 #d9a91f}
+.sbtn.again.on{background:#e6dcff;box-shadow:inset 0 0 0 3px #7a55d6}
+#chips.locked{opacity:.35;pointer-events:none}
+#prog{width:100%;max-width:420px;height:12px;border-radius:8px;background:#e6dcf7;overflow:hidden;margin:6px auto 0}
+#prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+#micCard{text-align:center;font-size:clamp(24px,3.6vw,34px);font-weight:700;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud" aria-live="polite">
+    <span class="lvl" id="lvl"></span>
+    <span id="rung"></span>
+    <span id="paws"></span><span class="playnext" id="playNext"></span>
+    <span id="total">Words you've read exactly right: <b id="totalN">0</b></span>
+  </div>
+
+  <!-- a. self-check prompt -->
+  <section class="screen" id="s-prompt">
+    <button class="card ican" id="btnICan" type="button"><div class="big-q">I can read <span class="only">only</span> the words on the page.</div><div class="ican-tap">Tap it and say it!</div></button>
+    <button class="btn" id="btnReady" hidden>Ready</button>
+    <div id="party" aria-hidden="true"></div>
+  </section>
+  <style>
+    .ican{display:block;width:100%;border:3px solid #f2b84b;cursor:pointer;font:inherit;color:inherit;text-align:center}
+    .ican:active{transform:scale(.98)}
+    .only{font-family:"Fredoka","Comic Sans MS",system-ui,sans-serif;color:#e0457b;font-size:1.25em;text-decoration:underline wavy #f2b84b;text-underline-offset:6px}
+    .playnext{font-size:15px;color:#7a5a2c;font-weight:700}
+    #chips.locked{opacity:.35;pointer-events:none}
+    .coachset{display:block;margin:14px auto 0;font-size:20px;text-align:center}
+    .coachset input{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #f2b84b;width:10em}
+    .ican-tap{margin-top:10px;font-size:20px;color:#b06a1c}
+    #party{position:fixed;inset:0;pointer-events:none;z-index:50;display:none;overflow:hidden}
+    #party.on{display:block}
+    #party .dancer{position:absolute;left:50%;top:50%;width:200px;margin:-100px 0 0 -100px;animation:dance .45s ease-in-out infinite alternate}
+    @keyframes dance{0%{transform:translateY(0) rotate(-12deg)}100%{transform:translateY(-36px) rotate(12deg)}}
+    #party .cf{position:absolute;top:-20px;width:12px;height:18px;border-radius:3px;animation:fall linear forwards}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  </style>
+
+  <!-- a2. pick your job for this read -->
+  <section class="screen" id="s-purpose">
+    <p class="kindline" id="purposeKind"></p>
+    <h2 id="purposeQ">What's your job on this read?</h2>
+    <div class="jobs" id="jobs"></div>
+  </section>
+
+  <!-- b. record -->
+  <section class="screen" id="s-record">
+    <p class="kindline" id="recKind"></p>
+    <span class="jobpill" id="recJob"></span>
+    <div class="card"><p class="voiceline" id="voiceLine" hidden></p><div class="passage plain" id="recPassage" style="visibility:hidden"></div></div>
+    <button id="mic" aria-label="Record"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a6 6 0 0 1-12 0H4a8 8 0 0 0 7 7.93V22h2v-3.07A8 8 0 0 0 20 11z"/></svg></button>
+    <p class="sub" id="recHint">Tap, then read it out loud.</p>
+    <div class="card" id="micCard" hidden>🎤 Turn on the mic to play.<br>Ask a grown-up to help.</div>
+    <button class="btn" id="btnMicRetry" hidden>Try the mic again</button>
+    <button class="btn" id="btnReadDone" hidden>I read it all</button>
+  </section>
+
+  <!-- c. listen back -->
+  <section class="screen" id="s-listen">
+    <h2>Listen to your reading.</h2>
+    <button class="btn alt" id="btnPlay">Play</button>
+    <audio id="aud" preload="auto"></audio>
+    <button class="btn" id="btnToCoach">Next</button>
+  </section>
+
+  <!-- d. be your own reading coach -->
+  <section class="screen coach" id="s-coach">
+    <h2 id="coachName">Coach</h2>
+    <div class="steps">
+      <div class="step s1" id="stepPlay"><div class="sh"><span class="dot">1</span><span>Listen to your reading.</span></div>
+        <button class="btn alt" id="btnPlay2">▶ Play my reading</button>
+        <div id="prog" hidden><i id="progBar"></i></div></div>
+      <div class="step s2" id="stepRate"><div class="sh"><span class="dot" id="dotRate">2</span><span id="rateQ">How did it sound?</span></div>
+        <div class="rates" id="rates"></div></div>
+      <div class="step s3"><div class="sh"><span class="dot" id="dotTap">3</span><span id="coachLine"></span></div>
+        <div class="sents" id="chips"></div></div>
+    </div>
+    <button class="btn" id="btnDone">Done</button>
+  </section>
+
+  <!-- banners (perfect, partial, level up, gate, thanks) -->
+  <section class="screen banner" id="s-banner">
+    <div id="bannerEcho"></div>
+    <h2 id="bTitle"></h2>
+    <p class="sub" id="bSub"></p>
+    <button class="btn" id="bBtn"></button>
+  </section>
+
+  <!-- game -->
+  <section class="screen" id="s-game">
+    <div id="gameTop"><span id="gTime">0:30</span><span id="gBones">Bones for Echo: 0</span></div>
+    <div id="arena"><div class="echoSpot" id="gameEcho"></div></div>
+  </section>
+</div>
+
+<script>
+/* ==========================================================================
+   HOW TO FILL THIS IN FOR A NEW STUDENT
+   --------------------------------------------------------------------------
+   Everything about one student lives in SETUP below. To make a new student's
+   game, copy this file and change ONLY the SETUP block (the code under it
+   does not change).
+
+   - id: a short unique label. Progress is saved under
+     localStorage "reading-ladder.v1.<id>", so each student needs their own id.
+   - readerName: leave "you". Never put a student's name in the file.
+   - character / gameTitle: the reading buddy and the reward game's name.
+   - colors: CSS colors for the page.
+   - perfectPhrases / partialPhrase / levelUpPhrase / gatePhrase / thanksPhrase:
+     banner text. Only praise, never a miss count. {n} is filled in for her.
+   - passages: keyed by level 1..10. Level N must have passages of EXACTLY N
+     sentences, at least 3 per level (more = fewer repeats). Write them from
+     the coach's plan and from the misses swept from tests and lessons
+     (for example: silent e words, endings, plurals). Keep sentences short
+     (5 to 10 words), plain punctuation, no hyphens, and make each passage a
+     tiny connected story. Use only made up first names.
+     Optional: mark the scoops with "|" (for example "Echo ran | to the lake.").
+     Without marks, the game guesses scoops at punctuation and small joining
+     words. The "|" never shows as text.
+
+   HOW A ROUND WORKS (warm read, then cold read)
+   - Every round is two reads at the same level, from the same kind of text:
+     1. WARM READ: the words show from the start, with marks for the job she
+        picked (scoop lines, colored punctuation signs, or talking parts).
+        She warms up on it, then records it.
+     2. COLD READ: a brand new passage she has not read. Words stay hidden
+        until she taps the mic, and there are no marks: she brings the job
+        herself. That is the step that makes her her own reading coach.
+   - Before each read she picks her own job (purposes below).
+   - After each read she is the coach: listen, rate how her job went
+     (ratings below), tap the words she read just right.
+   - A paw is earned by a COLD read with every word just right.
+     3 paws = next level, then play time. Warm reads add to the word total
+     and get praise, never a paw, so the climb always ends on a cold read.
+   - purposes / ratings: change the words to fit the student. Keep 3 ratings,
+     all kind (no "bad" choice). voiceLine is the voice idea on a warm read.
+   - buddySVG: optional SVG string to replace the dog drawing.
+   ========================================================================== */
+const SETUP = {
+  id: "pip-trail",
+  readerName: "you",
+  character: "Pip",
+  gameTitle: "Land Rescue",
+  colors: { bg:"#eef6e8", card:"#ffffff", ink:"#2f3a2a", accent:"#6a8f3a", gold:"#ffd24a", goldInk:"#5a3d00", soft:"#dcebcf", good:"#3f9b6b" },
+  perfectPhrases: ["Strong reader!", "Every word, just right!", "That's a strong reader move!", "Wow, a perfect cold read!", "Pip is cheering for you!"],
+  partialPhrase: "You read {n} words just right!",
+  partialZero: "Nice try!",
+  levelUpPhrase: "Level {n}! Your reads are getting longer!",
+  topLevelPhrase: "Three perfect long reads! Strong reader!",
+  gatePhrase: "You earned a rescue tool!",
+  thanksPhrase: "Pip says thanks!",
+  buddySVG: '<svg class="echo" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pip the possum"><path d="M150 140 C185 140 190 175 165 178" fill="none" stroke="#e7b7b7" stroke-width="9" stroke-linecap="round"/><ellipse cx="105" cy="130" rx="55" ry="42" fill="#b9b4ad"/><ellipse cx="100" cy="82" rx="42" ry="36" fill="#d9d4cc"/><path d="M62 82 Q40 95 52 105 Q70 100 75 90Z" fill="#f4efe8"/><circle cx="66" cy="56" r="14" fill="#3a3533"/><circle cx="66" cy="56" r="8" fill="#e7b7b7"/><circle cx="128" cy="54" r="14" fill="#3a3533"/><circle cx="128" cy="54" r="8" fill="#e7b7b7"/><ellipse cx="100" cy="92" rx="26" ry="20" fill="#fbf8f3"/><circle cx="85" cy="80" r="6" fill="#2b2523"/><circle cx="115" cy="80" r="6" fill="#2b2523"/><circle cx="87" cy="78" r="2" fill="#fff"/><circle cx="117" cy="78" r="2" fill="#fff"/><ellipse cx="100" cy="98" rx="7" ry="5" fill="#e48a9a"/><path d="M92 106 Q100 112 108 106" fill="none" stroke="#2b2523" stroke-width="3" stroke-linecap="round"/><ellipse cx="75" cy="168" rx="14" ry="8" fill="#e7b7b7"/><ellipse cx="135" cy="168" rx="14" ry="8" fill="#e7b7b7"/></svg>',
+  purposes: [
+    { id:"scoops", icon:"🥄", name:"Scoops", line:"Read in scoops, not one word at a time.", rateQ:"How did your scoops sound?" },
+    { id:"signs",  icon:"🚦", name:"Signs",  line:"Stop at a period. Ask at a ? Get loud at a !", rateQ:"Did you follow the signs?" },
+    { id:"voice",  icon:"🎭", name:"Voice",  line:"Read it like a storyteller.", rateQ:"How did your voice sound?" }
+  ],
+  voiceLine: "🎭 Read it like you are telling Grandpa a story.",
+  ratings: [
+    { icon:"🌱", label:"Getting there" },
+    { icon:"👍", label:"Pretty good" },
+    { icon:"🌟", label:"Just right" }
+  ],
+  warmTitle: "Warm read",
+  coldTitle: "Cold read",
+  warmDonePerfect: "Warm read, every word!",
+  warmDonePartial: "You read {n} words just right!",
+  warmDoneSub: "Now a brand new one. Same kind of story.",
+  coldPartialSub: "Next: a new warm read.",
+  prompts: {
+    ready: "I can read only the words on the page.",
+    pickJob: "What's your job on this read?",
+    warmHint: "Warm up: read it once with your coach. Then tap the mic and read it.",
+    recordHint: "Brand new words! Tap the mic first. Then your words will show up.",
+    recordingHint: "Read the whole thing out loud. Then tap the mic.",
+    coachRecorded: "Press Play and listen to all of it.",
+    coachStars: "Tap ⭐ on each sentence you read just right.",
+    coachNoMic: "Tap ⭐ on each sentence you read just right."
+  },
+  passages: {
+  "1": [
+    "Pip the possum woke up in the old barn.",
+    "The raccoon washed its food in the creek.",
+    "A squirrel ran across the top of the fence.",
+    "Pip found a pile of sticks by the shed.",
+    "The groundhog dug a hole under the porch.",
+    "Grandpa put a bowl of water by the gate.",
+    "The skunk walked slowly into the tall grass."
+  ],
+  "2": [
+    "Pip climbed into the apple tree. She hung by her tail and smiled.",
+    "The squirrel gnaws on a nut. It drops the shell on the ground.",
+    "Grandma saw tracks in the mud. They went around the pond.",
+    "The raccoon tipped over the bucket. Then it ran back to the woods.",
+    "A log topples into the creek. The frogs jump out of the way.",
+    "Pip and her friends sat on the hay. They watched the sun go down."
+  ],
+  "3": [
+    "The wind blew hard all night. In the morning, sticks were all over the yard. Pip helped carry them to the pile.",
+    "The groundhog was hungry. It crept into the garden until it found the beans. Grandpa shook his head and laughed.",
+    "A little squirrel was stuck on the roof. Pip climbed up to help. They came down together, one step at a time.",
+    "The skunk had a sore paw. It walked slowly across the field. Grandma left it a dish of food by the fence.",
+    "Pip heard a noise under the porch. She peeked into the dark. Two baby raccoons looked back at her."
+  ],
+  "4": [
+    "It rained for three days. The creek got deep and fast. A log floated down with a turtle on top. Pip ran along the bank and cheered it on.",
+    "The raccoon found a shiny spoon. It washed the spoon in the water. Then it hid the spoon in a hollow log. It was the raccoon's new treasure.",
+    "Grandpa built a little house for the birds. He hung it on the tall oak tree. The next day, two bluebirds moved in. Pip watched them from a branch nearby.",
+    "The squirrels were busy getting ready for winter. They ran up and down the trees all day. They buried nuts all around the yard. Pip wondered if they would find them all.",
+    "A fox came close to the barn one night. Pip played dead in the hay. The fox sniffed and walked away. Then Pip opened one eye and smiled."
+  ],
+  "5": [
+    "Pip wanted to see the top of the hill. She walked past the barn and across the field. The grass was wet and cold on her feet. At the top, she could see the whole farm. Grandma waved at her from the porch.",
+    "The groundhog had a big job to do. It needed a new home before the snow came. It dug and dug under the old stump. Dirt flew out in every direction. By night, its cozy den was done.",
+    "The skunk and Pip were friends. They liked to look for bugs under the rocks. One day, a dog ran into the yard. The skunk lifted its tail. The dog turned around and ran home fast.",
+    "Grandpa found a baby bird on the ground. It was too little to fly. He put it in a box with soft grass. Pip sat next to the box all day. The next morning, the mother bird came back.",
+    "There was a big storm in the night. A branch fell across the path to the creek. The squirrels could not get to their tree. Pip and the raccoon pushed the branch away. Now everyone could get home."
+  ],
+  "6": [
+    "Every fall, Grandma makes apple pie. This year, she left a few apples on the porch. In the morning, they were gone. She saw small tracks in the dust. They led to the barn. Inside, Pip and the raccoon were having a snack.",
+    "The pond froze in the night. The ducks did not know what to do. They slid across the ice and fell down. Pip laughed so hard she rolled over. Then the sun came out and warmed the ice. Soon the ducks were swimming again.",
+    "The squirrel gnaws on everything. It gnaws on nuts, sticks, and even the fence. Grandpa said it would gnaw the barn down. He gave it a big pile of pinecones instead. The squirrel was happy all day long. The barn was safe for now.",
+    "Pip heard someone crying in the woods. She followed the sound past the creek. A little rabbit was stuck in some vines. Pip pulled the vines away with her paws. The rabbit hopped free and looked back. Then it hopped home to its family.",
+    "The old tree in the field was very tall. One windy day, it began to lean. Grandpa said it might fall soon. All the animals moved their homes out of the tree. That night, the tree topples over with a loud crash. Everyone was safe and sound."
+  ],
+  "7": [
+    "Pip and her friends wanted to have a party. The raccoon brought berries from the creek. The squirrel brought a pile of nuts. The skunk brought some sweet clover. They put all the food on a big flat rock. Then they sat in a circle and shared it all. It was the best party on the farm.",
+    "Grandma planted a garden in the spring. She grew beans, corn, and big red tomatoes. The groundhog wanted to eat them all. So Grandpa built a fence around the garden. The groundhog tried to dig under it. Grandpa put rocks along the bottom of the fence. Now the groundhog eats clover in the field instead.",
+    "It was the first snow of the year. Pip had never seen snow before. She stepped outside and stopped. Her feet were cold and wet. She sniffed the snow and sneezed. Then she made little tracks all around the yard. When she looked back, she could see where she had been.",
+    "A little turtle was trying to cross the road. Cars were coming fast. Pip did not know how to help. Then Grandpa came by in his truck. He stopped and picked up the turtle. He carried it across to the pond. The turtle swam away into the water."
+  ],
+  "8": [
+    "The animals had a race across the field. The squirrel was fast, but it kept stopping for nuts. The raccoon was strong, but it stopped to wash its paws. The skunk walked slowly the whole way. The groundhog dug a tunnel to go under the grass. Pip just kept going one step at a time. She did not stop until she got to the fence. Pip won the race, and everyone cheered.",
+    "Grandpa was fixing the roof of the barn. He dropped his hammer into the hay. He could not find it anywhere. Pip climbed into the hay to look. She dug around until she felt something hard. It was the hammer. Pip pushed it out with her nose. Grandpa gave her a big piece of apple to say thank you.",
+    "There was a big hole in the fence. The animals wanted to know what was on the other side. The squirrel went first and came back fast. It said there was a big field with a pond. The raccoon went next and found some fish. Pip went last and saw a family of deer. They all agreed it was a wonderful place. Now they visit it every Sunday."
+  ],
+  "9": [
+    "Pip had a new friend named Moss. Moss was a little owl who lived in the old oak tree. Moss slept all day and woke up at night. Pip slept at night and woke up in the day. They only saw each other at sunset. So every night, they met on the porch. They talked about their day until the stars came out. Then Pip went to bed and Moss flew off to hunt. They were very different, but they were best friends.",
+    "One morning, the creek was full of leaves. The water could not get through. It began to spill over into the field. The animals worked together to fix it. The raccoon pulled out the big sticks. The squirrels carried away the leaves. The groundhog dug a small path for the water. Pip watched to make sure no one fell in. By lunch, the creek was running again."
+  ],
+  "10": [
+    "It was the night before the big snow. Grandma put extra food out for the animals. Grandpa stacked hay in the barn to keep it warm. Pip helped the baby raccoons find a dry spot. The squirrels filled their tree with nuts. The groundhog was already asleep in its den. The skunk curled up under the porch. When the snow began to fall, the farm was quiet. Everyone was warm and safe inside. Pip closed her eyes and smiled.",
+    "Pip wanted to learn how to swim. She walked down to the creek and looked at the water. It was cold and moving fast. The ducks showed her how to paddle with her feet. Pip stepped in slowly and held her breath. At first, she sank a little and came back up. Then she kicked her feet just like the ducks. Soon she was swimming across the creek. When she got to the other side, the ducks quacked and cheered. Pip was wet, cold, and very proud.",
+    "Grandpa found an old map in the barn. It showed a path from the barn to the woods. At the end of the path, there was a big X. Pip and her friends wanted to find out what it was. They walked past the pond and around the big rocks. They climbed over a fallen log. At last, they came to a tall tree with a hole in it. Inside the hole was a little tin box. In the box was a picture of Grandpa as a boy. He had hidden it there long ago."
+  ]
+}
+};
+/* ======================== END OF SETUP (do not edit below) ======================== */
+
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var MAX_LEVEL = 10, PERFECTS_TO_LEVEL = 3, GAME_SECONDS = 30;
+var KEY = "reading-ladder.v1." + SETUP.id;
+
+/* colors from SETUP */
+Object.keys(SETUP.colors).forEach(function(k){ document.documentElement.style.setProperty("--"+k, SETUP.colors[k]); });
+
+/* ---------- state ---------- */
+var state = { level:1, perfect:0, used:{}, totalWords:0, bones:0, lastIdx:{}, history:[], step:"warm" };
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var s = JSON.parse(raw);
+      if(s && typeof s === "object"){
+        state.level = Math.min(MAX_LEVEL, Math.max(1, s.level|0 || 1));
+        state.perfect = Math.min(PERFECTS_TO_LEVEL-1, Math.max(0, s.perfect|0));
+        state.used = (s.used && typeof s.used === "object") ? s.used : {};
+        state.totalWords = Math.max(0, s.totalWords|0);
+        state.bones = Math.max(0, s.bones|0);
+        state.lastIdx = (s.lastIdx && typeof s.lastIdx === "object") ? s.lastIdx : {};
+        state.history = Array.isArray(s.history) ? s.history.slice(-300) : [];
+      }
+    }
+  }catch(e){ /* storage blocked: carry on without saving */ }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+var screens = ["prompt","purpose","record","listen","coach","banner","game"];
+function show(name){
+  screens.forEach(function(n){ $("s-"+n).classList.toggle("active", n===name); });
+  $("hud").style.display = (name==="game") ? "none" : "flex";
+  window.scrollTo(0,0);
+}
+function pawSVG(on){
+  return '<svg class="paw'+(on?' on':'')+'" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx="16" ry="13"/><ellipse cx="12" cy="28" rx="6" ry="8"/><ellipse cx="25" cy="16" rx="6" ry="8"/><ellipse cx="39" cy="16" rx="6" ry="8"/><ellipse cx="52" cy="28" rx="6" ry="8"/></svg>';
+}
+function renderHud(){
+  $("lvl").textContent = "Level " + state.level;
+  var h = ""; for(var i=0;i<PERFECTS_TO_LEVEL;i++) h += pawSVG(i < state.perfect);
+  $("paws").innerHTML = h;
+  var left = 3 - state.perfect;
+  $("playNext").textContent = "🎒 Rescue tool in " + left + " perfect cold read" + (left===1?"":"s");
+  $("rung").innerHTML = '<span class="r warm' + (state.step==="warm"?" on":"") + '">🔥 ' + SETUP.warmTitle + '</span><span class="arrow">→</span><span class="r cold' + (state.step==="cold"?" on":"") + '">❄️ ' + SETUP.coldTitle + '</span>';
+  $("paws").setAttribute("aria-label", state.perfect + " of 3 perfect reads");
+  $("totalN").textContent = state.totalWords;
+}
+function echoSVG(){
+  if(SETUP.buddySVG) return SETUP.buddySVG;
+  return '<svg class="echo" viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+SETUP.character+' the dog">'+
+  '<ellipse cx="100" cy="172" rx="62" ry="12" fill="rgba(0,0,0,.08)"/>'+
+  '<path d="M38 70 C14 78 12 128 34 142 C52 134 58 96 56 74 Z" fill="#8a5a33"/>'+
+  '<path d="M162 70 C186 78 188 128 166 142 C148 134 142 96 144 74 Z" fill="#8a5a33"/>'+
+  '<circle cx="100" cy="92" r="58" fill="#d9a066"/>'+
+  '<ellipse cx="100" cy="116" rx="32" ry="26" fill="#f6dfbf"/>'+
+  '<circle cx="78" cy="82" r="9" fill="#3b2f2a"/><circle cx="122" cy="82" r="9" fill="#3b2f2a"/>'+
+  '<circle cx="81" cy="79" r="3" fill="#fff"/><circle cx="125" cy="79" r="3" fill="#fff"/>'+
+  '<ellipse cx="100" cy="104" rx="12" ry="8" fill="#3b2f2a"/>'+
+  '<path d="M100 112 L100 124 M100 124 C90 134 78 130 76 122 M100 124 C110 134 122 130 124 122" stroke="#3b2f2a" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<path d="M92 130 C92 150 108 150 108 130 Z" fill="#ef7c8e"/>'+
+  '</svg>';
+}
+function boneSVG(){
+  return '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff8e6" stroke="#b89a6a" stroke-width="3"><circle cx="12" cy="20" r="8"/><circle cx="12" cy="44" r="8"/><circle cx="52" cy="20" r="8"/><circle cx="52" cy="44" r="8"/><rect x="12" y="24" width="40" height="16" stroke="none"/></g><rect x="14" y="25" width="36" height="14" fill="#fff8e6"/></svg>';
+}
+
+/* ---------- passages ---------- */
+var current = { level:1, idx:-1, text:"", words:[], purpose:"" };
+function nextPassage(){
+  var lvl = state.level;
+  var list = SETUP.passages[lvl];
+  var used = state.used[lvl] = (state.used[lvl] || []).filter(function(i){ return i>=0 && i<list.length; });
+  var last = (state.lastIdx[lvl] != null) ? state.lastIdx[lvl] : -1;
+  var fresh = [];
+  for(var i=0;i<list.length;i++) if(used.indexOf(i) < 0 && i !== last) fresh.push(i);
+  if(!fresh.length){            /* used them all: start the cycle again, still never the same one back to back */
+    used = state.used[lvl] = [];
+    for(var j=0;j<list.length;j++) if(j !== last) fresh.push(j);
+    if(!fresh.length) fresh.push(0);
+  }
+  var idx = pick(fresh);
+  used.push(idx);
+  state.lastIdx[lvl] = idx;
+  current.level = lvl; current.idx = idx; current.text = list[idx];
+  current.words = list[idx].replace(/\s*\|\s*/g, " ").split(/\s+/).filter(Boolean);   /* punctuation stays attached to its word */
+  save();
+}
+
+/* ---------- marks for a warm read ---------- */
+function escH(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var JOINERS = /^(and|but|then|so|to|in|on|at|with|by|for|from|under|over|behind|after|before|because|when|into|across|up|down|near|of)$/i;
+function scoopsOf(text){
+  if(text.indexOf("|") >= 0) return text.split(/\s*\|\s*/).filter(Boolean);
+  var words = text.split(/\s+/).filter(Boolean), out = [], cur = [];
+  function flush(){ if(cur.length){ out.push(cur.join(" ")); cur = []; } }
+  words.forEach(function(w, i){
+    var bare = w.replace(/[^A-Za-z']/g, "");
+    if(cur.length >= 3 && JOINERS.test(bare) && words.length - i >= 2) flush();
+    cur.push(w);
+    if(/[.,!?;:]["']?$/.test(w)) flush();
+  });
+  flush();
+  return out;
+}
+function signsHTML(text){
+  return escH(text).replace(/([.?!,])(?=(&quot;|&#39;)?(\s|$))/g, function(m, p){
+    var k = p === "." ? "p" : p === "?" ? "q" : p === "!" ? "e" : "c";
+    return '<span class="sg ' + k + '">' + p + '</span>';
+  });
+}
+function voiceHTML(text){
+  return escH(text).replace(/&quot;([^&]+?)&quot;/g, '<span class="say">&quot;$1&quot;</span>');
+}
+function passageHTML(text, purpose, marked){
+  var plain = text.replace(/\s*\|\s*/g, " ");
+  if(!marked) return escH(plain);
+  if(purpose === "scoops") return scoopsOf(text).map(function(s){ return '<span class="scoop">' + escH(s) + '</span>'; }).join(" ");
+  if(purpose === "signs") return signsHTML(plain);
+  if(purpose === "voice") return voiceHTML(plain);
+  return escH(plain);
+}
+function purposeById(id){ return SETUP.purposes.filter(function(p){ return p.id === id; })[0] || SETUP.purposes[0]; }
+function kindLabel(){ return state.step === "cold" ? "❄️ " + SETUP.coldTitle : "🔥 " + SETUP.warmTitle; }
+
+/* ---------- practice flow ---------- */
+var recorder = null, stream = null, chunks = [], audioURL = null, haveRecording = false;
+
+/* a round = a warm read, then a cold read at the same level */
+function startPractice(){
+  clearTimers();
+  state.step = "warm";
+  nextPassage();
+  renderHud();
+  if(icanDone){ showPurpose(); return; }   /* the I can sentence is once per visit */
+  show("prompt");
+}
+function startCold(){
+  clearTimers();
+  state.step = "cold";
+  nextPassage();
+  renderHud();
+  showPurpose();
+}
+/* "I can" sentence: she taps it, confetti falls and Echo dances, then on to reading */
+var icanDone = false;
+$("btnICan").onclick = function(){
+  icanDone = true;
+  var p = $("party"), colors = ["#f2b84b","#ef7c8e","#6fc3a8","#7aa7ff","#ffd35c","#c48bff"], h = '<div class="dancer">'+echoSVG()+'</div>';
+  for(var i=0;i<60;i++){
+    h += '<span class="cf" style="left:'+(Math.random()*100)+'%;background:'+colors[i%colors.length]+';animation-duration:'+(1.4+Math.random()*1.4)+'s;animation-delay:'+(Math.random()*.4)+'s"></span>';
+  }
+  p.innerHTML = h; p.classList.add("on");
+  $("btnICan").disabled = true;
+  setTimeout(function(){ p.classList.remove("on"); p.innerHTML = ""; $("btnICan").disabled = false; showPurpose(); }, 2400);
+};
+$("btnReady").onclick = function(){ showPurpose(); };
+
+/* she picks her own job for this read */
+function showPurpose(){
+  $("purposeKind").textContent = kindLabel();
+  $("purposeKind").className = "kindline " + state.step;
+  $("purposeQ").textContent = SETUP.prompts.pickJob;
+  var box = $("jobs"); box.innerHTML = "";
+  SETUP.purposes.forEach(function(p, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "job c" + (i % 3);
+    b.innerHTML = '<span class="ic">' + escH(p.icon) + '</span><span class="nm">' + escH(p.name) + '</span><span class="ln">' + escH(p.line) + '</span>';
+    b.onclick = function(){ current.purpose = p.id; goRecord(); };
+    box.appendChild(b);
+  });
+  show("purpose");
+}
+
+var coach = { rating:-1 };
+function extraOK(){ return coach.rating >= 0; }
+function goRecord(){
+  haveRecording = false;
+  var p = purposeById(current.purpose), warm = state.step === "warm";
+  $("recKind").textContent = kindLabel();
+  $("recKind").className = "kindline " + state.step;
+  $("recJob").textContent = p.icon + " Your job: " + p.line;
+  $("recPassage").innerHTML = passageHTML(current.text, current.purpose, warm);
+  $("voiceLine").hidden = !(warm && current.purpose === "voice" && SETUP.voiceLine);
+  $("voiceLine").textContent = SETUP.voiceLine || "";
+  recUnit = { words: current.words.length, idx: null };
+  setMicIdle();
+  enterRecord();
+}
+function setMicIdle(){
+  var warm = state.step === "warm";
+  $("mic").style.display = "";
+  $("btnReadDone").hidden = true;
+  $("micCard").hidden = true; $("btnMicRetry").hidden = true;
+  $("recPassage").style.display = ""; $("recHint").hidden = false;
+  $("recPassage").style.visibility = warm ? "visible" : "hidden";   /* cold read: words stay hidden until she taps the mic */
+  $("mic").classList.remove("rec");
+  $("mic").dataset.state = "idle";
+  $("recHint").textContent = warm ? SETUP.prompts.warmHint : SETUP.prompts.recordHint;
+}
+function prepReread(text){ $("recPassage").textContent = text; $("recJob").textContent = "🔁 Read this one again"; $("voiceLine").hidden = true; }
+function goCoach(recorded){
+  var p = purposeById(current.purpose);
+  $("coachName").textContent = coachLabel();
+  var hasAudio = !!(recorded && audioURL);
+  $("dotRate").textContent = hasAudio ? "2" : "1";
+  $("dotTap").textContent = hasAudio ? "3" : "2";
+  coach.rating = -1;
+  $("rateQ").textContent = p.rateQ || "How did it sound?";
+  var rates = $("rates"); rates.innerHTML = "";
+  SETUP.ratings.forEach(function(r, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "rate"; b.setAttribute("aria-pressed","false");
+    b.innerHTML = '<span class="ic">' + escH(r.icon) + '</span>' + escH(r.label);
+    b.onclick = function(){
+      coach.rating = i;
+      Array.prototype.forEach.call(rates.children, function(x, k){ x.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+      refreshDone();
+    };
+    rates.appendChild(b);
+  });
+  startCards(recorded);
+  show("coach");
+}
+
+/* ---------- recording is required; check one sentence at a time ---------- */
+/* &call=1 is Monique's call link: she runs the game on her own screen with the mic blocked.
+   Only then is the "I read it all" path allowed. Everywhere else the mic is required. */
+var callMode = /[?&]call=1(?:[&#]|$)/.test(location.search || "");
+var MIN_MS = 2000, MS_PER_WORD = 300;
+function minMs(nWords){ return Math.max(MIN_MS, MS_PER_WORD * nWords); }
+function sentencesOf(text){
+  var plain = String(text).replace(/\s*\|\s*/g, " ");
+  var m = plain.match(/[^.!?]+[.!?]+["'\u201d\u2019]?|[^.!?]+$/g) || [plain];
+  return m.map(function(t){ return t.trim(); }).filter(Boolean);
+}
+function nWordsOf(t){ return t.split(/\s+/).filter(Boolean).length; }
+function hasMic(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined"); }
+var recUnit = { words:0, idx:null };     /* what the mic is recording right now: the whole passage, or one sentence */
+var recStart = 0, recMs = 0, reURL = null;
+var cards = [], coachMode = "main", singleIdx = null, listened = { main:false, single:false }, hasAudioMain = false;
+
+function enterRecord(){
+  if(callMode){ readNoMic(); return; }          /* call link: no recording, "I read it all" */
+  if(!hasMic()){ showMicBlocked(); return; }    /* otherwise the mic is required: never fall through */
+  show("record");
+}
+function readNoMic(){
+  /* ONLY for &call=1: she reads the whole passage on THIS screen, then moves to the sentence stars */
+  show("record");
+  $("mic").style.display = "none";
+  $("micCard").hidden = true; $("btnMicRetry").hidden = true;
+  $("recPassage").style.display = ""; $("recPassage").style.visibility = "visible";
+  $("recHint").hidden = false;
+  $("recHint").textContent = "Read the whole thing out loud. Then tap I read it all.";
+  $("btnReadDone").hidden = false;
+}
+$("btnReadDone").onclick = function(){ $("btnReadDone").hidden = true; goCoach(false); };
+function micBlocked(){ if(callMode) readNoMic(); else showMicBlocked(); }
+function showMicBlocked(){
+  /* no mic, no game: a friendly card instead of the passage */
+  show("record");
+  $("mic").style.display = "none"; $("btnReadDone").hidden = true;
+  $("recPassage").style.display = "none"; $("recHint").hidden = true;
+  $("micCard").hidden = false; $("btnMicRetry").hidden = false;
+}
+$("btnMicRetry").onclick = function(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ showMicBlocked(); return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+    stream = s; setMicIdle(); show("record");
+  }).catch(function(){ showMicBlocked(); });
+};
+function tooShort(){
+  /* not saved. A gentle nudge, never a fail and never red */
+  $("mic").classList.remove("rec"); $("mic").dataset.state = "idle";
+  $("recPassage").style.visibility = "visible";
+  $("recHint").textContent = "Read every word, then tap the mic.";
+}
+function revoke(u){ if(u){ try{ URL.revokeObjectURL(u); }catch(e){} } }
+$("mic").onclick = function(){
+  if($("mic").dataset.state === "rec"){
+    if(recorder && recorder.state !== "inactive"){ recMs = Date.now() - recStart; recorder.stop(); }
+    return;
+  }
+  /* PRIVACY: the recording stays in this browser (a local Blob URL used only for playback).
+     It is never uploaded or sent anywhere. Nothing on screen needs to say so. */
+  /* Reuse one mic stream for the whole visit, so the browser asks for the mic only once */
+  var live = stream && stream.getAudioTracks().some(function(t){ return t.readyState === "live"; });
+  (live ? Promise.resolve(stream) : navigator.mediaDevices.getUserMedia({audio:true})).then(function(s){
+    stream = s; chunks = [];
+    try{ recorder = new MediaRecorder(stream); }catch(e){ releaseStream(); micBlocked(); return; }
+    recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+    recorder.onstop = function(){
+      var blob = new Blob(chunks, {type: recorder.mimeType || "audio/webm"});
+      if(recMs < minMs(recUnit.words) || blob.size === 0){ tooShort(); return; }   /* too short: do not save */
+      var url = URL.createObjectURL(blob);
+      if(recUnit.idx == null){ revoke(audioURL); audioURL = url; haveRecording = true; goCoach(true); }
+      else { revoke(reURL); reURL = url; goSentenceCheck(recUnit.idx); }
+    };
+    recorder.start(); recStart = Date.now();
+    $("recPassage").style.visibility = "visible";   /* now she sees the words */
+    $("mic").classList.add("rec"); $("mic").dataset.state = "rec";
+    $("recHint").textContent = SETUP.prompts.recordingHint;
+  }).catch(function(){ micBlocked(); });      /* denied or no mic: blocked card (call link: I read it all) */
+};
+function releaseStream(){
+  if(stream){ stream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); stream = null; }
+}
+
+/* listening: the stars unlock only when the audio has played to the very end */
+function setAudio(url){
+  var a = $("aud"); try{ a.pause(); }catch(e){}
+  a.src = url; $("btnPlay2").textContent = "▶ Play my reading"; $("progBar").style.width = "0%";
+}
+$("btnPlay2").onclick = function(){
+  var a = $("aud"); if(!a.src) return;
+  if(a.paused){ a.currentTime = 0; var p = a.play(); if(p && p.catch) p.catch(function(){}); $("btnPlay2").textContent = "■ Stop"; }
+  else { a.pause(); $("btnPlay2").textContent = "▶ Play my reading"; }
+};
+$("aud").ontimeupdate = function(){
+  var a = $("aud"), d = (isFinite(a.duration) && a.duration > 0) ? a.duration : recMs/1000;
+  if(d > 0) $("progBar").style.width = Math.min(100, a.currentTime/d*100) + "%";
+};
+$("aud").onended = function(){
+  $("btnPlay2").textContent = "▶ Play again"; $("progBar").style.width = "100%";
+  listened[coachMode === "main" ? "main" : "single"] = true;
+  renderCoach();
+};
+
+/* sentence stars */
+function allStars(){ return cards.length > 0 && cards.every(function(c){ return c.state === "star"; }); }
+function refreshDone(){
+  var heard = !hasAudioMain || listened.main;
+  $("btnDone").disabled = !(coachMode === "main" && heard && allStars() && extraOK());
+}
+function cardEl(i){
+  var c = cards[i], d = document.createElement("div"); d.className = "scard";
+  var t = document.createElement("div"); t.className = "stext"; t.textContent = c.text; d.appendChild(t);
+  var row = document.createElement("div"); row.className = "sbtns"; d.appendChild(row);
+  var s = document.createElement("button"); s.type = "button"; s.className = "sbtn star" + (c.state === "star" ? " on" : "");
+  s.textContent = "⭐ I read this one just right."; s.setAttribute("aria-pressed", c.state === "star" ? "true" : "false");
+  s.onclick = function(){ setAnswer(i, "star"); };
+  var r = document.createElement("button"); r.type = "button"; r.className = "sbtn again" + (c.state === "again" ? " on" : "");
+  r.textContent = "🔁 Read it again"; r.setAttribute("aria-pressed", c.state === "again" ? "true" : "false");
+  r.onclick = function(){ setAnswer(i, "again"); };
+  row.appendChild(s); row.appendChild(r);
+  return d;
+}
+function renderCoach(){
+  var box = $("chips"); box.innerHTML = "";
+  (coachMode === "main" ? cards.map(function(c, i){ return i; }) : [singleIdx]).forEach(function(i){ box.appendChild(cardEl(i)); });
+  var needListen = coachMode === "main" ? hasAudioMain : true;
+  var done = coachMode === "main" ? listened.main : listened.single;
+  var locked = needListen && !done;
+  box.classList.toggle("locked", locked);
+  $("coachLine").textContent = locked ? SETUP.prompts.coachRecorded : SETUP.prompts.coachStars;
+  $("btnDone").hidden = coachMode !== "main";
+  if($("stepRate")) $("stepRate").hidden = coachMode !== "main";
+  refreshDone();
+}
+function setAnswer(i, a){
+  var c = cards[i];
+  if(c.first === null) c.first = a;          /* only the FIRST answer counts for words read right */
+  c.state = a;
+  if(a === "again"){
+    c.re++;
+    if(!callMode){ startReread(i); return; }     /* re-record just this sentence */
+    renderCoach(); return;                        /* call link: they read it again together, then tap the star */
+  }
+  if(coachMode === "single"){ returnToMain(); return; }
+  renderCoach();
+}
+function startReread(i){
+  singleIdx = i; recUnit = { words: cards[i].nw, idx: i };
+  prepReread(cards[i].text);
+  setMicIdle(); enterRecord();
+}
+function goSentenceCheck(i){
+  coachMode = "single"; singleIdx = i; listened.single = false;
+  setAudio(reURL); $("prog").hidden = false; $("btnPlay2").hidden = false;
+  $("stepPlay") && ($("stepPlay").hidden = false);
+  renderCoach(); show("coach");
+}
+function returnToMain(){
+  coachMode = "main"; singleIdx = null;
+  if(hasAudioMain) setAudio(audioURL);
+  renderCoach(); show("coach");
+}
+function startCards(recorded){
+  cards = sentencesOf(current.text).map(function(t){ return { text:t, nw:nWordsOf(t), first:null, state:null, re:0 }; });
+  coachMode = "main"; singleIdx = null;
+  hasAudioMain = !!(recorded && audioURL);
+  listened = { main: !hasAudioMain, single:false };
+  $("btnPlay2").hidden = !hasAudioMain; $("prog").hidden = !hasAudioMain;
+  if($("stepPlay")) $("stepPlay").hidden = !hasAudioMain;
+  if(hasAudioMain) setAudio(audioURL);
+  renderCoach();
+}
+function coachLabel(){ var m = /[?&]coach=([^&#]+)/.exec(location.search); var n = m ? decodeURIComponent(m[1].replace(/\+/g," ")).slice(0,20) : ""; return n ? "Coach " + n : "Reading Coach"; }
+$("btnDone").onclick = function(){
+  if($("btnDone").disabled) return;
+  try{ $("aud").pause(); }catch(e){}
+  var right = 0, re = 0, total = 0;
+  cards.forEach(function(c){ total += c.nw; if(c.first === "star") right += c.nw; if(c.re > 0) re++; });
+  finishRead(right, total, re);
+};
+function reLine(re){ return re > 0 ? "You read " + re + " sentence" + (re === 1 ? "" : "s") + " again. Strong readers do that!" : ""; }
+
+/* ---------- results ---------- */
+function subOf(base, re){ return [base, reLine(re)].filter(Boolean).join(" "); }
+function logRead(gold, total, re){
+  /* kept on this device only, for the coach: which job she picked, how she rated it, words just right */
+  state.history.push({ d:new Date().toISOString().slice(0,10), lvl:current.level, read:state.step, job:current.purpose,
+    rate:(SETUP.ratings[coach.rating] || {}).label || "", right:gold, of:total, again:re|0 });
+  if(state.history.length > 300) state.history = state.history.slice(-300);
+}
+function finishRead(gold, total, re){
+  state.totalWords += gold;                 /* the running total only ever grows */
+  logRead(gold, total, re);
+  var perfect = gold >= total && total > 0;
+  if(state.step === "warm"){
+    save(); renderHud();
+    banner({
+      title: perfect ? SETUP.warmDonePerfect : (gold > 0 ? SETUP.warmDonePartial.replace("{n}", gold) : SETUP.partialZero),
+      sub: subOf(SETUP.warmDoneSub, re), button: "❄️ " + SETUP.coldTitle, onNext: startCold
+    });
+    return;
+  }
+  if(perfect){
+    state.perfect++;
+    if(state.perfect >= PERFECTS_TO_LEVEL){
+      var leveled = state.level < MAX_LEVEL;
+      if(leveled) state.level++;
+      state.perfect = 0;
+      save(); renderHud();
+      banner({
+        title: leveled ? SETUP.levelUpPhrase.replace("{n}", state.level) : SETUP.topLevelPhrase,
+        sub: reLine(re), button: "Keep going", onNext: openGate
+      });
+    } else {
+      save(); renderHud();
+      banner({ title: pick(SETUP.perfectPhrases), sub: subOf(SETUP.coldPartialSub, re), button: "Next one", onNext: startPractice });
+    }
+  } else {
+    save(); renderHud();
+    banner({
+      title: gold > 0 ? SETUP.partialPhrase.replace("{n}", gold) : SETUP.partialZero,
+      sub: subOf(SETUP.coldPartialSub, re), button: "Go", onNext: startPractice
+    });
+  }
+}
+
+/* ---------- banners ---------- */
+var timers = [];
+function later(fn, ms){ var t = setTimeout(fn, ms); timers.push(t); return t; }
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+function banner(o){
+  clearTimers();
+  $("bannerEcho").innerHTML = echoSVG();
+  $("bTitle").textContent = o.title;
+  $("bSub").textContent = o.sub || "";
+  $("bSub").style.display = o.sub ? "block" : "none";
+  var btn = $("bBtn");
+  btn.textContent = o.button;
+  var fired = false;
+  function go(){ if(fired) return; fired = true; clearTimers(); o.onNext(); }
+  btn.onclick = go;
+  if(o.auto) later(go, o.auto);
+  show("banner");
+}
+function openGate(){
+  var got = addRescueTool();
+  banner({ title: got ? SETUP.gatePhrase : "Your rescue pack is full!", sub: "", button: "Go rescue", onNext: showRescue, auto: 2000 });
+}
+/* Land Rescue reward (same tool key as Read the Signs and Scoop Practice: rescue-tools.v1).
+   Level up (3 perfect cold reads) = 1 tool. The rescue game opens here, then back to reading. */
+var TOOLS_KEY = "rescue-tools.v1", TOOL_MAX = 5;
+function addRescueTool(){
+  var t = null; try{ t = JSON.parse(localStorage.getItem(TOOLS_KEY) || "null"); }catch(e){}
+  if(!t || typeof t !== "object") t = {};
+  t.earned = +t.earned || 0; if(t.signs === undefined) t.signs = +t.rights || 0; t.scoops = +t.scoops || 0; t.ladder = +t.ladder || 0;
+  if(t.earned >= TOOL_MAX) return false;
+  t.earned++; t.ladder++;
+  try{ localStorage.setItem(TOOLS_KEY, JSON.stringify(t)); }catch(e){}
+  return true;
+}
+function showRescue(){
+  clearTimers();
+  if(document.getElementById("rescue")) return;
+  var d = document.createElement("div"); d.id = "rescue"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Land Rescue");
+  d.style.cssText = "position:fixed;inset:0;z-index:50;background:rgba(20,30,10,.6);display:flex;align-items:center;justify-content:center;padding:12px";
+  d.innerHTML = '<div style="background:#fff;border-radius:24px;width:min(1000px,100%);height:min(94vh,900px);display:flex;flex-direction:column;overflow:hidden;border:5px solid #6a8f3a">' +
+    '<div style="text-align:center;padding:14px;font-weight:900;font-size:clamp(1.5rem,4vw,2.4rem);background:linear-gradient(90deg,#ff4d6d,#ff9f1c,#ffd60a,#38b000,#00b4d8,#7b2cbf);color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.35)">🎒 Rescue time! 🎉</div>' +
+    '<iframe src="rescue-farm.html?auto=1" title="Land Rescue" style="flex:1;border:0;width:100%;background:#f4f1e8"></iframe>' +
+    '<div style="display:flex;justify-content:center;padding:10px"><button class="btn" type="button" id="rescueclose">← Back to reading</button></div></div>';
+  document.body.appendChild(d);
+  document.getElementById("rescueclose").addEventListener("click", closeRescue);
+}
+function closeRescue(){ var d = document.getElementById("rescue"); if(d){ d.remove(); startPractice(); } }
+window.addEventListener("message", function(e){ if(e.origin === location.origin && e.data === "rescue-play-done") closeRescue(); });
+
+/* ---------- game: Bone Catch (30 seconds, then straight back to reading) ---------- */
+var game = { running:false, bones:[], caught:0, raf:0, endAt:0, lastT:0, spawnIn:0, tick:null };
+function startGame(){
+  clearTimers();
+  $("gameEcho").innerHTML = echoSVG();
+  var arena = $("arena");
+  Array.prototype.slice.call(arena.querySelectorAll(".bone")).forEach(function(n){ n.remove(); });
+  game.bones = []; game.caught = 0; game.running = true;
+  game.endAt = Date.now() + GAME_SECONDS*1000;
+  game.lastT = performance.now(); game.spawnIn = 0.3;
+  updateGameHud();
+  show("game");
+  game.raf = requestAnimationFrame(loop);
+  clearInterval(game.tick);
+  game.tick = setInterval(updateGameHud, 250);
+}
+function updateGameHud(){
+  var left = Math.max(0, Math.ceil((game.endAt - Date.now())/1000));
+  $("gTime").textContent = Math.floor(left/60) + ":" + ("0"+(left%60)).slice(-2);
+  $("gBones").textContent = "Bones for " + SETUP.character + ": " + game.caught;
+  if(game.running && Date.now() >= game.endAt) endGame();
+}
+function spawnBone(){
+  var arena = $("arena"), w = arena.clientWidth;
+  var el = document.createElement("div");
+  el.className = "bone"; el.innerHTML = boneSVG();
+  var b = { el:el, x: 50 + Math.random()*(w-100), y:-40, vy: 70 + Math.random()*70 + Math.min(40, game.caught*1.2), done:false };
+  el.style.left = b.x+"px"; el.style.top = b.y+"px";
+  el.addEventListener("pointerdown", function(ev){ ev.preventDefault(); catchBone(b); });
+  arena.appendChild(el); game.bones.push(b);
+}
+function catchBone(b){
+  if(b.done || !game.running) return;
+  b.done = true; game.caught++;
+  var arena = $("arena");
+  b.el.classList.add("caught");
+  b.el.style.left = (arena.clientWidth/2)+"px";
+  b.el.style.top = (arena.clientHeight-50)+"px";
+  setTimeout(function(){ if(b.el.parentNode) b.el.remove(); }, 350);
+  updateGameHud();
+}
+function loop(t){
+  if(!game.running) return;
+  var dt = Math.min(0.05, (t - game.lastT)/1000); game.lastT = t;
+  var h = $("arena").clientHeight;
+  game.spawnIn -= dt;
+  if(game.spawnIn <= 0){ spawnBone(); game.spawnIn = 0.7 + Math.random()*0.6; }
+  game.bones.forEach(function(b){
+    if(b.done) return;
+    b.y += b.vy*dt; b.el.style.top = b.y+"px";
+    if(b.y > h + 50){ b.done = true; b.el.remove(); }   /* a bone that lands is simply gone: no miss count */
+  });
+  game.bones = game.bones.filter(function(b){ return !b.done || b.el.parentNode; });
+  game.raf = requestAnimationFrame(loop);
+}
+function endGame(){
+  if(!game.running){ /* allow the tester hook to force the end screen */ }
+  game.running = false;
+  cancelAnimationFrame(game.raf); clearInterval(game.tick);
+  state.bones += game.caught; game.caught = 0;
+  save();
+  banner({
+    title: SETUP.thanksPhrase,
+    sub: "Back to the ladder",
+    button: "Back to reading",
+    onNext: startPractice,
+    auto: 1500
+  });
+}
+
+/* ---------- start ---------- */
+load();
+/* ?level=N in the link starts at that level (for a coach running it on their own screen during a call) */
+(function(){ var m = /[?&]level=(\d+)/.exec(location.search); if(m){ var n = Math.max(1, Math.min(MAX_LEVEL, +m[1])); if(n !== state.level){ state.level = n; state.perfect = 0; save(); } } })();
+renderHud();
+startPractice();
+
+/* hidden test hook so a tester can drive the loop without a mic */
+window.__ladder = {
+  setCall: function(v){ callMode = !!v; },
+  cards: function(){ return cards; },
+  state: state,
+  forcePerfect: function(){
+    if(!current.words.length) nextPassage();
+    finishRead(current.words.length, current.words.length);
+  },
+  endGame: function(){ if(!$("s-game").classList.contains("active")) startGame(); endGame(); },
+  setLevel: function(n){
+    state.level = Math.min(MAX_LEVEL, Math.max(1, n|0)); state.perfect = 0;
+    save(); startPractice();
+  }
+};
+})();
+</script>
+</body>
+</html>
