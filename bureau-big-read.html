@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Bureau Big Read</title>
+<style>
+:root{--ink:#2a1b3d;--ink2:#5d4b70;--paper:#fffaf2;--line:#f0e2cf;--gold:#ffb703;--good:#1aa35a;--good-s:#e3f6ea;--accent:#7c4dff;--accent-s:#efe7ff;--pink:#e8318a}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:var(--ink);font-size:19px;line-height:1.6;
+ background:linear-gradient(180deg,#ffe9f3 0,#fff6e5 280px,#fffaf2 600px);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.brand{font-size:30px;font-weight:800;background:linear-gradient(90deg,#7c4dff,#e8318a,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:15px;font-weight:700;color:#8a5a2b;-webkit-text-fill-color:#8a5a2b}
+.shoes{display:flex;gap:3px;flex-wrap:wrap;background:#fff;border:3px solid #f3d9a6;border-radius:999px;padding:4px 12px;font-size:20px}
+.shoes span{opacity:.22;transition:opacity .3s,transform .3s}.shoes span.on{opacity:1;transform:scale(1.15)}
+.how{background:#fff;border:3px solid #f6d6e6;border-radius:20px;padding:12px 16px;margin-bottom:14px;display:flex;gap:14px;align-items:center}
+.how .pony{font-size:52px;line-height:1}.how p{margin:0}.how b{color:var(--pink)}
+.layout{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+body.qmode .layout{grid-template-columns:minmax(0,1fr) 360px}
+body.qmode .row{grid-template-columns:minmax(0,1fr) 240px}
+@media (max-width:1279px){body.qmode .row{grid-template-columns:1fr;gap:6px}body.qmode .note{order:-1}}
+.article{background:var(--paper);border:3px solid var(--line);border-radius:20px;padding:16px 16px 10px}
+.article h1{font-size:26px;margin:0 0 2px}.article .kind{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);margin-bottom:8px}
+.sec{font-weight:800;font-size:20px;margin:18px 0 8px;color:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start;margin:0 0 12px}
+.ptext{background:#fff;border:2px solid #f1e6d6;border-radius:14px;padding:10px 12px;display:flex;gap:10px;transition:border-color .3s,box-shadow .3s}
+.ptext.now{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-s)}
+.ptext.proofpick{border-color:var(--gold);box-shadow:0 0 0 4px #fff1c2;cursor:pointer}
+.pnum{flex:none;background:var(--accent);color:#fff;font-weight:800;font-size:14px;border-radius:999px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.ptext p{margin:0}
+.sent{border-radius:6px;padding:1px 2px;transition:background .2s,box-shadow .2s}
+.sent.tap{cursor:pointer;background:#fff;box-shadow:0 0 0 2px #e4d4f7}
+.sent.tap:hover{background:#f3ecff}
+.sent.no{opacity:.45;box-shadow:none;background:transparent;cursor:default}
+.sent.yes{background:#c9f0d6;box-shadow:0 0 0 2px var(--good)}
+.sent.shake,.ch.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* the note beside each paragraph */
+.note{border-radius:14px;min-height:44px}
+.note .ask{width:100%;text-align:left;border:3px dashed #d9cdea;border-radius:14px;padding:10px 12px;font-weight:800;font-size:17px;color:var(--ink2);background:#fbf9ff}
+.note .ask.go{border-style:solid;border-color:var(--accent);background:var(--accent-s);color:var(--accent);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(124,77,255,.35)}50%{box-shadow:0 0 0 8px rgba(124,77,255,0)}}
+.note .ask:disabled{cursor:default;opacity:.55;animation:none}
+.panel{background:#fff;border:3px solid var(--accent);border-radius:16px;padding:10px 12px}
+.panel .qq{font-weight:800;font-size:17px;margin:0 0 8px}
+.ch{display:block;width:100%;text-align:left;margin:0 0 8px;padding:9px 11px;border-radius:12px;border:3px solid #ece4f5;background:#fbf9ff;font-size:16px;line-height:1.4}
+.ch:hover{border-color:#cbb6f2}
+.ch .let{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#fff;border:2px solid #d9cdea;font-weight:800;font-size:13px;margin-right:8px;color:var(--ink2);vertical-align:1px}
+.ch.out{opacity:.4;text-decoration:line-through;cursor:default}
+.ch.right{border-color:var(--good);background:var(--good-s)}
+.ch.picked{border-color:var(--accent);background:var(--accent-s)}
+.why{border-radius:12px;padding:8px 10px;margin:6px 0 4px;font-size:16px;background:#fff4d6}
+.why.good{background:var(--good-s)}
+.step{font-weight:800;font-size:15px;color:#a0620a;margin:4px 0}
+.done{border-radius:14px;padding:10px 12px;background:#fff8dc;border:3px solid #ffd166;font-weight:700;font-size:16px;line-height:1.4;position:relative}
+.done .tag{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#a0620a;margin-bottom:2px}
+.done.lit{box-shadow:0 0 0 4px var(--gold)}
+.done.proofpick{cursor:pointer;box-shadow:0 0 0 4px #fff1c2}
+.done.proofpick:hover{background:#fff1b8}
+/* end questions */
+.qside{position:sticky;top:12px;background:#fff;border:3px solid var(--pink);border-radius:20px;padding:14px;max-height:calc(100vh - 24px);overflow:auto;display:none}
+body.qmode .qside{display:block}
+.qside .qn{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--pink)}
+.qside .q{font-size:19px;font-weight:700;margin:4px 0 10px}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:800;border-radius:999px;padding:9px 20px;font-size:17px;margin-top:6px}
+.btn.alt{background:#fff;color:var(--accent);border:3px solid var(--accent)}
+.finish{text-align:center;padding:10px 4px}.finish .big{font-size:64px;line-height:1}
+.reset{font-size:14px;color:var(--ink2);text-decoration:underline;margin-top:10px}
+@media (max-width:980px){
+ body.qmode .layout{grid-template-columns:1fr}
+ body.qmode .qside{position:sticky;top:auto;bottom:0;max-height:55vh;order:-1;top:8px}
+}
+@media (max-width:760px){.row{grid-template-columns:1fr}.note{order:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div class="brand">Bureau Big Read<small>One long case file, one paragraph at a time</small></div>
+  <div class="shoes" id="shoes" title="Carrots"></div>
+ </div>
+ <div class="how" id="how"><div class="pony">🐇</div><p>Long reads are like a big case: a good detective stops to take notes. After <b>each paragraph</b>, ask yourself: <b>what is this paragraph mostly about?</b> Pick the main idea beside it, then tap the sentence that proves it. Your notes stay beside the article, so you can scan them later.</p></div>
+ <div class="layout">
+  <div class="article" id="article"></div>
+  <div class="qside" id="qside"></div>
+ </div>
+</div>
+<script>
+/* Bureau Big Read: rabbit muscles. Original text, Grade 3 nonfiction length.
+   Built from the 21 Dec recipe: her unpassed Alpha Read lessons are muscles (voluntary vs involuntary),
+   and her quiz traps are flipped two-part answers, true details from the same paragraph, and reversed directions.
+   mi: RIGHT FIRST. proof: 0-based sentence indexes. end proof: 1-based paragraph numbers. */
+const READ = {
+ id: "rabbit-muscles-v1",
+ title: "How a Rabbit's Muscles Keep It Moving",
+ kind: "Informational article",
+ sections: [
+  { h: null, paras: [
+   { s: ["A rabbit can sit so still in the grass that you might walk right past it.",
+         "Then, in a blink, it shoots away in a zigzag and disappears under a bush.",
+         "Both the stillness and the speed come from the same place.",
+         "A rabbit's muscles are doing the work, even when the rabbit is not moving at all.",
+         "Every hop, every twitch of its whiskers, and every heartbeat starts with a muscle."],
+     proof: [2, 3],
+     mi: [["A rabbit's muscles are at work whether it sits still or races away.", "Yes! Sentences 3 and 4 say the stillness and the speed both come from muscles."],
+          ["Rabbits run away from people in a zigzag and hide under bushes.", "True, but that's one detail. What do the last two sentences say about BOTH?"],
+          ["Rabbits sit still in the grass because their muscles are too tired to move.", "Look again: the muscles are working even when the rabbit sits still."],
+          ["A rabbit's back legs are longer than its front legs.", "That's from a later paragraph, not this one."]] },
+  ]},
+  { h: "Muscles That Follow Orders", paras: [
+   { s: ["When a rabbit decides to hop, its brain sends a message down its nerves.",
+         "The message tells the big muscles in its back legs to pull.",
+         "These are voluntary muscles, which means the rabbit controls them.",
+         "A rabbit uses voluntary muscles to hop, dig, wash its face, and wiggle its nose."],
+     proof: [2, 3],
+     mi: [["Voluntary muscles move a rabbit's body when the rabbit decides to move.", "Yes! Sentence 3 tells you: the rabbit controls them."],
+          ["A rabbit's brain sends a message down its nerves when it wants to hop.", "True detail, but it's one step. What kind of muscle is this paragraph about?"],
+          ["A rabbit's heart is a voluntary muscle that the rabbit can control.", "Flipped! The heart works on its own. Check the next section."],
+          ["Rabbits wiggle their noses more often than any other animal in the world.", "Too big. The paragraph never compares rabbits to other animals."]] },
+   { s: ["A muscle can do only one thing: it pulls.",
+         "It can never push.",
+         "So muscles work in pairs, like two kids on a seesaw taking turns.",
+         "When a rabbit bends its back leg, one muscle pulls; to straighten the leg again, a different muscle on the other side pulls."],
+     proof: [2, 3],
+     mi: [["Muscles work in pairs because each muscle can only pull.", "Yes! One pulls the leg one way, its partner pulls it back."],
+          ["Muscles work in pairs because each muscle can only push.", "Flipped! Sentence 2 says a muscle can NEVER push."],
+          ["Two kids on a seesaw take turns going up and down at the park.", "That's the author's comparison. What is it helping you picture?"],
+          ["A rabbit bends its back legs more often than it bends its front legs.", "The paragraph never says that. Check sentence 3."]] },
+  ]},
+  { h: "Built to Jump", paras: [
+   { s: ["A rabbit's back legs are much longer and stronger than its front legs.",
+         "The thick thigh muscles work like springs.",
+         "When they all pull hard at once, one jump can carry the rabbit farther than a grown-up is tall.",
+         "Those powerful jumps help a wild rabbit escape from foxes and hawks."],
+     proof: [1, 2],
+     mi: [["Strong back-leg muscles let a rabbit make long, fast jumps.", "Yes! Springy thigh muscles pull hard at once, and the rabbit flies."],
+          ["Wild rabbits always have to watch out for hungry foxes and hawks.", "True, but that's why the jumps matter. What gives the rabbit its jump?"],
+          ["A rabbit's front legs are longer and stronger than its back legs.", "Flipped! Sentence 1 says the BACK legs are longer and stronger."],
+          ["A rabbit's thigh muscles have real metal springs inside them.", "\"Like springs\" is a comparison. The muscles act like springs; they aren't metal."]] },
+   { s: ["Running fast is only half of a rabbit's escape plan.",
+         "A fox can run fast too, so a rabbit also turns sharply, again and again.",
+         "Each quick turn uses muscles in its legs and back to stop, twist, and spring off in a new direction.",
+         "The zigzag path makes the rabbit very hard to catch."],
+     proof: [2, 3],
+     mi: [["Quick zigzag turns, powered by muscles, help a rabbit get away.", "Yes! The turns are the other half of the escape plan."],
+          ["A fox can run just as fast as a rabbit can on a flat field.", "One detail, and it doesn't say \"just as fast.\" What does the rabbit DO about it?"],
+          ["Rabbits run in one straight line so that foxes cannot follow them.", "Reversed! The paragraph says the rabbit turns again and again."],
+          ["Running fast is the only thing a rabbit does to escape danger.", "Read sentence 1 again: running is only HALF of the plan."]] },
+   { s: ["Like any athlete, a rabbit has to use its muscles to keep them strong.",
+         "Wild rabbits get plenty of practice, because they hop, dig, and run every day.",
+         "A pet rabbit that stays in a small cage all day can grow weak.",
+         "That is why rabbit owners give their pets safe places to hop, stretch, and do happy twisting jumps called binkies."],
+     proof: [0, 3],
+     mi: [["Rabbits need to use their muscles every day to keep them strong.", "Yes! Sentence 1 says it, and the pet rabbit shows why."],
+          ["Happy rabbits do twisting jumps in the air that are called binkies.", "Fun detail, but it's one word. Why do owners give rabbits room to hop?"],
+          ["Pet rabbits have much stronger muscles than wild rabbits have.", "Flipped! Wild rabbits get MORE practice. A caged pet can grow weak."],
+          ["Nobody should ever keep a rabbit as a pet inside a house.", "Too big. The paragraph says pets need room to move, not that they can't be pets."]] },
+  ]},
+  { h: "Muscles That Work on Their Own", paras: [
+   { s: ["Some of a rabbit's muscles work without the rabbit deciding anything.",
+         "These are called involuntary muscles.",
+         "A rabbit's heart is made of this kind of muscle, and it beats about 200 times a minute while the rabbit rests.",
+         "It keeps beating day and night, even while the rabbit sleeps.",
+         "A resting person's heart beats only about 60 to 100 times a minute."],
+     proof: [0, 3],
+     mi: [["Involuntary muscles, like the heart, work without the rabbit choosing.", "Yes! Sentence 1 says it, and the heart is the example."],
+          ["A rabbit's heart beats about 200 times every minute while it is resting.", "True detail, but it's one number. What kind of muscle is the heart?"],
+          ["A rabbit chooses when its heart beats, but not when it hops.", "Flipped! The rabbit chooses when it hops. The heart works on its own."],
+          ["A rabbit's heart stops beating for a while when it goes to sleep.", "Look again: sentence 4 says it keeps beating, even during sleep."]] },
+   { s: ["Other involuntary muscles line a rabbit's stomach and intestines.",
+         "Rabbits eat a lot of grass and hay, which are tough to break down.",
+         "These muscles squeeze slowly, again and again, moving the food along like a hand squeezing toothpaste through a tube.",
+         "This slow, steady squeezing goes on all day long.",
+         "The rabbit never has to think about it."],
+     proof: [2, 4],
+     mi: [["Squeezing muscles inside move a rabbit's food along on their own.", "Yes! They squeeze the food along, and the rabbit never thinks about it."],
+          ["Grass and hay are very tough foods for a rabbit's body to break down.", "True detail, but why does the author tell you about the muscles?"],
+          ["A rabbit squeezes its food along on purpose after every meal.", "Flipped! The last sentence says the rabbit never has to think about it."],
+          ["The food inside a rabbit's stomach looks just like toothpaste.", "\"Like toothpaste\" compares the squeezing, not how the food looks."]] },
+  ]},
+  { h: "Both Kinds Together", paras: [
+   { s: ["One muscle can work both ways.",
+         "A rabbit breathes all day and night without thinking, using a muscle under its lungs called the diaphragm.",
+         "But when a rabbit sniffs the air to check for danger, it takes short, quick breaths on purpose.",
+         "So the diaphragm can work on its own, or the rabbit can take charge of it."],
+     proof: [0, 3],
+     mi: [["The diaphragm works on its own, but the rabbit can also control it.", "Yes! Breathing in sleep is on its own; sniffing for danger is on purpose."],
+          ["Rabbits take short, quick sniffs of the air to check for danger nearby.", "True detail from sentence 3, but it's only half of the idea."],
+          ["The diaphragm only works when the rabbit decides to breathe.", "Half wrong. Sentence 2 says the rabbit breathes all night without thinking."],
+          ["A rabbit's nose is the strongest muscle anywhere in its body.", "The paragraph never says that. Which muscle is it about?"]] },
+   { s: ["Whether a rabbit is frozen in the grass or zigzagging across a field, its muscles never really stop.",
+         "Voluntary muscles carry out the rabbit's choices.",
+         "Involuntary muscles keep it alive without a single thought.",
+         "Together, the two kinds of muscles make one quick, careful animal."],
+     proof: [1, 2, 3],
+     mi: [["Both kinds of muscles work together to keep a rabbit alive and moving.", "Yes! Sentence 4 puts both kinds together."],
+          ["Voluntary muscles keep a rabbit alive, and involuntary muscles carry out its choices.", "Flipped! Check sentences 2 and 3: which kind carries out choices?"],
+          ["Rabbits freeze in the grass so that all of their muscles can rest.", "Sentence 1 says the muscles never really stop, even when it's frozen."],
+          ["Rabbits zigzag across fields so that foxes cannot catch them.", "That's from the \"Built to Jump\" section. What is this last paragraph about?"]] },
+  ]},
+ ],
+ // right-answer letter per paragraph, then per end question: moves around, never the same twice in a row
+ pos: "BDACBADCAB", endPos: "CADBAC",
+ end: [
+  { q: "Which sentence best states the central idea of the article?", proof: [1, 10],
+    c: [["A rabbit uses two kinds of muscles: ones it controls and ones that work alone.", "Yes! Your notes on every section add up to this."],
+        ["A rabbit's back legs are much longer and stronger than its front legs, so it jumps far.", "True detail from paragraph 4, not the whole article."],
+        ["Rabbits zigzag back and forth when they run so that hungry foxes cannot catch them.", "True detail from paragraph 5, not the whole article."],
+        ["A rabbit's heart beats about 200 times a minute, even while the rabbit is asleep.", "True detail from paragraph 7, not the whole article."]] },
+  { q: "According to the article, how are voluntary muscles different from involuntary muscles?", proof: [2, 7, 10],
+    c: [["Voluntary muscles move when the rabbit decides, but involuntary muscles work on their own.", "Yes! Both halves match paragraphs 2 and 7."],
+        ["Voluntary muscles work all on their own, but involuntary muscles move when the rabbit decides.", "Flipped! Check both halves. Which kind does the rabbit control?"],
+        ["Voluntary muscles push on the rabbit's bones, but involuntary muscles pull on them.", "Paragraph 3: every muscle pulls. None of them push."],
+        ["Voluntary muscles are found in the heart, but involuntary muscles are in the legs.", "Flipped! The heart is involuntary (paragraph 7). Leg muscles are voluntary."]] },
+  { q: "Under which heading would a reader find out why a rabbit can leap so far?", proof: [4],
+    c: [["Built to Jump", "Yes! Paragraph 4 is under it: springy thigh muscles."],
+        ["Muscles That Follow Orders", "That section is about muscles the rabbit controls and pairs that pull."],
+        ["Muscles That Work on Their Own", "That section is about the heart and the stomach muscles."],
+        ["Both Kinds Together", "That section is about the diaphragm and the ending."]] },
+  { q: "In paragraph 3, the author compares muscles to \"two kids on a seesaw taking turns.\" What does this comparison help the reader understand?", proof: [3],
+    c: [["Two muscles take turns pulling to move a leg back and forth.", "Yes! One pulls, then the other pulls back, like a seesaw."],
+        ["Rabbits like to play on a seesaw with the kids at the park.", "The seesaw is a comparison, not something rabbits do."],
+        ["Two muscles both push at the very same time to move a leg.", "Muscles never push, and they take turns. Check paragraph 3."],
+        ["One strong muscle does all of the work to move a rabbit's leg.", "Paragraph 3 says muscles work in pairs, not alone."]] },
+  { q: "How does the author organize the article?", proof: [2, 4, 7, 9],
+    c: [["First muscles the rabbit controls, then muscles that work alone, then both together.", "Yes! Scan the headings and your notes from top to bottom."],
+        ["First muscles that work alone, then muscles the rabbit controls, then both together.", "Reversed! Which section comes first? Scan the headings."],
+        ["By telling the story of one rabbit's whole day, from the morning until night.", "There is no morning or night order. Scan the headings."],
+        ["By describing a problem that rabbits have, and then giving a solution to it.", "Scan your notes: each section is about a kind of muscle."]] },
+  { q: "Which TWO details show that involuntary muscles work without the rabbit choosing? Pick two.", proof: [7, 8], pick2: true,
+    c: [["The heart keeps beating even while the rabbit sleeps.", "Yes! Sleeping rabbits don't choose anything."],
+        ["The rabbit never has to think about moving its food.", "Yes! That's working on their own."],
+        ["The rabbit takes short, quick sniffs to check for danger.", "Those sniffs are on purpose (paragraph 9)."],
+        ["The back-leg muscles pull hard when the rabbit leaps.", "Leaping is a choice. Those are voluntary muscles."],
+        ["The brain sends a message down the nerves to the legs.", "That's how voluntary muscles get their orders (paragraph 2)."]] },
+ ]
+};
+if (typeof module !== "undefined") module.exports = READ;
+
+</script>
+<script>
+const KEY = "bigread:" + READ.id;
+const LET = "ABCDE";
+// flatten paragraphs with numbers
+const PARAS = []; READ.sections.forEach(sec => sec.paras.forEach(p => PARAS.push(p)));
+// seeded shuffle so each question keeps the same order on reload, and the right answer moves around
+function rng(seed){ let x = 0; for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+function placed(n, seed, at){ const o = order(n, seed).filter(x => x !== 0); o.splice(at, 0, 0); return o; }
+function order(n, seed){ const r = rng(seed), a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let st = load();
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ return fresh(); } }
+function fresh(){ return { notes: {}, at: 0, end: {}, endAt: 0 }; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+// per-paragraph working state (not saved): phase "mi" or "proof", which choices are out
+let work = { out: [], phase: "mi", why: null, good: false, sOut: [] };
+
+function shoes(){
+ const total = PARAS.length + READ.end.length;
+ const got = Object.keys(st.notes).length + Object.keys(st.end).length;
+ document.getElementById("shoes").innerHTML = Array.from({length: total}, (_, i) => `<span class="${i < got ? "on" : ""}">🥕</span>`).join("");
+}
+
+function render(){
+ const a = document.getElementById("article");
+ let n = 0, h = `<h1>${READ.title}</h1><div class="kind">${READ.kind}</div>`;
+ READ.sections.forEach(sec => {
+  if (sec.h) h += `<div class="sec">${sec.h}</div>`;
+  sec.paras.forEach(p => { h += row(p, n); n++; });
+ });
+ a.innerHTML = h;
+ bindRows();
+ shoes();
+ document.body.classList.toggle("qmode", st.at >= PARAS.length);
+ if (st.at >= PARAS.length) renderEnd();
+}
+
+function row(p, i){
+ const note = st.notes[i];
+ const isNow = i === st.at;
+ const proofMode = isNow && work.phase === "proof";
+ const sents = p.s.map((s, k) => {
+  let cls = "sent";
+  if (note && p.proof.includes(k) && k === note.ev) cls += " yes";
+  if (proofMode) cls += work.sOut.includes(k) ? " no" : " tap";
+  return `<span class="${cls}" data-p="${i}" data-s="${k}">${s}</span>`;
+ }).join(" ");
+ const endProof = st.at >= PARAS.length && endNeedsProof();
+ let right;
+ if (note) {
+  right = `<div class="done${endProof ? " proofpick" : ""}${litPara === i + 1 ? " lit" : ""}" data-note="${i + 1}"><span class="tag">¶${i + 1} is mostly about</span>${p.mi[0][0]}</div>`;
+ } else if (isNow) {
+  right = work.open ? panel(p, i) : `<button class="ask go" data-open="${i}">🔍 What is ¶${i + 1} mostly about?</button>`;
+ } else {
+  right = `<button class="ask" disabled>¶${i + 1}: read it first</button>`;
+ }
+ return `<div class="row" id="row${i}"><div class="ptext${isNow && !note ? " now" : ""}${endProof ? " proofpick" : ""}" data-pp="${i + 1}"><span class="pnum">${i + 1}</span><p>${sents}</p></div><div class="note">${right}</div></div>`;
+}
+
+function panel(p, i){
+ const ord = placed(p.mi.length, READ.id + ":p" + i, "ABCDE".indexOf(READ.pos[i]));
+ let h = `<div class="panel"><div class="qq">What is paragraph ${i + 1} mostly about?</div>`;
+ ord.forEach((ci, pos) => {
+  const out = work.out.includes(ci), right = work.phase === "proof" && ci === 0;
+  if (work.phase === "proof" && !right) return;
+  h += `<button class="ch${out ? " out" : ""}${right ? " right" : ""}" data-mi="${ci}" ${out || right ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.mi[ci][0]}</button>`;
+ });
+ if (work.why) h += `<div class="why${work.good ? " good" : ""}">${work.why}</div>`;
+ if (work.phase === "proof") h += `<div class="step">👆 Now tap the sentence in ¶${i + 1} that shows it.</div>`;
+ return h + `</div>`;
+}
+
+function bindRows(){
+ document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { work = { out: [], phase: "mi", why: null, good: false, sOut: [], open: true }; render(); });
+ document.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => pickMI(+b.dataset.mi, b));
+ document.querySelectorAll(".sent.tap").forEach(s => s.onclick = () => pickProof(+s.dataset.p, +s.dataset.s, s));
+ document.querySelectorAll(".proofpick").forEach(el => el.onclick = () => endProofPick(+(el.dataset.pp || el.dataset.note)));
+}
+
+function pickMI(ci, el){
+ const p = PARAS[st.at];
+ if (ci === 0) { work.phase = "proof"; work.why = p.mi[0][1]; work.good = true; render(); }
+ else { work.out.push(ci); work.why = p.mi[ci][1]; work.good = false; render(); }
+}
+
+function pickProof(i, k, el){
+ const p = PARAS[i];
+ if (p.proof.includes(k)) {
+  st.notes[i] = { ev: k }; st.at = i + 1; work = { out: [], phase: "mi", why: null, good: false, sOut: [] }; save(); render();
+  const next = document.getElementById("row" + st.at);
+  if (next) next.scrollIntoView({ behavior: "smooth", block: "center" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
+ } else {
+  work.sOut.push(k); work.why = "That sentence is true, but does it show the main idea? Try another one."; work.good = false; render();
+ }
+}
+
+/* ---------- end questions: tap the paragraph or note that holds the proof FIRST, then answer ---------- */
+let litPara = null;
+let ew = { proofDone: false, out: [], why: null, good: false, picks: [], wrongP: [] };
+function endNeedsProof(){ return st.endAt < READ.end.length && !ew.proofDone; }
+function endProofPick(n){
+ if (!endNeedsProof()) return;
+ const q = READ.end[st.endAt];
+ if (q.proof.includes(n)) { ew.proofDone = true; litPara = n; ew.why = `Good, ¶${n} is a place to look. Now answer.`; ew.good = true; }
+ else { ew.wrongP.push(n); ew.why = `Check your note for ¶${n}. Is the answer there? Try another paragraph.`; ew.good = false; }
+ render();
+}
+function renderEnd(){
+ const box = document.getElementById("qside");
+ if (st.endAt >= READ.end.length) {
+  box.innerHTML = `<div class="finish"><div class="big">🏆</div><h2>Case closed!</h2><p>You read a test-length article and checked the main idea of every paragraph. That's exactly what strong readers do on long passages.</p><button class="reset" id="again">Start this read over</button></div>`;
+  document.getElementById("again").onclick = () => { if (confirm("Start over and clear your notes?")) { st = fresh(); save(); litPara = null; render(); window.scrollTo(0, 0); } };
+  return;
+ }
+ const q = READ.end[st.endAt];
+ const ord = placed(q.c.length, READ.id + ":e" + st.endAt, "ABCDE".indexOf(READ.endPos[st.endAt]));
+ let h = `<div class="qn">Scan your notes · question ${st.endAt + 1} of ${READ.end.length}</div><div class="q">${q.q}</div>`;
+ if (!ew.proofDone) h += `<div class="step">👈 First, tap the paragraph (or your note) where you'd look for the answer.</div>`;
+ ord.forEach((ci, pos) => {
+  const out = ew.out.includes(ci), picked = ew.picks.includes(ci);
+  h += `<button class="ch${out ? " out" : ""}${picked ? " right" : ""}" data-ec="${ci}" ${out || picked || !ew.proofDone ? "disabled" : ""} style="${!ew.proofDone ? "opacity:.55;cursor:default" : ""}"><span class="let">${LET[pos]}</span>${q.c[ci][0]}</button>`;
+ });
+ if (ew.why) h += `<div class="why${ew.good ? " good" : ""}">${ew.why}</div>`;
+ box.innerHTML = h;
+ box.querySelectorAll("[data-ec]").forEach(b => b.onclick = () => pickEnd(+b.dataset.ec, q));
+}
+function pickEnd(ci, q){
+ const need = q.pick2 ? 2 : 1;
+ if (ci < need) {
+  ew.picks.push(ci); ew.why = q.c[ci][1]; ew.good = true;
+  if (ew.picks.length >= need) {
+   st.end[st.endAt] = true; st.endAt++; save();
+   const msg = ew.why;
+   ew = { proofDone: false, out: [], why: "⭐ " + msg + " On to the next one.", good: true, picks: [], wrongP: [] }; litPara = null;
+  }
+ } else { ew.out.push(ci); ew.why = q.c[ci][1]; ew.good = false; }
+ render();
+}
+render();
+if (st.at < PARAS.length && st.at > 0) setTimeout(() => { const r = document.getElementById("row" + st.at); if (r) r.scrollIntoView({ block: "center" }); }, 50);
+</script>
+</body>
+</html>

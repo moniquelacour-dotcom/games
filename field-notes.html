@@ -918,6 +918,8 @@ function solveHtml(){
 
 /* ---------- saved progress (this browser only) ---------- */
 var KEY = "field-notes.v1", KEYS_KEY = "clover-keys.v1";
+/* 22 Dec: the Viking unit is finished; those files no longer show */
+FILES = FILES.filter(function(f){ return ["longship","whysea","farm"].indexOf(f.id) < 0; });
 var S = {done:{}, rights:0};
 try{ var sv = JSON.parse(localStorage.getItem(KEY) || "null"); if(sv){ S.done = sv.done || {}; S.rights = +sv.rights || 0; S.solved = sv.solved || {}; S.cur = sv.cur || null; } }catch(e){}
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
