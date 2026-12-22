@@ -75,6 +75,8 @@ body.qmode .qside{display:block}
  body.qmode .qside{position:sticky;top:auto;bottom:0;max-height:55vh;order:-1;top:8px}
 }
 @media (max-width:760px){.row{grid-template-columns:1fr}.note{order:2}}
+.own{display:flex;gap:8px;margin-top:8px}.own input{flex:1;min-width:0;font:inherit;font-size:17px;padding:8px 10px;border:3px solid #e6dcf7;border-radius:12px}.own input:focus{outline:none;border-color:#7c4dff}.go2{background:#7c4dff;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px}
+.done{font-size:18px}
 </style>
 </head>
 <body>
@@ -83,7 +85,7 @@ body.qmode .qside{display:block}
   <div class="brand">Bureau Big Read<small>One long case file, one paragraph at a time</small></div>
   <div class="shoes" id="shoes" title="Carrots"></div>
  </div>
- <div class="how" id="how"><div class="pony">🐇</div><p>Long reads are like a big case: a good detective stops to take notes. After <b>each paragraph</b>, ask yourself: <b>what is this paragraph mostly about?</b> Pick the main idea beside it, then tap the sentence that proves it. Your notes stay beside the article, so you can scan them later.</p></div>
+ <div class="how" id="how"><div class="pony">🐇</div><p>Long reads are like a big case: a good detective stops to take notes. After <b>each paragraph</b>, give it a short <b>label</b>, like a heading in an outline: <b>what is this paragraph about?</b> Pick one or write your own, then tap the sentence that proves it. Your labels stay beside the article, so you can scan them like an outline.</p></div>
  <div class="layout">
   <div class="article" id="article"></div>
   <div class="qside" id="qside"></div>
@@ -247,6 +249,10 @@ const KEY = "bigread:" + READ.id;
 const LET = "ABCDE";
 // flatten paragraphs with numbers
 const PARAS = []; READ.sections.forEach(sec => sec.paras.forEach(p => PARAS.push(p)));
+const LABELS = [{"lab":[["Muscles always at work","Yes! Still or racing, the muscles are working."],["The quick zigzag escape","That's one detail. What do the last sentences say about BOTH the stillness and the speed?"],["Tired rabbit muscles","Look again: the muscles work even when the rabbit sits still."],["Long, strong back legs","That's from a later paragraph."]],"keys":["muscle"]},{"lab":[["Muscles it controls","Yes! Voluntary muscles do what the rabbit decides."],["Messages in the nerves","True, but that's one step. What kind of muscle is this paragraph about?"],["The heart muscle","Flipped! The heart works on its own. That's a later section."],["Wiggly rabbit noses","Just one example. What do hopping, digging and nose-wiggling have in common?"]],"keys":["voluntary","control","choose","choice","decide","order"]},{"write":true,"lab":[["Muscles work in pairs",""]],"keys":["pair","partner","pull","two muscle","turns","team"]},{"lab":[["Legs built to jump","Yes! Springy thigh muscles power long jumps."],["Foxes and hawks","That's why the jumps matter. What gives the rabbit its jump?"],["Strong front legs","Flipped! The BACK legs are the strong ones."],["Real metal springs inside","\"Like springs\" is a comparison. The muscles aren't metal."]],"keys":["jump","leap","hop","leg","thigh","spring"]},{"lab":[["Zigzag turns to escape","Yes! Sharp turns are the other half of the escape plan."],["How fast hungry foxes run","One detail. What does the rabbit DO about it?"],["Running in a line","Reversed! The rabbit turns again and again."],["Only running fast","Running is only HALF of the plan."]],"keys":["zigzag","zig","turn","twist","escape","dodge"]},{"write":true,"lab":[["Exercise keeps muscles strong",""]],"keys":["strong","exercise","practice","active","weak","move","workout","use"]},{"lab":[["The heart works alone","Yes! The heart is an involuntary muscle: it never needs a choice."],["200 beats a minute","True, but it's one number. What KIND of muscle is the heart?"],["A heart she controls","Flipped! The rabbit doesn't choose when its heart beats."],["A heart that rests at night","Look again: it keeps beating, even during sleep."]],"keys":["heart","involuntary","on its own","alone","automatic","beat"]},{"lab":[["Muscles that move food","Yes! Squeezing muscles move food along by themselves."],["Tough grass and hay","True detail. Why does the author tell you about the muscles?"],["Squeezing on purpose","Flipped! The rabbit never has to think about it."],["Food that looks like toothpaste","\"Like toothpaste\" compares the squeezing, not how the food looks."]],"keys":["food","stomach","digest","squeez","intestin","gut","belly","tummy"]},{"write":true,"lab":[["The breathing muscle",""]],"keys":["breath","breathing","diaphragm","lung","sniff","both ways"]},{"lab":[["Both kinds together","Yes! The ending puts both kinds of muscles together."],["Choices keep it alive","Flipped! Choices are voluntary; staying alive is involuntary."],["Resting in the grass","The muscles never really stop. What's the big idea?"],["Zigzag runs across fields","That's from the \"Built to Jump\" section."]],"keys":["both","together","two kind","all","voluntary","involuntary","teamwork"]}];
+PARAS.forEach((p, i) => Object.assign(p, LABELS[i]));
+function esc(t){ return String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function labelOk(p, t){ const v = " " + t.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ") + " "; return p.keys.some(k => v.includes(" " + k)); }
 // seeded shuffle so each question keeps the same order on reload, and the right answer moves around
 function rng(seed){ let x = 0; for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
 function placed(n, seed, at){ const o = order(n, seed).filter(x => x !== 0); o.splice(at, 0, 0); return o; }
@@ -291,45 +297,58 @@ function row(p, i){
  const endProof = st.at >= PARAS.length && endNeedsProof();
  let right;
  if (note) {
-  right = `<div class="done${endProof ? " proofpick" : ""}${litPara === i + 1 ? " lit" : ""}" data-note="${i + 1}"><span class="tag">¶${i + 1} is mostly about</span>${p.mi[0][0]}</div>`;
+  right = `<div class="done${endProof ? " proofpick" : ""}${litPara === i + 1 ? " lit" : ""}" data-note="${i + 1}"><span class="tag">Paragraph ${i + 1}</span>${esc(note.lab || p.lab[0][0])}</div>`;
  } else if (isNow) {
-  right = work.open ? panel(p, i) : `<button class="ask go" data-open="${i}">🔍 What is ¶${i + 1} mostly about?</button>`;
+  right = work.open ? panel(p, i) : `<button class="ask go" data-open="${i}">✏️ Label Paragraph ${i + 1}</button>`;
  } else {
-  right = `<button class="ask" disabled>¶${i + 1}: read it first</button>`;
+  right = `<button class="ask" disabled>Paragraph ${i + 1}: read it first</button>`;
  }
  return `<div class="row" id="row${i}"><div class="ptext${isNow && !note ? " now" : ""}${endProof ? " proofpick" : ""}" data-pp="${i + 1}"><span class="pnum">${i + 1}</span><p>${sents}</p></div><div class="note">${right}</div></div>`;
 }
 
 function panel(p, i){
- const ord = placed(p.mi.length, READ.id + ":p" + i, "ABCDE".indexOf(READ.pos[i]));
- let h = `<div class="panel"><div class="qq">What is paragraph ${i + 1} mostly about?</div>`;
- ord.forEach((ci, pos) => {
-  const out = work.out.includes(ci), right = work.phase === "proof" && ci === 0;
-  if (work.phase === "proof" && !right) return;
-  h += `<button class="ch${out ? " out" : ""}${right ? " right" : ""}" data-mi="${ci}" ${out || right ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.mi[ci][0]}</button>`;
- });
+ let h = `<div class="panel"><div class="qq">${p.write ? "Write a short label for paragraph " + (i + 1) + ", like a heading in an outline." : "Label paragraph " + (i + 1) + ", like a heading in an outline. Pick one, or write your own."}</div>`;
+ if (work.phase === "proof") {
+  h += `<button class="ch right" disabled>${esc(work.lab)}</button>`;
+ } else {
+  if (!p.write) {
+   const ord = placed(p.lab.length, READ.id + ":p" + i, "ABCDE".indexOf(READ.pos[i]));
+   ord.forEach((ci, pos) => { const out = work.out.includes(ci); h += `<button class="ch${out ? " out" : ""}" data-mi="${ci}" ${out ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.lab[ci][0]}</button>`; });
+  }
+  h += `<div class="own"><input id="own" maxlength="40" autocomplete="off" spellcheck="false" placeholder="✏️ My label: 2 to 5 words" aria-label="Write your own label"><button class="go2" data-own="1">Use it</button></div>`;
+ }
  if (work.why) h += `<div class="why${work.good ? " good" : ""}">${work.why}</div>`;
- if (work.phase === "proof") h += `<div class="step">👆 Now tap the sentence in ¶${i + 1} that shows it.</div>`;
+ if (work.phase === "proof") h += `<div class="step">👆 Now tap the sentence in Paragraph ${i + 1} that shows it.</div>`;
  return h + `</div>`;
 }
 
 function bindRows(){
  document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { work = { out: [], phase: "mi", why: null, good: false, sOut: [], open: true }; render(); });
  document.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => pickMI(+b.dataset.mi, b));
+ document.querySelectorAll("[data-own]").forEach(b => b.onclick = ownLabel);
+ const oi = document.getElementById("own"); if (oi) oi.onkeydown = e => { if (e.key === "Enter") ownLabel(); };
  document.querySelectorAll(".sent.tap").forEach(s => s.onclick = () => pickProof(+s.dataset.p, +s.dataset.s, s));
  document.querySelectorAll(".proofpick").forEach(el => el.onclick = () => endProofPick(+(el.dataset.pp || el.dataset.note)));
 }
 
 function pickMI(ci, el){
  const p = PARAS[st.at];
- if (ci === 0) { work.phase = "proof"; work.why = p.mi[0][1]; work.good = true; render(); }
- else { work.out.push(ci); work.why = p.mi[ci][1]; work.good = false; render(); }
+ if (ci === 0) { work.phase = "proof"; work.lab = p.lab[0][0]; work.why = p.lab[0][1]; work.good = true; render(); }
+ else { work.out.push(ci); work.why = p.lab[ci][1]; work.good = false; render(); }
+}
+function ownLabel(){
+ const p = PARAS[st.at], inp = document.getElementById("own"); if (!inp) return;
+ const t = inp.value.trim().replace(/\s+/g, " "); if (!t) return;
+ if (labelOk(p, t)) { work.phase = "proof"; work.lab = t; work.why = "Good label! It names what Paragraph " + (st.at + 1) + " is about."; work.good = true; render(); return; }
+ work.tries = (work.tries || 0) + 1; work.good = false;
+ work.why = work.tries < 2 ? "Does that name what the WHOLE paragraph is about? Use a word the paragraph keeps talking about." : "Hint: this paragraph keeps talking about <b>" + p.keys[0] + "</b>. Try a label with that idea.";
+ render(); const again = document.getElementById("own"); if (again) { again.value = t; again.focus(); }
 }
 
 function pickProof(i, k, el){
  const p = PARAS[i];
  if (p.proof.includes(k)) {
-  st.notes[i] = { ev: k }; st.at = i + 1; work = { out: [], phase: "mi", why: null, good: false, sOut: [] }; save(); render();
+  st.notes[i] = { ev: k, lab: work.lab }; st.at = i + 1; work = { out: [], phase: "mi", why: null, good: false, sOut: [] }; save(); render();
   const next = document.getElementById("row" + st.at);
   if (next) next.scrollIntoView({ behavior: "smooth", block: "center" });
   else window.scrollTo({ top: 0, behavior: "smooth" });
@@ -345,14 +364,14 @@ function endNeedsProof(){ return st.endAt < READ.end.length && !ew.proofDone; }
 function endProofPick(n){
  if (!endNeedsProof()) return;
  const q = READ.end[st.endAt];
- if (q.proof.includes(n)) { ew.proofDone = true; litPara = n; ew.why = `Good, ¶${n} is a place to look. Now answer.`; ew.good = true; }
- else { ew.wrongP.push(n); ew.why = `Check your note for ¶${n}. Is the answer there? Try another paragraph.`; ew.good = false; }
+ if (q.proof.includes(n)) { ew.proofDone = true; litPara = n; ew.why = `Good, Paragraph ${n} is a place to look. Now answer.`; ew.good = true; }
+ else { ew.wrongP.push(n); ew.why = `Check your note for Paragraph ${n}. Is the answer there? Try another paragraph.`; ew.good = false; }
  render();
 }
 function renderEnd(){
  const box = document.getElementById("qside");
  if (st.endAt >= READ.end.length) {
-  box.innerHTML = `<div class="finish"><div class="big">🏆</div><h2>Case closed!</h2><p>You read a test-length article and checked the main idea of every paragraph. That's exactly what strong readers do on long passages.</p><button class="reset" id="again">Start this read over</button></div>`;
+  box.innerHTML = `<div class="finish"><div class="big">🏆</div><h2>Case closed!</h2><p>You read a test-length article and labeled every paragraph like an outline. That's exactly what strong readers do on long passages.</p><button class="reset" id="again">Start this read over</button></div>`;
   document.getElementById("again").onclick = () => { if (confirm("Start over and clear your notes?")) { st = fresh(); save(); litPara = null; render(); window.scrollTo(0, 0); } };
   return;
  }
