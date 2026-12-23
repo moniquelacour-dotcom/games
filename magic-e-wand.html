@@ -88,6 +88,14 @@ const UNI=P.get('unicorn')||'Glacier';
 document.getElementById('sub').textContent=UNI+"'s ice wand wakes up the vowels.";
 // [blend, rest-before-vowel, vowel, rest-after-vowel]  short word = blend+mid+v+end ; magic = +e
 const LEVELS=[
+ {words:[["sl","","i","m"],["gr","","i","p"],["sp","","i","t"],["sn","","i","p"],["gl","","a","d"],["pl","","u","m"]],
+  sents:["Moss <bl>sl</bl>id in the <me><bl>sl</bl>ime</me> by the <me><bl>gl</bl>ade</me>.","A <me><bl>pl</bl>ume</me> of <me><bl>sm</bl>oke</me> rose up <bl>fr</bl>om the hill.","<bl>Gr</bl>ip the rope and <me>take</me> a big <bl>st</bl>ep."]},
+ {words:[["sm","","o","k"],["br","","a","k"],["sn","","a","k"],["gr","","a","p"],["pl","","a","t"],["sk","","a","t"]],
+  sents:["A <me><bl>sn</bl>ake</me> hid by the <me><bl>gr</bl>ape</me> <me>vine</me>.","Luke put a <me><bl>pl</bl>ate</me> of <bl>cr</bl>isp <bl>br</bl>ead on the <bl>st</bl>ump.","Use the <me><bl>br</bl>ake</me> to <bl>st</bl>op the <me>bike</me>."]},
+ {words:[["gl","","i","d"],["str","","o","k"],["tr","","a","d"],["sh","","a","d"],["sw","","i","p"],["sp","","o","k"]],
+  sents:["Kate <me><bl>sp</bl>oke</me> to the <me>white</me> <me><bl>cr</bl>ane</me>.","June sat in the <me><bl>sh</bl>ade</me> of a <bl>gr</bl>and <bl>tr</bl>ee.","<me><bl>Gl</bl>ide</me> on the ice, then <me><bl>sw</bl>ipe</me> the <bl>fr</bl>ost away."]},
+ {words:[["fl","","u","t"],["pr","","u","n"],["br","","u","t"],["qu","","i","t"],["sh","","i","n"],["thr","","o","n"]],
+  sents:["Miss Rose <bl>pl</bl>ayed a <me><bl>fl</bl>ute</me> by the <bl>str</bl>eam.","The <bl>cr</bl>own will <me><bl>sh</bl>ine</me> on the <me><bl>thr</bl>one</me>.","It was <me><bl>qu</bl>ite</me> a <bl>tr</bl>ip to the <me><bl>pr</bl>ize</me> cave."]},
  {words:[["pl","","a","n"],["sl","","i","d"],["sp","","i","n"],["gl","","o","b"],["tw","","i","n"],["sl","","o","p"]],
   sents:["The <me><bl>pl</bl>ane</me> went up in the sky.","Jade <bl>sl</bl>id down the <bl>sl</bl>ope on the ice.","I can <bl>sp</bl>in like a <bl>sn</bl>ow<me>flake</me>."]},
  {words:[["str","","i","p"],["scr","","a","p"],["gr","","i","m"],["fl","","a","k"],["st","","o","n"],["br","","i","d"]],
@@ -95,9 +103,9 @@ const LEVELS=[
  {words:[["cr","","a","t"],["pr","","i","d"],["gr","","a","d"],["st","","a","t"],["sc","","o","p"],["tr","","i","b"]],
   sents:["The <bl>pr</bl>ize was a <bl>sh</bl>iny <bl>gl</bl>ass <me>cube</me>.","<bl>Bl</bl>aze <me>made</me> a <bl>gr</bl>eat <bl>fl</bl>ame.","<bl>Fr</bl>ost <me>froze</me> the <me>stone</me> <bl>br</bl>idge."]}
 ];
-// fix up magic e results that are real words
-const REAL={"plan":"plane","slid":"slide","spin":"spine","glob":"globe","twin":"twine","slop":"slope","strip":"stripe","scrap":"scrape","grim":"grime","flak":"flake","ston":"stone","brid":"bride","crat":"crate","prid":"pride","grad":"grade","stat":"state","scop":"scope","trib":"tribe"};
-const SAVE='magic-e-wand.v1';
+// silent e results
+const REAL={"slim":"slime","grip":"gripe","spit":"spite","snip":"snipe","glad":"glade","plum":"plume","smok":"smoke","brak":"brake","snak":"snake","grap":"grape","plat":"plate","skat":"skate","glid":"glide","strok":"stroke","trad":"trade","shad":"shade","swip":"swipe","spok":"spoke","flut":"flute","prun":"prune","brut":"brute","quit":"quite","shin":"shine","thron":"throne","plan":"plane","slid":"slide","spin":"spine","glob":"globe","twin":"twine","slop":"slope","strip":"stripe","scrap":"scrape","grim":"grime","flak":"flake","ston":"stone","brid":"bride","crat":"crate","prid":"pride","grad":"grade","stat":"state","scop":"scope","trib":"tribe"};
+const SAVE='magic-e-wand.v2';
 let st=JSON.parse(localStorage.getItem(SAVE)||'{"lvl":0,"total":0}');
 let wi=0,count=0,sents=[],si=0;
 const $=id=>document.getElementById(id);
@@ -113,7 +121,7 @@ function nextWord(){
   const L=LEVELS[st.lvl%LEVELS.length];
   if(wi>=L.words.length){si=0;showSent();return}
   const w=L.words[wi];
-  const shortIsReal=!['flak','ston','brid','crat','prid','stat','scop','trib'].includes(shortWord(w));
+  const shortIsReal=!['flak','ston','brid','crat','prid','stat','scop','trib','smok','brak','snak','grap','plat','skat','glid','strok','trad','shad','swip','spok','flut','prun','brut','thron'].includes(shortWord(w));
   $('roundLbl').textContent='Word '+(wi+1)+' of '+L.words.length;
   renderWord(w,false);setCount();
   $('tip').innerHTML=shortIsReal?'Glue the green blend. Read the <b>short</b> word.':'Glue the green blend. Read the sounds (it\'s a pretend word).';
