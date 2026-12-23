@@ -127,9 +127,9 @@ function drawBreak(){
 function breakDays(){ var out=[], x=new Date(BREAK.from+"T12:00:00"); while(iso(x)<=BREAK.to){ out.push(iso(x)); x.setDate(x.getDate()+1); } return out; }
 
 function draw(){
-  if(onBreak()) return drawBreak();
   var app = document.getElementById("app");
-  if(!PLAN){ app.innerHTML = '<h1>🏡 My Week</h1>'+alphaBadge()+'<div class="empty" style="margin-top:16px"><div style="font-size:46px">🗓️</div><h2>Your plan is on its way</h2><p>You and your coach are designing it together. Once it’s locked in, it shows up right here.</p></div>'; return; }
+  if(!PLAN){ app.innerHTML = '<h1>🏡 My Week</h1><div class="empty" style="margin-top:16px"><div style="font-size:46px">🗓️</div><h2>Coming soon!</h2><p>This will be designed in our one-on-one coaching call:</p><p style="font-size:20px;font-weight:700;margin-top:6px">Tuesday, December 29 · 10:00 Eastern</p></div>'; return; }
+  if(onBreak()) return drawBreak();
   var blocks = PLAN.days[view], k = dateKey(view), done = D.done[k] || [];
   var subj = blocks.filter(function(b){ return b.k==="subj"; }), n = subj.filter(function(b){ return done.indexOf(b.id)>=0; }).length;
   var all = subj.length && n===subj.length;
