@@ -75,7 +75,7 @@ body.qmode .qside{display:block}
  body.qmode .qside{position:sticky;top:auto;bottom:0;max-height:55vh;order:-1;top:8px}
 }
 @media (max-width:760px){.row{grid-template-columns:1fr}.note{order:2}}
-.own{display:flex;gap:8px;margin-top:8px}.own input{flex:1;min-width:0;font:inherit;font-size:17px;padding:8px 10px;border:3px solid #e6dcf7;border-radius:12px}.own input:focus{outline:none;border-color:#7c4dff}.go2{background:#7c4dff;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px}
+.own{display:flex;gap:8px;margin-top:8px;align-items:flex-end}.own textarea{resize:none;overflow:hidden;line-height:1.4;font-family:inherit}.own input,.own textarea{flex:1;min-width:0;font:inherit;font-size:17px;padding:8px 10px;border:3px solid #e6dcf7;border-radius:12px}.own input:focus,.own textarea:focus{outline:none;border-color:#7c4dff}.go2{background:#7c4dff;color:#fff;font-weight:800;border-radius:12px;padding:8px 14px}
 .done{font-size:18px}
 /* 22 Dec: 2-minute paragraph clock, cheers, case break */
 .clock{position:fixed;right:16px;bottom:16px;z-index:40;background:#fff;border:3px solid var(--accent);border-radius:999px;padding:6px 16px;font-weight:800;font-size:18px;box-shadow:0 6px 18px rgba(60,20,90,.15);display:flex;align-items:center;gap:10px}
@@ -88,6 +88,10 @@ body.qmode .qside{display:block}
 .casebreak .card{background:#fffaf2;border:4px solid #ffd166;border-radius:24px;padding:22px 26px;text-align:center;max-width:420px}
 .casebreak .big{font-size:56px}.casebreak a{display:inline-block;margin-top:10px;background:#ffb703;color:#2a1b3d;font-weight:800;border-radius:999px;padding:10px 22px;text-decoration:none}
 .ask.jump{cursor:pointer;opacity:.8}
+.menu h1{font-size:28px;margin:4px 0 4px}.menu .lead{margin:0 0 14px;color:var(--ink2)}
+.case{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;border:3px solid #f3d9a6;border-radius:20px;padding:16px 18px;margin-bottom:12px;transition:transform .15s,border-color .15s}
+.case:hover{transform:translateY(-2px);border-color:#7c4dff}.case .ic{font-size:44px;line-height:1}.case b{display:block;font-size:21px}.case small{display:block;font-size:16px;color:var(--ink2)}.case .st{margin-left:auto;font-size:15px;font-weight:800;white-space:nowrap;background:var(--accent-s);color:var(--accent);border-radius:999px;padding:4px 12px}.case .st.done{background:var(--good-s);color:var(--good)}
+.tomenu{font-weight:800;font-size:16px;background:#fff;border:3px solid #e6dcf7;border-radius:999px;padding:4px 14px;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -95,7 +99,7 @@ body.qmode .qside{display:block}
  <div class="clock" id="clock" style="display:none" aria-live="off"></div>
  <div class="top">
   <div class="brand">Bureau Big Read<small>One long case file, one paragraph at a time</small></div>
-  <div class="shoes" id="shoes" title="Carrots"></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="tomenu" id="tomenu">📂 Passages</button><div class="shoes" id="shoes" title="Carrots"></div></div>
  </div>
  <div class="how" id="how"><div class="pony">🐇</div><p>Long reads are like a big case: a good detective stops to take notes. After <b>each paragraph</b>, give it a short <b>label</b>, like a heading in an outline: <b>what is this paragraph about?</b> Pick one or write your own, then tap the sentence that proves it. Your labels stay beside the article, so you can scan them like an outline.</p></div>
  <div class="layout">
@@ -108,8 +112,10 @@ body.qmode .qside{display:block}
    Built from the 21 Dec recipe: her unpassed Alpha Read lessons are muscles (voluntary vs involuntary),
    and her quiz traps are flipped two-part answers, true details from the same paragraph, and reversed directions.
    mi: RIGHT FIRST. proof: 0-based sentence indexes. end proof: 1-based paragraph numbers. */
-const READ = {
+const READ_MUSCLES = {
  id: "rabbit-muscles-v1",
+ menu: "🐇",
+ blurb: "Voluntary and involuntary muscles: how a rabbit moves",
  title: "How a Rabbit's Muscles Keep It Moving",
  kind: "Informational article",
  sections: [
@@ -253,15 +259,274 @@ const READ = {
         ["The brain sends a message down the nerves to the legs.", "That's how voluntary muscles get their orders (paragraph 2)."]] },
  ]
 };
-if (typeof module !== "undefined") module.exports = READ;
+/* Two new Big Reads for her two other unpassed Alpha Read G3 lessons (21 Dec sweep):
+   Mighty Waters (Amazon and Congo) 5/10, Latitude and Longitude 7/10.
+   Same traps as her quizzes: flipped two-part compare answers, reversed directions,
+   true details from the same paragraph, heading / section-order questions, author's comparisons read literally.
+   proof: 0-based sentence indexes. end proof: 1-based paragraph numbers. labels: RIGHT FIRST. */
+const READ_RIVERS = {
+ id: "two-rivers-v1",
+ menu: "🏞️",
+ blurb: "The Amazon and the Congo: two giant rivers, alike and different",
+ title: "Two Mighty Rivers: The Amazon and the Congo",
+ kind: "Informational article",
+ sections: [
+  { h: null, paras: [
+   { s: ["Two of the biggest rivers on Earth flow on opposite sides of the Atlantic Ocean.",
+         "The Amazon runs across South America, and the Congo runs across Africa.",
+         "Both rivers carry giant amounts of water through steamy rainforests near the equator.",
+         "They are alike in many ways, but each one is also special in its own way."],
+     proof: [2, 3] },
+  ]},
+  { h: "The Amazon: The River With the Most Water", paras: [
+   { s: ["The Amazon begins high in the Andes Mountains of Peru, as tiny streams of melting snow and rain.",
+         "As it flows east across Brazil, more than a thousand smaller rivers join it.",
+         "By the time it reaches the Atlantic Ocean, the Amazon carries more water than any other river in the world.",
+         "About one out of every five buckets of river water that flows into the world's oceans comes from the Amazon."],
+     proof: [2, 3] },
+   { s: ["The Amazon pushes so much water into the ocean that it changes the sea.",
+         "Its fresh water pours out like water from a giant fire hose.",
+         "Long ago, sailors far out at sea were surprised to find they could drink the water around their ship.",
+         "They were tasting the Amazon, still fresh, miles from land."],
+     proof: [0, 1] },
+   { s: ["The Amazon also floods its forest every year.",
+         "During the rainy season, the river rises as much as 30 feet and spills far into the trees.",
+         "For months, fish swim between the tree trunks, and people travel through the forest by canoe.",
+         "When the dry season comes, the water drains back into the river."],
+     proof: [0, 1] },
+  ]},
+  { h: "The Congo: The Deepest River", paras: [
+   { s: ["The Congo River flows through the middle of Africa.",
+         "It is shorter than the Amazon, but it holds a different record: it is the deepest river in the world.",
+         "In some places, it is more than 700 feet deep.",
+         "That is deep enough to hide a 60-story building under the water."],
+     proof: [1, 2] },
+   { s: ["The Congo also has an unusual shape.",
+         "It curves north, crosses the equator, swings west, and then crosses the equator again on its way to the ocean.",
+         "From above, its path looks like a giant upside-down letter U.",
+         "It is the only major river in the world that crosses the equator twice."],
+     proof: [1, 3] },
+   { s: ["Because it crosses the equator twice, the Congo stays full all year long.",
+         "North and south of the equator, the rainy seasons come at different times.",
+         "So when one part of the river is in its dry season, another part is getting heavy rain.",
+         "The river almost never runs low."],
+     proof: [0, 2] },
+  ]},
+  { h: "Highways of Water", paras: [
+   { s: ["For the people who live along them, both rivers work like highways.",
+         "There are very few roads through the thick rainforests.",
+         "So boats carry people, food, and goods from town to town.",
+         "Large boats can travel thousands of miles up the Amazon, deep into the rainforest."],
+     proof: [0, 2] },
+   { s: ["The Congo is harder to travel all the way.",
+         "Near the ocean, the river crashes down a long set of rapids and waterfalls called Livingstone Falls.",
+         "Boats coming in from the sea cannot get past them.",
+         "That is why goods often travel part of the way by boat and part of the way by train."],
+     proof: [1, 2] },
+  ]},
+  { h: "Alike and Different", paras: [
+   { s: ["So how do these two mighty rivers compare?",
+         "Both flow through rainforests near the equator, and both pour into the Atlantic Ocean.",
+         "The Amazon carries the most water, while the Congo is the deepest.",
+         "Each river is a giant, but each one is a giant in its own way."],
+     proof: [1, 2, 3] },
+  ]},
+ ],
+ labels: [
+  {"lab":[["Two giant rivers compared","Yes! The paragraph sets up two rivers that are alike AND different."],["The Atlantic Ocean","True detail, but the paragraph is about the two rivers."],["Rivers in cold, icy places","Flipped! Both run through steamy rainforests near the equator."],["Pink river dolphins","That isn't in this paragraph at all."]],"keys":["river","both","two","compare","alike","amazon","congo"]},
+  {"lab":[["The river with most water","Yes! More water than any other river in the world."],["Melting snow in the mountains","True, but that's where it starts. What's special about the Amazon here?"],["Flowing west into Peru","Reversed! It starts in Peru and flows EAST to the ocean."],["The longest river on Earth","The paragraph never says longest. Check sentence 3."]],"keys":["most water","more water","water","biggest","largest","amount","most"]},
+  {"write":true,"lab":[["River water changes the sea",""]],"keys":["ocean","sea","fresh","pour","hose","push","salt","drink"]},
+  {"lab":[["The yearly flood","Yes! Every rainy season the river spills into the forest."],["Canoe trips","One detail. Why are people in canoes between the trees?"],["Water drains in the rain","Flipped! The water drains in the DRY season."],["Fish that climb trees","The fish swim between the trunks when the forest is underwater."]],"keys":["flood","rainy","rise","spill","high water","underwater"]},
+  {"lab":[["The deepest river","Yes! More than 700 feet deep in places."],["The middle of Africa","True, but that's where it is. What record does it hold?"],["Longer than the Amazon","Flipped! Sentence 2 says it is SHORTER."],["Buildings in the river","\"Deep enough to hide a building\" helps you picture the depth. No buildings are there."]],"keys":["deep","deepest","depth"]},
+  {"write":true,"lab":[["Crosses the equator twice",""]],"keys":["equator","twice","curve","shape","bend","path","cross","letter"]},
+  {"lab":[["Full all year long","Yes! Rain always falls on some part of it."],["Heavy rain","One detail. What does the rain do for the river?"],["Low in the dry season","Flipped! Sentence 4 says it almost never runs low."],["Rain at the same time","Flipped! The rainy seasons come at DIFFERENT times."]],"keys":["full","all year","steady","rain","season","never low","year"]},
+  {"lab":[["Rivers used as roads","Yes! Boats carry people and goods where there are no roads."],["Towns in the rainforest","True detail. How do people get between those towns?"],["Roads through the forest","Flipped! There are very FEW roads."],["Cars driving on rivers","\"Like highways\" is a comparison. Boats travel on them, not cars."]],"keys":["road","highway","boat","travel","transport","ship","carry"]},
+  {"write":true,"lab":[["Waterfalls block the boats",""]],"keys":["falls","waterfall","rapid","block","hard","can't","cannot","train","stop","livingstone"]},
+  {"lab":[["Alike and different","Yes! Both are giants, each in its own way."],["The Atlantic Ocean","True detail, but it's only one way they're alike."],["Most water in the Congo","Flipped! The AMAZON has the most water; the Congo is deepest."],["Two rivers in Africa","Flipped! Only the Congo is in Africa."]],"keys":["alike","different","both","compare","same","giant","two"]},
+ ],
+ pos: "CABDBACADB", endPos: "BDACDAB",
+ end: [
+  { q: "Which sentence best states the central idea of the article?", proof: [1, 10],
+    c: [["The Amazon and the Congo are both giant rivers, but each is special in its own way.", "Yes! Your notes on every section add up to this."],
+        ["The Amazon begins as tiny streams of melting snow and rain high in the Andes Mountains of Peru.", "True detail from paragraph 2, not the whole article."],
+        ["The Congo River crashes down a long set of rapids and waterfalls before it reaches the ocean.", "True detail from paragraph 9, not the whole article."],
+        ["During the rainy season, people paddle canoes between the trees of the flooded Amazon forest.", "True detail from paragraph 4, not the whole article."]] },
+  { q: "According to the text, how is the Congo different from the Amazon?", proof: [2, 5],
+    c: [["The Congo is the deepest river, but the Amazon carries the most water.", "Yes! Both halves match paragraphs 2 and 5."],
+        ["The Amazon is the deepest river, but the Congo carries the most water.", "Flipped! Check both halves against paragraphs 2 and 5."],
+        ["The Congo is longer than the Amazon, but it carries much less water.", "Paragraph 5 says the Congo is SHORTER than the Amazon."],
+        ["The Congo flows into the Atlantic Ocean, but the Amazon flows into a different ocean.", "Paragraph 10: BOTH pour into the Atlantic."]] },
+  { q: "Under which heading would a reader find out why boats from the sea cannot travel all the way up the Congo?", proof: [9],
+    c: [["Highways of Water", "Yes! Paragraph 9 is under it: Livingstone Falls."],
+        ["The Congo: The Deepest River", "That section is about the Congo's depth, shape and steady water. Scan the next heading."],
+        ["The Amazon: The River With the Most Water", "That section is about the Amazon, not the Congo."],
+        ["Alike and Different", "That section compares the two rivers at the end."]] },
+  { q: "In paragraph 3, the author says the Amazon's water pours out \"like water from a giant fire hose.\" What does this comparison help the reader understand?", proof: [3],
+    c: [["The river pushes a huge amount of water hard into the sea.", "Yes! So much water, so fast, that it stays fresh far out at sea."],
+        ["Firefighters fill their trucks with water from the Amazon River.", "The fire hose is a comparison. No firefighters are in the article."],
+        ["The end of the Amazon gets narrow and thin, just like a hose.", "A fire hose is about lots of water, fast. Check paragraph 3."],
+        ["The water at the end of the Amazon is very hot from the sun.", "The paragraph is about how much water, not how hot."]] },
+  { q: "How is this selection mostly organized?", proof: [2, 5, 8, 10],
+    c: [["First the Amazon, then the Congo, then how people use both and how they compare.", "Yes! Scan the headings and your notes from top to bottom."],
+        ["First the Congo, then the Amazon, then how people use both and how they compare.", "Reversed! Which river comes first? Scan the headings."],
+        ["By following one boat trip down a river from early in the morning until late at night.", "There is no boat trip in time order. Scan the headings."],
+        ["By describing a problem with rivers and then giving a solution to it.", "Scan your notes: each section is about a river or a way they compare."]] },
+  { q: "In paragraph 7, the author says the Congo \"almost never runs low.\" What does runs low mean?", proof: [7],
+    c: [["Has very little water in it", "Yes! Rain always fills some part of it, so it stays full."],
+        ["Flows slowly down a hill", "Look at sentence 1: the paragraph is about staying FULL."],
+        ["Flows close to the ground", "All rivers flow on the ground. What is the opposite of staying full?"],
+        ["Gets deeper than any other river", "Deep is paragraph 5. Here it's about how much water."]] },
+  { q: "Which TWO details show how the Amazon and the Congo are alike? Pick two.", proof: [1, 10], pick2: true,
+    c: [["Both flow through rainforests near the equator.", "Yes! Paragraph 10 says both."],
+        ["Both pour into the Atlantic Ocean.", "Yes! That's the same for both."],
+        ["Both cross the equator two times.", "Only the Congo crosses twice (paragraph 6)."],
+        ["Both are more than 700 feet deep.", "Only the Congo is that deep (paragraph 5)."],
+        ["Both have waterfalls that stop ships from the sea.", "Only the Congo has Livingstone Falls (paragraph 9)."]] },
+ ]
+};
+
+const READ_GLOBE = {
+ id: "globe-lines-v1",
+ menu: "🧭",
+ blurb: "Latitude and longitude: the lines that give every place an address",
+ title: "Lines Around the Globe",
+ kind: "Informational article",
+ sections: [
+  { h: null, paras: [
+   { s: ["Imagine trying to tell a friend exactly where to find one tiny island in the middle of the ocean.",
+         "There are no street signs in the sea!",
+         "To solve this problem, mapmakers drew imaginary lines around the globe.",
+         "These lines work together to give every place on Earth its own address."],
+     proof: [2, 3] },
+  ]},
+  { h: "Lines of Latitude", paras: [
+   { s: ["Lines of latitude run across the globe from east to west, like the rungs of a ladder.",
+         "They never touch each other, so they are also called parallels.",
+         "Even though they run side to side, they measure how far north or south a place is."],
+     proof: [0, 2] },
+   { s: ["The most famous line of latitude is the equator.",
+         "It wraps around the middle of Earth, exactly halfway between the North Pole and the South Pole.",
+         "The equator is numbered 0 degrees.",
+         "The numbers go up as you move toward either pole, all the way to 90 degrees at each pole."],
+     proof: [1, 2] },
+   { s: ["The equator also splits Earth into two halves, called hemispheres.",
+         "Everything north of it is in the Northern Hemisphere, and everything south of it is in the Southern Hemisphere.",
+         "The United States is in the Northern Hemisphere, and Australia is in the Southern Hemisphere.",
+         "When it is summer in the north, it is winter in the south."],
+     proof: [0, 1] },
+  ]},
+  { h: "Lines of Longitude", paras: [
+   { s: ["Lines of longitude run the other way, from the North Pole to the South Pole.",
+         "They are also called meridians.",
+         "Unlike lines of latitude, they are not parallel.",
+         "They are far apart at the equator and come together at the poles, like the sections of an orange."],
+     proof: [0, 3] },
+   { s: ["Longitude needed a starting line, just as latitude has the equator.",
+         "In 1884, leaders from many countries agreed to start at a line running through Greenwich, England.",
+         "This line is called the Prime Meridian, and it is numbered 0 degrees.",
+         "Lines of longitude are numbered east and west of it, up to 180 degrees."],
+     proof: [1, 2] },
+   { s: ["Finding longitude was once a giant problem for sailors.",
+         "They could figure out their latitude by measuring how high the sun or the North Star was in the sky.",
+         "But to find longitude, they needed to know the exact time back home, and ship clocks were not accurate at sea.",
+         "In the 1700s, a clockmaker named John Harrison built a clock that kept good time on a rocking ship, and sailors could finally find their longitude."],
+     proof: [0, 3] },
+  ]},
+  { h: "Putting the Lines Together", paras: [
+   { s: ["Lines of latitude and longitude cross each other to make a grid, like streets in a town that meet at corners.",
+         "Every place on Earth sits where one line of latitude meets one line of longitude.",
+         "To write a location, you give the latitude first and the longitude second."],
+     proof: [0, 1] },
+   { s: ["For example, Washington, D.C., is at about 39 degrees north and 77 degrees west.",
+         "The 39 degrees north tells you it is 39 degrees north of the equator.",
+         "The 77 degrees west tells you it is 77 degrees west of the Prime Meridian.",
+         "With just those two numbers, a pilot or a sailor could find the city on any map."],
+     proof: [0, 3] },
+  ]},
+  { h: "Why the Lines Matter", paras: [
+   { s: ["Today, phones and cars use these same lines.",
+         "A GPS gets signals from satellites, turns them into a latitude and a longitude, and shows you a dot on a map.",
+         "The lines are imaginary, but they help real people find their way every day."],
+     proof: [1, 2] },
+  ]},
+ ],
+ labels: [
+  {"lab":[["Lines give places addresses","Yes! Imaginary lines solve the where-is-it problem."],["No street signs at sea","True detail. What did mapmakers do about it?"],["Real lines on the ground","Flipped! Sentence 3 says the lines are IMAGINARY."],["A tiny island far out at sea","One example. What helps you find it?"]],"keys":["line","address","imaginary","find","place","locat","map"]},
+  {"lab":[["Latitude lines go across","Yes! Side to side, never touching, measuring north and south."],["Rungs on a ladder","That's the author's comparison. What is it about?"],["Lines that meet at the poles","Flipped! Latitude lines NEVER touch."],["Measuring east and west","Flipped! Sentence 3: they measure north or SOUTH."]],"keys":["latitude","across","parallel","sideways","side to side","east to west","rung","ladder"]},
+  {"write":true,"lab":[["The equator in the middle",""]],"keys":["equator","middle","zero","halfway","center"]},
+  {"lab":[["North and south halves","Yes! The equator splits Earth into two hemispheres."],["Summer and winter","True detail. What does the equator split Earth into?"],["East and west halves","Flipped! North and SOUTH of the equator."],["Summer and winter seasons","True detail from sentence 4. What does the equator split Earth into?"]],"keys":["hemisphere","half","halves","north and south","northern","southern","split"]},
+  {"lab":[["Longitude: pole to pole","Yes! Meridians run pole to pole and meet at the poles."],["Slices of an orange","That's the author's comparison. What is it helping you picture?"],["Lines that never, ever meet","Flipped! These lines come TOGETHER at the poles."],["Running east to west","Reversed! Longitude runs north to south, pole to pole."]],"keys":["longitude","pole","meridian","up and down","north to south","orange","meet"]},
+  {"write":true,"lab":[["The Prime Meridian",""]],"keys":["prime","meridian","greenwich","england","start","zero","starting"]},
+  {"lab":[["Sailors' longitude problem","Yes! Hard to find until Harrison's clock."],["The North Star","True, but that's how they found LATITUDE."],["Latitude was the hardest part","Flipped! Latitude was easy; LONGITUDE was the problem."],["Clocks that rock","The ship rocked; the clock kept good time anyway."]],"keys":["sailor","clock","time","problem","hard","harrison","ship"]},
+  {"lab":[["Lines cross in a grid","Yes! Every place sits where two lines meet."],["Streets in a town","That's the comparison. What do the lines make?"],["Longitude goes first","Flipped! Latitude first, longitude second."],["Lines that never cross","Flipped! They cross to make a grid."]],"keys":["grid","cross","together","meet","both","corner","location"]},
+  {"write":true,"lab":[["An address with two numbers",""]],"keys":["washington","d c","example","address","number","city","coordinate","degree"]},
+  {"lab":[["Lines still help today","Yes! GPS uses them every day."],["Satellites in space","True detail. What do the satellites help with?"],["Real painted lines","Flipped! The lines are imaginary."],["Only for sailors long ago","Flipped! Phones and cars use them TODAY."]],"keys":["today","gps","phone","help","still","find","way","satellite","now"]},
+ ],
+ pos: "DBACAABCAD", endPos: "ACBDCBA",
+ end: [
+  { q: "Which sentence best states the central idea of the article?", proof: [1, 10],
+    c: [["Lines of latitude and longitude work together to give every place on Earth an address.", "Yes! Your notes on every section add up to this."],
+        ["A clockmaker named John Harrison built a clock that kept very good time on a rocking ship.", "True detail from paragraph 7, not the whole article."],
+        ["The equator splits Earth into two halves called the Northern and Southern Hemispheres.", "True detail from paragraph 4, not the whole article."],
+        ["A GPS gets signals from satellites in space and then shows you a small dot on a map.", "True detail from paragraph 10, not the whole article."]] },
+  { q: "According to the text, how are lines of latitude different from lines of longitude?", proof: [2, 5],
+    c: [["Latitude lines go across and never meet, but longitude lines meet at the poles.", "Yes! Both halves match paragraphs 2 and 5."],
+        ["Longitude lines go across and never meet, but latitude lines meet at the poles.", "Flipped! Check both halves against paragraphs 2 and 5."],
+        ["Latitude lines measure east and west, but longitude lines measure north and south.", "Reversed! Paragraph 2: latitude measures north or south."],
+        ["Latitude lines are real lines on the ground, but longitude lines are imaginary.", "Paragraph 1: ALL of the lines are imaginary."]] },
+  { q: "Under which heading would a reader learn how sailors finally found their longitude?", proof: [7],
+    c: [["Lines of Longitude", "Yes! Paragraph 7 is under it: Harrison's clock."],
+        ["Lines of Latitude", "That section is about lines that go across and the equator."],
+        ["Putting the Lines Together", "That section is about the grid and writing an address."],
+        ["Why the Lines Matter", "That section is about GPS today."]] },
+  { q: "In paragraph 2, the author says lines of latitude are \"like the rungs of a ladder.\" What does this comparison help the reader understand?", proof: [2],
+    c: [["The lines go straight across, one above another, and never touch.", "Yes! Like rungs: across, stacked, never meeting."],
+        ["People can climb all the way up the globe by using the lines as steps.", "The ladder is a comparison. Nobody climbs the lines."],
+        ["The lines run up and down the globe from one pole to the other.", "That's longitude. Rungs go ACROSS a ladder."],
+        ["The lines get closer and closer together until they all meet.", "That's longitude too. Latitude lines never touch."]] },
+  { q: "How is this selection mostly organized?", proof: [2, 5, 8, 10],
+    c: [["First latitude, then longitude, then how they work together and help today.", "Yes! Scan the headings and your notes from top to bottom."],
+        ["First longitude, then latitude, then how they work together and help today.", "Reversed! Which kind of line comes first? Scan the headings."],
+        ["By telling the story of one sailor's whole trip, from the very start to the very end.", "Only one paragraph is about sailors. Scan the headings."],
+        ["By comparing an old map of the world with a new map from today.", "There are no two maps. Scan your notes."]] },
+  { q: "In paragraph 2, lines of latitude are called parallels. What does parallels mean?", proof: [2],
+    c: [["Lines side by side that never touch", "Yes! Sentence 2: they never touch, so they're parallels."],
+        ["Lines that come together at the poles", "That's longitude (paragraph 5)."],
+        ["Lines painted on the ground", "All the lines are imaginary (paragraph 1)."],
+        ["Lines that measure east and west", "Latitude measures north and south (paragraph 2)."]] },
+  { q: "Which TWO details are true about the Prime Meridian? Pick two.", proof: [6], pick2: true,
+    c: [["It runs through Greenwich, England.", "Yes! Paragraph 6, sentence 2."],
+        ["It is numbered 0 degrees.", "Yes! It's the starting line for longitude."],
+        ["It wraps around the middle of Earth.", "That's the equator (paragraph 3)."],
+        ["It splits Earth into north and south halves.", "That's the equator too (paragraph 4)."],
+        ["It was chosen by John Harrison.", "Harrison built a clock. Leaders from many countries chose it in 1884."]] },
+ ]
+};
+
+const READS = [READ_MUSCLES, READ_RIVERS, READ_GLOBE];
+const CUR = "bigread:current";
+let MENU = false;
+const READ = (() => {
+ let id = null; try { id = new URLSearchParams(location.search).get("read") || localStorage.getItem(CUR); } catch(e){}
+ const r = READS.find(x => x.id === id);
+ if (!r) { MENU = true; return READS[0]; }
+ try { localStorage.setItem(CUR, r.id); } catch(e){}
+ return r;
+})();
+function pickRead(id){ try { localStorage.setItem(CUR, id); } catch(e){} location.href = location.pathname; }
+function toMenu(){ try { localStorage.removeItem(CUR); } catch(e){} location.href = location.pathname; }
+
 
 </script>
 <script>
 const KEY = "bigread:" + READ.id;
 const LET = "ABCDE";
 // flatten paragraphs with numbers
+READ_MUSCLES.labels = READ_MUSCLES.labels || null;
 const PARAS = []; READ.sections.forEach(sec => sec.paras.forEach(p => PARAS.push(p)));
-const LABELS = [{"lab":[["Muscles always at work","Yes! Still or racing, the muscles are working."],["The quick zigzag escape","That's one detail. What do the last sentences say about BOTH the stillness and the speed?"],["Tired rabbit muscles","Look again: the muscles work even when the rabbit sits still."],["Long, strong back legs","That's from a later paragraph."]],"keys":["muscle"]},{"lab":[["Muscles it controls","Yes! Voluntary muscles do what the rabbit decides."],["Messages in the nerves","True, but that's one step. What kind of muscle is this paragraph about?"],["The heart muscle","Flipped! The heart works on its own. That's a later section."],["Wiggly rabbit noses","Just one example. What do hopping, digging and nose-wiggling have in common?"]],"keys":["voluntary","control","choose","choice","decide","order"]},{"write":true,"lab":[["Muscles work in pairs",""]],"keys":["pair","partner","pull","push","two muscle","turns","team","seesaw","one thing"]},{"lab":[["Legs built to jump","Yes! Springy thigh muscles power long jumps."],["Foxes and hawks","That's why the jumps matter. What gives the rabbit its jump?"],["Strong front legs","Flipped! The BACK legs are the strong ones."],["Real metal springs inside","\"Like springs\" is a comparison. The muscles aren't metal."]],"keys":["jump","leap","hop","leg","thigh","spring"]},{"lab":[["Zigzag turns to escape","Yes! Sharp turns are the other half of the escape plan."],["How fast hungry foxes run","One detail. What does the rabbit DO about it?"],["Running in a line","Reversed! The rabbit turns again and again."],["Only running fast","Running is only HALF of the plan."]],"keys":["zigzag","zig","turn","twist","escape","dodge"]},{"write":true,"lab":[["Exercise keeps muscles strong",""]],"keys":["strong","exercise","practice","active","weak","move","workout","use"]},{"lab":[["The heart works alone","Yes! The heart is an involuntary muscle: it never needs a choice."],["200 beats a minute","True, but it's one number. What KIND of muscle is the heart?"],["A heart she controls","Flipped! The rabbit doesn't choose when its heart beats."],["A heart that rests at night","Look again: it keeps beating, even during sleep."]],"keys":["heart","involuntary","on its own","alone","automatic","beat"]},{"lab":[["Muscles that move food","Yes! Squeezing muscles move food along by themselves."],["Tough grass and hay","True detail. Why does the author tell you about the muscles?"],["Squeezing on purpose","Flipped! The rabbit never has to think about it."],["Food that looks like toothpaste","\"Like toothpaste\" compares the squeezing, not how the food looks."]],"keys":["food","stomach","digest","squeez","intestin","gut","belly","tummy"]},{"write":true,"lab":[["The breathing muscle",""]],"keys":["breath","breathing","diaphragm","lung","sniff","both ways"]},{"lab":[["Both kinds together","Yes! The ending puts both kinds of muscles together."],["Choices keep it alive","Flipped! Choices are voluntary; staying alive is involuntary."],["Resting in the grass","The muscles never really stop. What's the big idea?"],["Zigzag runs across fields","That's from the \"Built to Jump\" section."]],"keys":["both","together","two kind","all","voluntary","involuntary","teamwork"]}];
+const LABELS_MUSCLES = [{"lab":[["Muscles always at work","Yes! Still or racing, the muscles are working."],["The quick zigzag escape","That's one detail. What do the last sentences say about BOTH the stillness and the speed?"],["Tired rabbit muscles","Look again: the muscles work even when the rabbit sits still."],["Long, strong back legs","That's from a later paragraph."]],"keys":["muscle"]},{"lab":[["Muscles it controls","Yes! Voluntary muscles do what the rabbit decides."],["Messages in the nerves","True, but that's one step. What kind of muscle is this paragraph about?"],["The heart muscle","Flipped! The heart works on its own. That's a later section."],["Wiggly rabbit noses","Just one example. What do hopping, digging and nose-wiggling have in common?"]],"keys":["voluntary","control","choose","choice","decide","order"]},{"write":true,"lab":[["Muscles work in pairs",""]],"keys":["pair","partner","pull","push","two muscle","turns","team","seesaw","one thing"]},{"lab":[["Legs built to jump","Yes! Springy thigh muscles power long jumps."],["Foxes and hawks","That's why the jumps matter. What gives the rabbit its jump?"],["Strong front legs","Flipped! The BACK legs are the strong ones."],["Real metal springs inside","\"Like springs\" is a comparison. The muscles aren't metal."]],"keys":["jump","leap","hop","leg","thigh","spring"]},{"lab":[["Zigzag turns to escape","Yes! Sharp turns are the other half of the escape plan."],["How fast hungry foxes run","One detail. What does the rabbit DO about it?"],["Running in a line","Reversed! The rabbit turns again and again."],["Only running fast","Running is only HALF of the plan."]],"keys":["zigzag","zig","turn","twist","escape","dodge"]},{"write":true,"lab":[["Exercise keeps muscles strong",""]],"keys":["strong","exercise","practice","active","weak","move","workout","use"]},{"lab":[["The heart works alone","Yes! The heart is an involuntary muscle: it never needs a choice."],["200 beats a minute","True, but it's one number. What KIND of muscle is the heart?"],["A heart she controls","Flipped! The rabbit doesn't choose when its heart beats."],["A heart that rests at night","Look again: it keeps beating, even during sleep."]],"keys":["heart","involuntary","on its own","alone","automatic","beat"]},{"lab":[["Muscles that move food","Yes! Squeezing muscles move food along by themselves."],["Tough grass and hay","True detail. Why does the author tell you about the muscles?"],["Squeezing on purpose","Flipped! The rabbit never has to think about it."],["Food that looks like toothpaste","\"Like toothpaste\" compares the squeezing, not how the food looks."]],"keys":["food","stomach","digest","squeez","intestin","gut","belly","tummy"]},{"write":true,"lab":[["The breathing muscle",""]],"keys":["breath","breathing","diaphragm","lung","sniff","both ways"]},{"lab":[["Both kinds together","Yes! The ending puts both kinds of muscles together."],["Choices keep it alive","Flipped! Choices are voluntary; staying alive is involuntary."],["Resting in the grass","The muscles never really stop. What's the big idea?"],["Zigzag runs across fields","That's from the \"Built to Jump\" section."]],"keys":["both","together","two kind","all","voluntary","involuntary","teamwork"]}];
+READ_MUSCLES.labels = LABELS_MUSCLES;
+const LABELS = READ.labels;
 PARAS.forEach((p, i) => Object.assign(p, LABELS[i]));
 function esc(t){ return String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function labelOk(p, t){ const v = " " + t.toLowerCase().replace(/[^a-z' ]/g, " ").replace(/\s+/g, " ") + " "; return p.keys.some(k => v.includes(" " + k)); }
@@ -327,7 +592,7 @@ function panel(p, i){
    const ord = placed(p.lab.length, READ.id + ":p" + i, "ABCDE".indexOf(READ.pos[i]));
    ord.forEach((ci, pos) => { const out = work.out.includes(ci); h += `<button class="ch${out ? " out" : ""}" data-mi="${ci}" ${out ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.lab[ci][0]}</button>`; });
   }
-  h += `<div class="own"><input id="own" maxlength="40" autocomplete="off" spellcheck="false" placeholder="✏️ My label: 2 to 5 words" aria-label="Write your own label"><button class="go2" data-own="1">Use it</button></div>`;
+  h += `<div class="own"><textarea id="own" rows="2" autocomplete="off" spellcheck="false" placeholder="✏️ My label: write it your way" aria-label="Write your own label"></textarea><button class="go2" data-own="1">Use it</button></div>`;
  }
  if (work.why) h += `<div class="why${work.good ? " good" : ""}">${work.why}</div>`;
  if (work.phase === "proof") h += `<div class="step">👆 Now tap the sentence in Paragraph ${i + 1} that shows it.</div>`;
@@ -338,7 +603,7 @@ function bindRows(){
  document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { work = { out: [], phase: "mi", why: null, good: false, sOut: [], open: true }; render(); });
  document.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => pickMI(+b.dataset.mi, b));
  document.querySelectorAll("[data-own]").forEach(b => b.onclick = ownLabel);
- const oi = document.getElementById("own"); if (oi) oi.onkeydown = e => { if (e.key === "Enter") ownLabel(); };
+ const oi = document.getElementById("own"); if (oi) { const grow = () => { oi.style.height = "auto"; oi.style.height = oi.scrollHeight + "px"; }; oi.oninput = grow; grow(); oi.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ownLabel(); } }; }
  document.querySelectorAll(".sent.tap").forEach(s => s.onclick = () => pickProof(+s.dataset.p, +s.dataset.s, s));
  document.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { const r = document.getElementById("row" + b.dataset.jump); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); });
  document.querySelectorAll(".proofpick").forEach(el => el.onclick = () => endProofPick(+(el.dataset.pp || el.dataset.note)));
@@ -390,7 +655,8 @@ function renderEnd(){
  const box = document.getElementById("qside");
  if (st.endAt >= READ.end.length) {
   if (!st.finKey) { st.finKey = true; save(); setTimeout(() => caseBreak(0), 1800); }
-  box.innerHTML = `<div class="finish"><div class="big">🏆</div><h2>Case closed!</h2><p>You read a test-length article and labeled every paragraph like an outline. That's exactly what strong readers do on long passages.</p><button class="reset" id="again">Start this read over</button></div>`;
+  box.innerHTML = `<div class="finish"><div class="big">🏆</div><h2>Case closed!</h2><p>You read a test-length article and labeled every paragraph like an outline. That's exactly what strong readers do on long passages.</p><button class="big2 tomenu" id="next" style="font-size:19px;padding:10px 20px;margin:6px 0 10px">📂 Pick your next passage</button><br><button class="reset" id="again">Start this read over</button></div>`;
+  document.getElementById("next").onclick = toMenu;
   document.getElementById("again").onclick = () => { if (confirm("Start over and clear your notes?")) { st = fresh(); save(); litPara = null; render(); window.scrollTo(0, 0); } };
   return;
  }
@@ -453,10 +719,32 @@ function caseBreak(wait){
   setTimeout(() => { location.href = "clover-hollow.html"; }, 2500);
  }, wait);
 }
+function readState(r){
+ let x = null; try { x = JSON.parse(localStorage.getItem("bigread:" + r.id)); } catch(e){}
+ const n = r.sections.reduce((a, sec) => a + sec.paras.length, 0);
+ if (!x) return ["New", ""];
+ if (x.endAt >= r.end.length) return ["✅ Case closed", " done"];
+ const made = Object.keys(x.notes || {}).length;
+ return [made >= n ? "Questions next" : "Paragraph " + (made + 1) + " of " + n, ""];
+}
+function showMenu(){
+ ["how"].forEach(id => document.getElementById(id).style.display = "none");
+ document.querySelector(".layout").style.display = "none";
+ document.getElementById("shoes").style.display = "none";
+ document.getElementById("tomenu").style.display = "none";
+ const m = document.createElement("div"); m.className = "menu";
+ m.innerHTML = '<h1>📂 Pick your passage</h1><p class="lead">Each one is a long, test-length article. Label every paragraph, then crack the questions.</p>' +
+  READS.map(r => { const [t, c] = readState(r); return '<button class="case" data-read="' + r.id + '"><span class="ic">' + r.menu + '</span><span><b>' + esc(r.title) + '</b><small>' + esc(r.blurb) + '</small></span><span class="st' + c + '">' + t + '</span></button>'; }).join("");
+ document.querySelector(".wrap").appendChild(m);
+ m.querySelectorAll("[data-read]").forEach(b => b.onclick = () => pickRead(b.dataset.read));
+}
 try { localStorage.setItem("clover-return.v1", "bureau-big-read.html"); } catch(e){}
+document.getElementById("tomenu").onclick = toMenu;
+if (MENU) showMenu(); else {
 render();
 startClock();
-if (st.at < PARAS.length && st.at > 0) setTimeout(() => { const r = document.getElementById("row" + st.at); if (r) r.scrollIntoView({ block: "center" }); }, 50);
+}
+if (!MENU && st.at < PARAS.length && st.at > 0) setTimeout(() => { const r = document.getElementById("row" + st.at); if (r) r.scrollIntoView({ block: "center" }); }, 50);
 </script>
 </body>
 </html>
