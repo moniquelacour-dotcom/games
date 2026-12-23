@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Slip Tally</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f1fb;color:#222}
+.wrap{max-width:560px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:6px 0}
+.row{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 6px #0001}
+.row b{font-size:17px}.row small{display:block;color:#666}
+.n{font-size:26px;font-weight:700;min-width:44px;text-align:center}
+button{border:0;border-radius:12px;font-size:22px;width:52px;height:46px;cursor:pointer}
+.plus{background:#ffd9e8}.minus{background:#eee;font-size:18px;width:40px}
+textarea{width:100%;height:90px;border-radius:12px;border:1px solid #ccc;padding:8px;font-size:15px;box-sizing:border-box}
+.tools{display:flex;gap:8px;margin-top:10px}.tools button{width:auto;padding:0 14px;font-size:15px;background:#dfe8ff}
+#out{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Reading slip tally</h1>
+<p>Coach screen. Tap + each time you hear a slip. Saves on this device.</p>
+<div id="list"></div>
+<p><b>Words she slipped on</b> (type as you go):</p>
+<textarea id="words" placeholder="e.g. slide → slid, plane → plan, frost → fost"></textarea>
+<div class="tools"><button id="copy">Copy summary</button><button id="reset">New session</button></div>
+<div id="out"></div>
+</div>
+<script>
+const CATS=[
+ ["silent","Silent e missed","read short vowel: plane → plan"],
+ ["blend","Blend cut to first letter","frost → fost, slide → side"],
+ ["ending","Ending dropped or changed","glided → glide, -s, -ing"],
+ ["added","Word added","said a word not on the page"],
+ ["swapped","Word swapped","said a different word"],
+ ["skipped","Word skipped","left a word out"],
+ ["vowel","Vowel mixed up","short/long or wrong vowel"]
+];
+const KEY='slip-tally.v1';
+let s=JSON.parse(localStorage.getItem(KEY)||'null')||{date:new Date().toISOString().slice(0,10),c:{},words:''};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
+function draw(){
+ document.getElementById('list').innerHTML=CATS.map(([k,l,h])=>`<div class="row"><div><b>${l}</b><small>${h}</small></div><div style="display:flex;gap:6px;align-items:center"><button class="minus" data-m="${k}">−</button><span class="n">${s.c[k]||0}</span><button class="plus" data-p="${k}">+</button></div></div>`).join('');
+ document.getElementById('words').value=s.words||'';
+}
+document.addEventListener('click',e=>{const p=e.target.dataset.p,m=e.target.dataset.m;
+ if(p){s.c[p]=(s.c[p]||0)+1;save();draw()}if(m){s.c[m]=Math.max(0,(s.c[m]||0)-1);save();draw()}});
+document.getElementById('words').oninput=e=>{s.words=e.target.value;save()};
+document.getElementById('copy').onclick=()=>{const t='Slip tally '+s.date+'\n'+CATS.map(([k,l])=>l+': '+(s.c[k]||0)).join('\n')+'\nWords: '+(s.words||'—');
+ document.getElementById('out').textContent=t;navigator.clipboard&&navigator.clipboard.writeText(t)};
+document.getElementById('reset').onclick=()=>{if(confirm('Start a new session tally?')){s={date:new Date().toISOString().slice(0,10),c:{},words:''};save();draw();document.getElementById('out').textContent=''}};
+draw();
+</script>
+</body>
+</html>

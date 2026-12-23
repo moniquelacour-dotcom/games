@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic e Wand</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sky1:#1b1f4b;--sky2:#3b2f7a;--ice:#bfe9ff;--gold:#ffd25a;--blend:#7ee0c3;--ink:#1d1b3a;--card:#fffdf7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Andika,system-ui,sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 20% 10%,#5a4bb5 0,transparent 40%),linear-gradient(160deg,var(--sky1),var(--sky2));}
+.wrap{max-width:760px;margin:0 auto;padding:18px}
+h1{font-family:Grandstander;color:#fff;text-align:center;margin:6px 0 2px;font-size:34px}
+.sub{color:var(--ice);text-align:center;margin:0 0 14px;font-size:18px}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 10px 30px #0005;margin-bottom:14px}
+.pill{display:inline-block;padding:6px 14px;border-radius:99px;font-weight:700;margin:3px;font-size:15px}
+.p1{background:#e3f6ff}.p2{background:#fff1c4}.p3{background:#e6fff6}
+.banner{background:linear-gradient(90deg,#ffe58a,#ffc2e2);border-radius:16px;padding:10px 16px;font-family:Grandstander;font-size:20px;text-align:center;margin-bottom:12px}
+.word{font-size:72px;font-weight:700;text-align:center;letter-spacing:2px;margin:12px 0;min-height:96px}
+.word .bl{color:#0b7f62;background:#d8fff2;border-bottom:5px solid var(--blend);border-radius:10px;padding:0 4px}
+.word .v{color:#7a4bd6}
+.word .v.long{color:#c98a00;background:#fff3c4;border-radius:10px;padding:0 4px}
+.word .e{color:#e0569b;display:inline-block;animation:pop .6s ease}
+@keyframes pop{0%{transform:translateY(-80px) scale(.2) rotate(-60deg);opacity:0}70%{transform:scale(1.4)}100%{transform:none;opacity:1}}
+.tip{text-align:center;font-size:20px;margin:6px 0 14px}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:16px;font-size:22px;font-family:Grandstander;cursor:pointer;margin-top:10px;color:#fff}
+.b-read{background:#4a7bea}.b-wand{background:#e0569b}.b-next{background:#18a77d}.b-go{background:#f08a24}
+.btn[disabled]{opacity:.35;cursor:default}
+.sent{font-size:30px;line-height:1.7;text-align:center}
+.sent .bl{color:#0b7f62;background:#d8fff2;border-radius:8px;padding:0 3px;border-bottom:4px solid var(--blend)}
+.sent .me{color:#c98a00;background:#fff3c4;border-radius:8px;padding:0 3px}
+.stars{color:var(--gold);font-size:26px;text-align:center;min-height:34px}
+.steps{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.hidden{display:none}
+#game{position:relative;height:380px;background:linear-gradient(#20235c,#4a3a9a);border-radius:22px;overflow:hidden;touch-action:none}
+#game .gem{position:absolute;font-size:38px;cursor:pointer;user-select:none}
+#gtop{position:absolute;top:10px;left:14px;right:14px;display:flex;justify-content:space-between;color:#fff;font-family:Grandstander;font-size:22px;z-index:2}
+.big{font-size:22px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🦄 Magic e Wand</h1>
+  <p class="sub" id="sub">Glacier's ice wand wakes up the vowels.</p>
+
+  <div class="banner" id="banner">Strong reader on the ice! ✨</div>
+
+  <div id="intro" class="card">
+    <div class="steps"><span class="pill p3">🟢 Glue the blend</span><span class="pill p1">🔵 Read the word</span><span class="pill p2">🪄 Wave the wand</span></div>
+    <p class="big"><b>Green letters are a blend.</b> Say <b>both</b> sounds together, like <span class="sent"><span class="bl">sl</span></span> in <b>slide</b>.</p>
+    <p class="big"><b>The magic e</b> is quiet. It makes the vowel say its <b>name</b>: plan → plane.</p>
+    <button class="btn b-go" id="start">Start the ice path</button>
+  </div>
+
+  <div id="wordView" class="card hidden">
+    <div class="steps"><span class="pill p3" id="roundLbl">Word 1</span><span class="pill p2" id="countLbl">0 words read right</span></div>
+    <div class="word" id="word"></div>
+    <p class="tip" id="tip">Glue the green blend. Read the word.</p>
+    <button class="btn b-read" id="readBtn">I read it</button>
+    <button class="btn b-wand hidden" id="wandBtn">🪄 Wave the magic e</button>
+    <button class="btn b-next hidden" id="next2">I read the new word</button>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <div id="sentView" class="card hidden">
+    <div class="steps"><span class="pill p3">Sentence</span><span class="pill p2">Green = blend · Gold = magic e</span></div>
+    <p class="tip">Point to each word. Read every sound. Then read it again, smooth.</p>
+    <div class="sent" id="sent"></div>
+    <button class="btn b-read" id="sentRead1">I read it, word by word</button>
+    <button class="btn b-next hidden" id="sentRead2">I read it again, smooth</button>
+  </div>
+
+  <div id="gameView" class="card hidden">
+    <p class="big"><b>Gem catch!</b> Tap the falling ice gems. 30 seconds, then back to reading.</p>
+    <div id="game"><div id="gtop"><span id="gscore">💎 0</span><span id="gtime">30</span></div></div>
+  </div>
+
+  <div id="doneView" class="card hidden">
+    <p class="big" style="font-size:28px">🏆 <b>Ice path done!</b></p>
+    <p class="big" id="doneTxt"></p>
+    <button class="btn b-go" id="again">Walk the ice path again</button>
+  </div>
+</div>
+<script>
+const P=new URLSearchParams(location.search);
+const UNI=P.get('unicorn')||'Glacier';
+document.getElementById('sub').textContent=UNI+"'s ice wand wakes up the vowels.";
+// [blend, rest-before-vowel, vowel, rest-after-vowel]  short word = blend+mid+v+end ; magic = +e
+const LEVELS=[
+ {words:[["pl","","a","n"],["sl","","i","d"],["sp","","i","n"],["gl","","o","b"],["tw","","i","n"],["sl","","o","p"]],
+  sents:["The <bl>pl</bl>ane went up in the sky.","Jade <bl>sl</bl>id down the <bl>sl</bl>ope on the ice.","I can <bl>sp</bl>in like a <bl>sn</bl>ow<me>flake</me>."]},
+ {words:[["str","","i","p"],["scr","","a","p"],["gr","","i","m"],["fl","","a","k"],["st","","o","n"],["br","","i","d"]],
+  sents:["<bl>Gl</bl>acier made a <me>stripe</me> of ice on the <bl>gr</bl>ass.","The <bl>fl</bl>ag had a <bl>bl</bl>ue <me>stripe</me>.","We <me>skate</me> on the <bl>fr</bl>ozen <me>lake</me>."]},
+ {words:[["cr","","a","t"],["pr","","i","d"],["gr","","a","d"],["st","","a","t"],["sc","","o","p"],["tr","","i","b"]],
+  sents:["The <bl>pr</bl>ize was a <bl>sh</bl>iny <bl>gl</bl>ass <me>cube</me>.","<bl>Bl</bl>aze <me>made</me> a <bl>gr</bl>eat <bl>fl</bl>ame.","<bl>Fr</bl>ost <me>froze</me> the <me>stone</me> <bl>br</bl>idge."]}
+];
+// fix up magic e results that are real words
+const REAL={"plan":"plane","slid":"slide","spin":"spine","glob":"globe","twin":"twine","slop":"slope","strip":"stripe","scrap":"scrape","grim":"grime","flak":"flake","ston":"stone","brid":"bride","crat":"crate","prid":"pride","grad":"grade","stat":"state","scop":"scope","trib":"tribe"};
+const SAVE='magic-e-wand.v1';
+let st=JSON.parse(localStorage.getItem(SAVE)||'{"lvl":0,"total":0}');
+let wi=0,count=0,sents=[],si=0;
+const $=id=>document.getElementById(id);
+function show(v){['intro','wordView','sentView','gameView','doneView'].forEach(x=>$(x).classList.toggle('hidden',x!==v))}
+function shortWord(w){return w.join('')}
+function renderWord(w,magic){
+  const [b,m,v,e]=w;
+  $('word').innerHTML=`<span class="bl">${b}</span>${m}<span class="v ${magic?'long':''}">${v}</span>${e}${magic?'<span class="e">e</span>':''}`;
+}
+function setCount(){$('countLbl').textContent=count+' word'+(count==1?'':'s')+' read right'}
+function startLevel(){wi=0;count=0;si=0;nextWord()}
+function nextWord(){
+  const L=LEVELS[st.lvl%LEVELS.length];
+  if(wi>=L.words.length){si=0;showSent();return}
+  const w=L.words[wi];
+  const shortIsReal=!['flak','ston','brid','crat','prid','stat','scop','trib'].includes(shortWord(w));
+  $('roundLbl').textContent='Word '+(wi+1)+' of '+L.words.length;
+  renderWord(w,false);setCount();
+  $('tip').innerHTML=shortIsReal?'Glue the green blend. Read the <b>short</b> word.':'Glue the green blend. Read the sounds (it\'s a pretend word).';
+  $('readBtn').classList.remove('hidden');$('wandBtn').classList.add('hidden');$('next2').classList.add('hidden');
+  show('wordView');
+}
+$('start').onclick=()=>startLevel();
+$('readBtn').onclick=()=>{count++;setCount();$('readBtn').classList.add('hidden');$('wandBtn').classList.remove('hidden');$('tip').textContent='Wave the wand!'};
+$('wandBtn').onclick=()=>{
+  const w=LEVELS[st.lvl%LEVELS.length].words[wi];renderWord(w,true);
+  $('tip').innerHTML='The vowel says its <b>name</b> now. Glue the blend and read <b>'+REAL[shortWord(w)]+'</b>.';
+  $('word').innerHTML=$('word').innerHTML;
+  $('wandBtn').classList.add('hidden');$('next2').classList.remove('hidden');
+};
+$('next2').onclick=()=>{count++;st.total++;save();$('stars').textContent='⭐'.repeat(Math.min(count,12));wi++;nextWord()};
+function fmt(s){return s.replace(/<bl>/g,'<span class="bl">').replace(/<\/bl>/g,'</span>').replace(/<me>/g,'<span class="me">').replace(/<\/me>/g,'</span>')}
+function showSent(){
+  const L=LEVELS[st.lvl%LEVELS.length];
+  if(si>=L.sents.length){playGame();return}
+  $('sent').innerHTML=fmt(L.sents[si]);
+  $('sentRead1').classList.remove('hidden');$('sentRead2').classList.add('hidden');show('sentView');
+}
+$('sentRead1').onclick=()=>{$('sentRead1').classList.add('hidden');$('sentRead2').classList.remove('hidden')};
+$('sentRead2').onclick=()=>{count+=$('sent').textContent.split(/\s+/).length;st.total+=1;save();si++;showSent()};
+function save(){localStorage.setItem(SAVE,JSON.stringify(st))}
+function playGame(){
+  show('gameView');const g=$('game');[...g.querySelectorAll('.gem')].forEach(x=>x.remove());
+  let score=0,t=30;$('gscore').textContent='💎 0';$('gtime').textContent=t;
+  const gems=['💎','❄️','⭐','🔮'];
+  const spawn=setInterval(()=>{const d=document.createElement('div');d.className='gem';d.textContent=gems[Math.floor(Math.random()*gems.length)];
+    d.style.left=(5+Math.random()*85)+'%';d.style.top='-40px';g.appendChild(d);let y=-40;const sp=1.6+Math.random()*1.8;
+    const mv=setInterval(()=>{y+=sp;d.style.top=y+'px';if(y>400){clearInterval(mv);d.remove()}},16);
+    d.onpointerdown=()=>{score++;$('gscore').textContent='💎 '+score;clearInterval(mv);d.textContent='✨';setTimeout(()=>d.remove(),200)};},550);
+  const tick=setInterval(()=>{t--;$('gtime').textContent=t;if(t<=0){clearInterval(tick);clearInterval(spawn);
+    setTimeout(()=>{st.lvl++;save();$('doneTxt').innerHTML='You read <b>'+count+'</b> words right on this path. That is strong reading!';show('doneView')},1500)}},1000);
+}
+$('again').onclick=()=>startLevel();
+</script>
+</body>
+</html>
