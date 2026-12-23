@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design My Week</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗓️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --paper:#FFF8EF; --card:#FFFFFF; --ink:#2B2233; --ink-2:#5E5169; --rule:#EBDCC8;
+  --berry:#B8365C; --berry-soft:#FBE3EB; --leaf:#2E7D5B; --leaf-soft:#DDF0E6;
+  --sun:#B5760A; --sun-soft:#FCEFD2; --sea:#2A6F94; --sea-soft:#DEEDF5;
+  --plum:#7046A8; --plum-soft:#ECE3F7;
+  --d:"Baloo 2",system-ui,sans-serif; --b:"Figtree",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 var(--b);
+  background-image:radial-gradient(circle at 10% 8%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,#fff 0 2px,transparent 3px),radial-gradient(circle at 40% 60%,#fff 0 2px,transparent 3px);
+  background-size:180px 180px,240px 240px,200px 200px}
+.wrap{max-width:860px;margin:0 auto;padding:22px 16px 80px}
+h1,h2,h3{font-family:var(--d);line-height:1.15;margin:0}
+h1{font-size:34px;color:var(--plum)}
+.sub{color:var(--ink-2);margin:4px 0 18px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.steps button{border:2px solid var(--rule);background:var(--card);border-radius:999px;padding:5px 12px;font:600 14px var(--b);color:var(--ink-2);cursor:pointer}
+.steps button.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.steps button.done{border-color:var(--leaf);color:var(--leaf)}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 3px 0 var(--rule);border:2px solid var(--rule)}
+.card.c1{border-color:#c9b6ea;background:linear-gradient(#fff,#f7f2fd)}
+.card.c2{border-color:#f2c7d5;background:linear-gradient(#fff,#fdf3f6)}
+.card.c3{border-color:#bfe0cf;background:linear-gradient(#fff,#f1faf5)}
+.card.c4{border-color:#f3d79c;background:linear-gradient(#fff,#fffaf0)}
+.card.c5{border-color:#b9d8ea;background:linear-gradient(#fff,#f2f8fc)}
+.card h2{font-size:28px;margin-bottom:4px}
+.big{font-size:46px;line-height:1}
+.q{font-weight:700;margin:18px 0 8px}
+.hint{color:var(--ink-2);font-size:15px;margin:2px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--rule);background:#fff;border-radius:14px;padding:8px 13px;font:600 16px var(--b);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--plum)}
+.chip.on{background:var(--plum-soft);border-color:var(--plum);color:var(--plum)}
+.chip.no.on{background:var(--berry-soft);border-color:var(--berry);color:var(--berry)}
+.chip .n{display:inline-block;min-width:22px;height:22px;border-radius:50%;background:var(--plum);color:#fff;font-size:13px;text-align:center;line-height:22px;margin-right:6px}
+.bolts{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;max-width:520px}
+.bolts .lbl{font-weight:600}
+.bolts .row{display:flex;gap:4px}
+.bolt{font-size:26px;cursor:pointer;filter:grayscale(1) opacity(.35);background:none;border:0;padding:0 2px}
+.bolt.on{filter:none}
+.nav{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+.btn{border:0;border-radius:14px;padding:11px 20px;font:700 17px var(--b);cursor:pointer;background:var(--plum);color:#fff;box-shadow:0 3px 0 #4f2f7c}
+.btn.ghost{background:#fff;color:var(--plum);border:2px solid var(--plum);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default}
+.note{background:var(--sun-soft);border-radius:14px;padding:10px 14px;margin-top:14px;font-size:15px}
+.sleep{font-family:var(--d);font-size:24px;color:var(--sea);margin-top:12px}
+input[type=text]{width:100%;border:2px solid var(--rule);border-radius:12px;padding:10px 12px;font:16px var(--b)}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 12px}
+.day{border:2px solid var(--rule);background:#fff;border-radius:12px;padding:6px 12px;font:700 15px var(--b);cursor:pointer}
+.day.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.tl{display:flex;flex-direction:column;gap:6px}
+.blk{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;border-radius:14px;padding:9px 12px;border:2px solid transparent}
+.blk .t{font:700 15px var(--b);color:var(--ink-2)}
+.blk .w{font-weight:700}
+.blk .w small{font-weight:500;color:var(--ink-2)}
+.blk.subj{background:var(--plum-soft);cursor:pointer}
+.blk.subj.sel{border-color:var(--plum)}
+.blk.fix{background:var(--sea-soft)}
+.blk.brk{background:transparent;padding:2px 12px;color:var(--ink-2);font-size:14px}
+.blk.meal{background:var(--sun-soft)}
+.blk.end{background:var(--leaf-soft)}
+.blk.sleepb{background:#efeaf6}
+.blk.warn{background:var(--berry-soft)}
+.mv{display:flex;gap:4px}
+.mv button{border:2px solid var(--plum);background:#fff;color:var(--plum);border-radius:10px;font:700 14px var(--b);padding:3px 9px;cursor:pointer}
+.code{font:13px/1.4 ui-monospace,Consolas,monospace;background:#f4eff9;border-radius:12px;padding:10px;word-break:break-all;margin-top:10px}
+.sum li{margin:4px 0}
+.why{font-family:var(--d);font-size:22px;color:var(--berry)}
+@media(max-width:560px){.blk{grid-template-columns:72px 1fr}.blk .mv{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🗓️ Design My Week</h1>
+  <p class="sub">You and your coach build your plan together. Then your coach locks it in, and you go for it.</p>
+  <div class="steps" id="steps"></div>
+  <div id="stage"></div>
+</div>
+<script>
+/* Fixed calls are in the student's own clock (Eastern). Times in minutes after midnight. */
+var CALLS = [
+  {id:"squad", em:"👯", name:"Squad call", days:[1], s:600, e:630, on:true},
+  {id:"group", em:"📖", name:"Reading group", days:[1,2,3,4], s:630, e:660, on:true},
+  {id:"coop", em:"🏫", name:"Co-op", days:[2,4], s:720, e:900, on:true},
+  {id:"fri", em:"🎉", name:"Friday celebration", days:[5], s:900, e:930, on:true},
+  {id:"oneone", em:"💬", name:"1:1 with Coach", days:[2], s:600, e:630, on:true},
+  {id:"read11", em:"🐇", name:"Reading 1:1 (every other week)", days:[3], s:930, e:960, on:false}
+];
+/* Minutes come from her own average time to finish each daily goal (school days, 1–18 Dec). */
+var SUBJ = [
+  {id:"reading", em:"📚", name:"Reading", m:30},
+  {id:"math", em:"➗", name:"Math", m:20},
+  {id:"language", em:"✏️", name:"Language", m:15},
+  {id:"science", em:"🔬", name:"Science", m:15},
+  {id:"vocab", em:"🔤", name:"Vocabulary", m:15},
+  {id:"fastmath", em:"⚡", name:"FastMath", m:10}
+];
+var WHY = ["Read any book I want","Be ready for middle school","Have my afternoons free","Make art","Work with animals","Write my own stories","Grow on my winter MAP test","Build my Winter Village house","Stop doing school at dinner time"];
+var SPOT_PLACE = ["My desk","Kitchen table","A cozy corner","The same spot every day"];
+var SPOT_HAVE = ["Water bottle","Headphones","A snack for breaks","Good light","A blanket","My plan where I can see it"];
+var SPOT_NOT = ["Phone","TV","Toys","Shopping sites","Secret Santa projects"];
+var PERIODS = [
+  {id:"early", name:"Early morning", hint:"right after breakfast"},
+  {id:"late", name:"Late morning", hint:"before lunch"},
+  {id:"after", name:"After lunch", hint:"right after you eat"},
+  {id:"aft", name:"Afternoon", hint:"later in the day"}
+];
+var DAYS = ["Mon","Tue","Wed","Thu","Fri"];
+var KEY = "design-my-week.v1";
+var S = load() || {step:0, why:[], whyOwn:"", wake:450, bed:1260, energy:{early:2,late:2,after:1,aft:1}, place:"", have:[], not:[], calls:CALLS.map(function(c){return c.on;}), order:[], start:540, lunch:720, day:0, sel:null};
+
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function fmt(m){ var h=Math.floor(m/60), mm=m%60, ap=h>=12?"pm":"am"; h=h%12||12; return h+":"+(mm<10?"0":"")+mm+" "+ap; }
+function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function toggle(arr,v){ var i=arr.indexOf(v); if(i<0) arr.push(v); else arr.splice(i,1); }
+
+var STEPS = [
+  {name:"💛 My why", draw:drawWhy, ok:function(){ return S.why.length || S.whyOwn.trim(); }},
+  {name:"🌙 Sleep", draw:drawSleep, ok:function(){ return true; }},
+  {name:"⚡ Brain power", draw:drawEnergy, ok:function(){ return true; }},
+  {name:"🏡 My spot", draw:drawSpot, ok:function(){ return S.place; }},
+  {name:"📚 Subjects", draw:drawSubj, ok:function(){ return S.order.length === SUBJ.length; }},
+  {name:"🗓️ Build it", draw:drawBuild, ok:function(){ return true; }},
+  {name:"🔒 Ready to lock", draw:drawDone, ok:function(){ return true; }}
+];
+
+function draw(){
+  var st = document.getElementById("steps");
+  st.innerHTML = STEPS.map(function(x,i){
+    var cls = i===S.step ? "on" : (i<S.step ? "done" : "");
+    return '<button class="'+cls+'" data-go="'+i+'">'+x.name+'</button>';
+  }).join("");
+  STEPS[S.step].draw();
+  save();
+}
+function nav(){
+  var ok = STEPS[S.step].ok();
+  return '<div class="nav">'+(S.step>0?'<button class="btn ghost" data-act="back">← Back</button>':'<span></span>')+
+    (S.step<STEPS.length-1?'<button class="btn" data-act="next" '+(ok?'':'disabled')+'>Next →</button>':'')+'</div>';
+}
+function stage(html){ document.getElementById("stage").innerHTML = html + nav(); }
+
+function drawWhy(){
+  stage('<div class="card c2"><div class="big">💛</div><h2>Why am I doing this?</h2>'+
+    '<p class="hint">School gets easier when it’s for something you want. Tap every one that’s true for you.</p>'+
+    '<div class="chips" style="margin-top:12px">'+WHY.map(function(w){ return '<button class="chip'+(S.why.indexOf(w)>=0?' on':'')+'" data-why="'+esc(w)+'">'+esc(w)+'</button>'; }).join("")+'</div>'+
+    '<p class="q">Anything else? Say it in your own words.</p><input type="text" id="whyOwn" maxlength="90" value="'+esc(S.whyOwn)+'" placeholder="I want to…"></div>');
+}
+function drawSleep(){
+  var wakes=[390,420,450,480,510,540], beds=[1170,1200,1230,1260,1290,1320];
+  var hrs = ((S.wake+1440)-S.bed)/60;
+  stage('<div class="card c1"><div class="big">🌙</div><h2>Sleep</h2>'+
+    '<p class="hint">Kids your age need about 9 to 11 hours of sleep to think clearly.</p>'+
+    '<p class="q">Lights out at…</p><div class="chips">'+beds.map(function(b){ return '<button class="chip'+(S.bed===b?' on':'')+'" data-bed="'+b+'">'+fmt(b)+'</button>'; }).join("")+'</div>'+
+    '<p class="q">Up at…</p><div class="chips">'+wakes.map(function(w){ return '<button class="chip'+(S.wake===w?' on':'')+'" data-wake="'+w+'">'+fmt(w)+'</button>'; }).join("")+'</div>'+
+    '<div class="sleep">That’s '+hrs+' hours of sleep '+(hrs>=9&&hrs<=11?'✅':'🤔')+'</div>'+
+    '<p class="q">School starts at…</p><div class="chips">'+[480,510,540,570,600].map(function(t){ return '<button class="chip'+(S.start===t?' on':'')+'" data-start="'+t+'">'+fmt(t)+'</button>'; }).join("")+'</div></div>');
+}
+function drawEnergy(){
+  stage('<div class="card c4"><div class="big">⚡</div><h2>When is my brain sharpest?</h2>'+
+    '<p class="hint">Think about a real day. Tap 1, 2 or 3 lightning bolts for each time.</p>'+
+    '<div class="bolts" style="margin-top:14px">'+PERIODS.map(function(p){
+      return '<div class="lbl">'+p.name+' <span class="hint">· '+p.hint+'</span></div><div class="row">'+[1,2,3].map(function(n){
+        return '<button class="bolt'+(S.energy[p.id]>=n?' on':'')+'" data-en="'+p.id+'" data-n="'+n+'" aria-label="'+n+' bolts">⚡</button>'; }).join("")+'</div>';
+    }).join("")+'</div><div class="note">'+energyNote()+'</div></div>');
+}
+function hardFirst(){ return (S.energy.early+S.energy.late) >= (S.energy.after+S.energy.aft); }
+function energyNote(){ return hardFirst() ? "Your brain is strongest in the morning, so your hardest subject will go first." : "Your brain wakes up later, so you’ll warm up with an easier subject and save the hardest for when you’re sharp."; }
+function drawSpot(){
+  function list(arr,key,cls){ return arr.map(function(x){ return '<button class="chip '+cls+(S[key].indexOf(x)>=0?' on':'')+'" data-'+key+'="'+esc(x)+'">'+esc(x)+'</button>'; }).join(""); }
+  stage('<div class="card c3"><div class="big">🏡</div><h2>My work spot</h2>'+
+    '<p class="q">Where I work</p><div class="chips">'+SPOT_PLACE.map(function(x){ return '<button class="chip'+(S.place===x?' on':'')+'" data-place="'+esc(x)+'">'+esc(x)+'</button>'; }).join("")+'</div>'+
+    '<p class="q">What’s with me</p><div class="chips">'+list(SPOT_HAVE,"have","")+'</div>'+
+    '<p class="q">What stays in another room</p><div class="chips">'+list(SPOT_NOT,"not","no")+'</div></div>');
+}
+function drawSubj(){
+  var left = SUBJ.filter(function(s){ return S.order.indexOf(s.id)<0; });
+  stage('<div class="card c5"><div class="big">📚</div><h2>My subjects</h2>'+
+    '<p class="hint">Tap them from <b>hardest</b> to <b>easiest</b> for you. The minutes are about how long each one usually takes you.</p>'+
+    '<p class="q">Your order</p><div class="chips">'+(S.order.length?S.order.map(function(id,i){ var s=byId(id); return '<button class="chip on" data-unpick="'+id+'"><span class="n">'+(i+1)+'</span>'+s.em+' '+s.name+'</button>'; }).join(""):'<span class="hint">Tap a subject below to start.</span>')+'</div>'+
+    '<p class="q">Still to place</p><div class="chips">'+(left.length?left.map(function(s){ return '<button class="chip" data-pick="'+s.id+'">'+s.em+' '+s.name+' <span class="hint">· about '+s.m+' min</span></button>'; }).join(""):'<span class="hint">All placed ✅</span>')+'</div>'+
+    '<p class="q">My calls each week</p><p class="hint">Tap to turn one on or off.</p><div class="chips">'+CALLS.map(function(c,i){ return '<button class="chip'+(S.calls[i]?' on':'')+'" data-call="'+i+'">'+c.em+' '+c.name+' <span class="hint">· '+c.days.map(function(d){return DAYS[d-1];}).join(", ")+' '+fmt(c.s)+'</span></button>'; }).join("")+'</div></div>');
+}
+function byId(id){ return SUBJ.filter(function(s){ return s.id===id; })[0]; }
+function workOrder(){ return hardFirst() ? S.order.slice() : S.order.slice().reverse(); }
+
+/* Lays out one weekday: fixed calls, lunch, then subjects in order with a 5-minute break after each. */
+function layout(d){
+  var dayNo = d+1, fixed = [];
+  CALLS.forEach(function(c,i){ if(S.calls[i] && c.days.indexOf(dayNo)>=0) fixed.push({k:"fix", s:c.s, e:c.e, w:c.em+" "+c.name}); });
+  var coop = fixed.some(function(f){ return /Co-op/.test(f.w); });
+  if(!coop) fixed.push({k:"meal", s:S.lunch, e:S.lunch+30, w:"🥪 Lunch"});
+  fixed.sort(function(a,b){ return a.s-b.s; });
+  var out = [], t = S.start, ord = S.dayOrder && S.dayOrder[d] ? S.dayOrder[d] : workOrder();
+  function busy(s,e){ for(var i=0;i<fixed.length;i++){ if(s<fixed[i].e && e>fixed[i].s) return fixed[i]; } return null; }
+  ord.forEach(function(id){
+    var sub = byId(id), guard = 0;
+    while(guard++<40){ var b = busy(t, t+sub.m); if(!b) break; t = b.e; }
+    out.push({k:"subj", id:id, s:t, e:t+sub.m, w:sub.em+" "+sub.name, m:sub.m});
+    t += sub.m; out.push({k:"brk", s:t, e:t+5, w:"🧘 5-minute brain break"}); t += 5;
+  });
+  if(out.length) out.pop();
+  var all = out.concat(fixed).sort(function(a,b){ return a.s-b.s; });
+  var last = out.length ? out[out.length-1].e : S.start;
+  all.push({k:"end", s:last, e:last, w:"🏡 Goals done! Winter Village opens"});
+  all.sort(function(a,b){ return a.s-b.s || (a.k==="end"?1:-1); });
+  return all;
+}
+function drawBuild(){
+  var d = S.day||0, L = layout(d);
+  var html = '<div class="card c1"><div class="big">🗓️</div><h2>Build my week</h2>'+
+    '<p class="hint">Here’s the draft. Tap a subject, then move it earlier or later. Moving it changes that day only.</p>'+
+    '<div class="days">'+DAYS.map(function(n,i){ return '<button class="day'+(i===d?' on':'')+'" data-day="'+i+'">'+n+'</button>'; }).join("")+'</div>'+
+    '<div class="tl"><div class="blk sleepb"><span class="t">'+fmt(S.wake)+'</span><span class="w">☀️ Up and breakfast</span></div>';
+  L.forEach(function(b){
+    var late = b.k==="end" && b.s>990;
+    html += '<div class="blk '+b.k+(b.k==="subj"&&S.sel===b.id?' sel':'')+(late?' warn':'')+'"'+(b.k==="subj"?' data-sel="'+b.id+'"':'')+'><span class="t">'+fmt(b.s)+'</span><span class="w">'+esc(b.w)+(b.m?' <small>· '+b.m+' min</small>':'')+(late?' <small>· that’s late. Try a different order or start time.</small>':'')+'</span>'+
+      (b.k==="subj"&&S.sel===b.id?'<span class="mv"><button data-mv="-1">⬆ Earlier</button><button data-mv="1">⬇ Later</button></span>':'<span></span>')+'</div>';
+  });
+  html += '<div class="blk sleepb"><span class="t">'+fmt(S.bed)+'</span><span class="w">🌙 Lights out</span></div></div>'+
+    '<p class="q">Lunch at…</p><div class="chips">'+[690,720,750].map(function(t){ return '<button class="chip'+(S.lunch===t?' on':'')+'" data-lunch="'+t+'">'+fmt(t)+'</button>'; }).join("")+'</div></div>';
+  stage(html);
+}
+function planObj(){
+  var days = DAYS.map(function(n,d){ return layout(d).filter(function(b){ return b.k!=="brk"; }).map(function(b){ return {k:b.k, s:b.s, e:b.e, w:b.w, id:b.id||null}; }); });
+  return {v:1, made:new Date().toISOString().slice(0,10), why:S.why.concat(S.whyOwn.trim()?[S.whyOwn.trim()]:[]), wake:S.wake, bed:S.bed, place:S.place, have:S.have, not:S.not, days:days};
+}
+function drawDone(){
+  var P = planObj(), code = btoa(unescape(encodeURIComponent(JSON.stringify({why:S.why,whyOwn:S.whyOwn,wake:S.wake,bed:S.bed,start:S.start,lunch:S.lunch,energy:S.energy,place:S.place,have:S.have,not:S.not,calls:S.calls,order:S.order,dayOrder:S.dayOrder||null}))));
+  stage('<div class="card c3"><div class="big">🔒</div><h2>Ready to lock</h2>'+
+    '<p class="hint">This is the plan you made together. When your coach locks it, it becomes your week. Then you go for it, and on your calls you’ll talk about what worked.</p>'+
+    '<p class="why">💛 '+esc(P.why.join(" · "))+'</p><ul class="sum">'+
+    '<li>🌙 Lights out '+fmt(P.bed)+', up '+fmt(P.wake)+'</li>'+
+    '<li>🏡 '+esc(P.place)+(P.have.length?' with '+esc(P.have.join(", ").toLowerCase()):'')+'</li>'+
+    (P.not.length?'<li>🚫 In another room: '+esc(P.not.join(", ").toLowerCase())+'</li>':'')+
+    '<li>📚 Order: '+workOrder().map(function(id){ return byId(id).name; }).join(" → ")+'</li></ul>'+
+    '<button class="btn" data-act="copy" style="margin-top:12px">📨 Send my plan to Coach</button><span id="copied" class="hint" style="margin-left:10px"></span>'+
+    '<details style="margin-top:10px"><summary class="hint">Show the plan code</summary><div class="code" id="code">'+code+'</div></details></div>');
+}
+
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest("button"); if(!el) return;
+  var a = el.dataset;
+  if(a.go){ S.step=+a.go; S.sel=null; }
+  else if(a.act==="next"){ S.step++; S.sel=null; }
+  else if(a.act==="back"){ S.step--; S.sel=null; }
+  else if(a.act==="copy"){
+    var c = document.getElementById("code").textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(function(){ document.getElementById("copied").textContent="Copied! Paste it in the chat for your coach."; },function(){ document.getElementById("copied").textContent="Show your coach the code below."; });
+    return;
+  }
+  else if(a.why){ toggle(S.why,a.why); }
+  else if(a.bed){ S.bed=+a.bed; }
+  else if(a.wake){ S.wake=+a.wake; }
+  else if(a.start){ S.start=+a.start; S.dayOrder=null; }
+  else if(a.en){ S.energy[a.en]=+a.n; S.dayOrder=null; }
+  else if(a.place){ S.place=a.place; }
+  else if(a.have){ toggle(S.have,a.have); }
+  else if(a.not){ toggle(S.not,a.not); }
+  else if(a.pick){ S.order.push(a.pick); S.dayOrder=null; }
+  else if(a.unpick){ S.order.splice(S.order.indexOf(a.unpick),1); S.dayOrder=null; }
+  else if(a.call){ S.calls[+a.call]=!S.calls[+a.call]; }
+  else if(a.day){ S.day=+a.day; S.sel=null; }
+  else if(a.lunch){ S.lunch=+a.lunch; }
+  else if(a.mv){
+    var d=S.day||0; S.dayOrder = S.dayOrder || {}; var o = (S.dayOrder[d]||workOrder()).slice();
+    var i=o.indexOf(S.sel), j=i+(+a.mv); if(j>=0&&j<o.length){ var t=o[i]; o[i]=o[j]; o[j]=t; } S.dayOrder[d]=o;
+  }
+  else return;
+  draw();
+});
+document.addEventListener("click", function(ev){
+  var b = ev.target.closest(".blk.subj"); if(!b || ev.target.closest("button")) return;
+  S.sel = S.sel===b.dataset.sel ? null : b.dataset.sel; draw();
+});
+document.addEventListener("input", function(ev){
+  if(ev.target.id==="whyOwn"){ S.whyOwn=ev.target.value; save(); var n=document.querySelector('[data-act=next]'); if(n) n.disabled=!STEPS[S.step].ok(); }
+});
+draw();
+</script>
+</body>
+</html>

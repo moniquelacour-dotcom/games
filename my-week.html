@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Week</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --paper:#FFF8EF; --card:#FFFFFF; --ink:#2B2233; --ink-2:#5E5169; --rule:#EBDCC8;
+  --berry:#B8365C; --berry-soft:#FBE3EB; --leaf:#2E7D5B; --leaf-soft:#DDF0E6;
+  --sun:#B5760A; --sun-soft:#FCEFD2; --sea:#2A6F94; --sea-soft:#DEEDF5; --plum:#7046A8; --plum-soft:#ECE3F7;
+  --d:"Baloo 2",system-ui,sans-serif; --b:"Figtree",system-ui,-apple-system,sans-serif; color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 var(--b);
+  background-image:radial-gradient(circle at 10% 8%,#fff 0 2px,transparent 3px),radial-gradient(circle at 70% 20%,#fff 0 2px,transparent 3px);background-size:180px 180px,240px 240px}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h1,h2{font-family:var(--d);line-height:1.15;margin:0}
+h1{font-size:34px;color:var(--plum)}
+.why{background:var(--berry-soft);border-radius:18px;padding:12px 16px;margin:12px 0;font-family:var(--d);font-size:20px;color:var(--berry)}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.fact{background:#fff;border:2px solid var(--rule);border-radius:14px;padding:6px 12px;font-size:15px}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.day{border:2px solid var(--rule);background:#fff;border-radius:12px;padding:6px 12px;font:700 15px var(--b);cursor:pointer}
+.day.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.day.today{box-shadow:0 0 0 3px var(--sun-soft)}
+.bar{height:14px;background:#fff;border:2px solid var(--rule);border-radius:999px;overflow:hidden;margin:4px 0 14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b99be6,#7046A8);transition:width .4s}
+.tl{display:flex;flex-direction:column;gap:7px}
+.blk{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;border-radius:16px;padding:11px 14px;border:2px solid transparent}
+.blk .t{font:700 15px var(--b);color:var(--ink-2)}
+.blk .w{font-weight:700}
+.blk.subj{background:var(--plum-soft);cursor:pointer}
+.blk.subj.did{background:var(--leaf-soft)}
+.blk.subj.did .w{text-decoration:line-through;color:var(--leaf)}
+.box{width:30px;height:30px;border-radius:9px;border:3px solid var(--plum);background:#fff;display:grid;place-items:center;font-size:18px}
+.did .box{border-color:var(--leaf);background:var(--leaf);color:#fff}
+.blk.fix{background:var(--sea-soft)}
+.blk.meal{background:var(--sun-soft)}
+.blk.end{background:#fff;border:2px dashed var(--leaf)}
+.blk.end.open{background:var(--leaf);color:#fff;border-style:solid}
+.blk.end.open .t{color:#fff}
+.blk.sleepb{background:#efeaf6}
+.empty{background:#fff;border-radius:20px;border:2px solid var(--rule);padding:24px;text-align:center}
+.cheer{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.6);opacity:0;font-family:var(--d);font-size:30px;color:var(--plum);background:#fff;border-radius:20px;padding:10px 22px;box-shadow:0 8px 30px rgba(80,40,120,.2);pointer-events:none;transition:all .35s}
+.cheer.go{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.small{color:var(--ink-2);font-size:14px}
+.alphas{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--sun-soft);border:2px solid #f3d79c;border-radius:999px;padding:6px 14px;font-family:var(--d);font-size:20px;color:var(--sun);margin:8px 0 6px}
+.brk{background:#fff;border-radius:22px;border:2px solid #c9b6ea;padding:18px;margin-top:8px}
+.brk h2{font-size:26px;color:var(--plum)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pk{border:3px solid var(--rule);background:#fff;border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;font:700 17px var(--b);color:var(--ink)}
+.pk .e{font-size:40px;display:block}
+.pk.sug{border-color:var(--plum);background:var(--plum-soft)}
+.pk.did{border-color:var(--leaf);background:var(--leaf);color:#fff}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.sd{background:#fff;border:2px solid var(--rule);border-radius:12px;padding:4px 9px;font-size:13px;text-align:center;min-width:54px}
+.sd.ok{background:var(--leaf-soft);border-color:var(--leaf)}
+.sd.now{box-shadow:0 0 0 3px #f3d79c}
+.calls{margin-top:12px}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="cheer" id="cheer"></div>
+<script>
+/* The locked plan. Only the coach changes it, from the plan made in Design My Week. */
+var PLAN = null;
+
+/* Winter break: one subject a day (science or reading, taking turns), 25 XP, then done. Every day counts. */
+var BREAK = {from:"2026-12-23", to:"2027-01-03", xp:25};
+/* Calls during the break, in her own clock (Eastern). */
+var BREAK_CALLS = {
+  "2026-12-23":[[930,"🐇 Reading 1:1 with Coach"]],
+  "2026-12-28":[[600,"👯 Squad call"],[630,"📖 Reading group"]],
+  "2026-12-29":[[600,"💬 1:1 with Coach"],[630,"📖 Reading group"]],
+  "2026-12-30":[[630,"📖 Reading group"]]
+};
+var ALPHAS_PER_DAY = 5;
+
+var DAYS = ["Mon","Tue","Wed","Thu","Fri"];
+var CHEERS = ["Nice! One block done ✨","You kept your word to yourself 💛","Right on plan! 🗓️","That’s how it’s done 💪","Look at you go! 🐇"];
+var KEY = "my-week.v1";
+function fmt(m){ var h=Math.floor(m/60), mm=m%60, ap=h>=12?"pm":"am"; h=h%12||12; return h+":"+(mm<10?"0":"")+mm+" "+ap; }
+function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function iso(x){ return x.getFullYear()+"-"+("0"+(x.getMonth()+1)).slice(-2)+"-"+("0"+x.getDate()).slice(-2); }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{}; }catch(e){ return {}; } }
+var D = load(); D.done = D.done || {}; D.brk = D.brk || {}; D.paid = D.paid || {};
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} }
+var NOW = new Date(); var TODAY = iso(NOW);
+function dateKey(d){ var diff=d-((NOW.getDay()+6)%7); var x=new Date(NOW); x.setDate(NOW.getDate()+diff); return iso(x); }
+var wd = (NOW.getDay()+6)%7; var view = wd<5 ? wd : 0;
+function onBreak(){ return TODAY>=BREAK.from && TODAY<=BREAK.to; }
+function alphaTotal(){ return Object.keys(D.paid).length*ALPHAS_PER_DAY; }
+function pay(day){ if(!D.paid[day]){ D.paid[day]=true; return true; } return false; }
+function unpay(day){ delete D.paid[day]; }
+function alphaBadge(){ return '<div class="alphas">🅰️ '+alphaTotal()+' Alphas earned <span class="small">· '+ALPHAS_PER_DAY+' each day you finish everything</span></div>'; }
+function whyBox(){ return PLAN && PLAN.why.length ? '<div class="why">💛 I’m doing this so I can: '+esc(PLAN.why.join(" · "))+'</div>' : ''; }
+
+function drawBreak(){
+  var did = D.brk[TODAY], prev = null, x = new Date(NOW);
+  for(var i=0;i<14 && !prev;i++){ x.setDate(x.getDate()-1); prev = D.brk[iso(x)] || null; }
+  var sug = did ? null : (prev==="science" ? "reading" : prev==="reading" ? "science" : null);
+  var calls = BREAK_CALLS[TODAY] || [];
+  var html = '<h1>🏡 My Week</h1>'+alphaBadge()+whyBox()+
+    '<div class="brk"><p class="small" style="margin:0 0 4px">❄️ Break days · one subject a day</p><h2>'+(did?'🎉 Done for today!':'Today: one subject, '+BREAK.xp+' XP')+'</h2>'+
+    '<p class="small">'+(did?'You earned your '+BREAK.xp+' XP in '+(did==="science"?"Science":"Reading")+' and '+ALPHAS_PER_DAY+' Alphas. The rest of the day is yours.':
+      'Science and Reading take turns. Earn your '+BREAK.xp+' XP, then tap the one you did.'+(sug?' Yesterday was '+(sug==="science"?"Reading":"Science")+', so today is <b>'+(sug==="science"?"Science":"Reading")+'</b>.':''))+'</p>'+
+    '<div class="pick">'+[["science","🔬","Science"],["reading","📚","Reading"]].map(function(s){
+      var cls = did===s[0] ? " did" : (!did && sug===s[0] ? " sug" : "");
+      return '<button class="pk'+cls+'" data-brk="'+s[0]+'"><span class="e">'+s[1]+'</span>'+(did===s[0]?'✓ ':'')+'I earned '+BREAK.xp+' XP in '+s[2]+'</button>';
+    }).join("")+'</div>'+
+    (calls.length?'<div class="calls"><p class="small" style="margin:0 0 6px"><b>Calls today</b></p><div class="tl">'+calls.map(function(c){ return '<div class="blk fix"><span class="t">'+fmt(c[0])+'</span><span class="w">'+esc(c[1])+'</span><span></span></div>'; }).join("")+'</div></div>':'')+
+    '<div class="strip">'+breakDays().map(function(k){
+      var v = D.brk[k], dt = new Date(k+"T12:00:00");
+      return '<div class="sd'+(v?' ok':'')+(k===TODAY?' now':'')+'">'+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getDay()]+' '+dt.getDate()+'<br>'+(v?(v==="science"?"🔬":"📚"):(k<TODAY?"·":"&nbsp;"))+'</div>';
+    }).join("")+'</div></div>'+
+    '<p class="small" style="margin-top:14px">After the break, your full school-day plan shows up right here.</p>';
+  document.getElementById("app").innerHTML = html;
+}
+function breakDays(){ var out=[], x=new Date(BREAK.from+"T12:00:00"); while(iso(x)<=BREAK.to){ out.push(iso(x)); x.setDate(x.getDate()+1); } return out; }
+
+function draw(){
+  if(onBreak()) return drawBreak();
+  var app = document.getElementById("app");
+  if(!PLAN){ app.innerHTML = '<h1>🏡 My Week</h1>'+alphaBadge()+'<div class="empty" style="margin-top:16px"><div style="font-size:46px">🗓️</div><h2>Your plan is on its way</h2><p>You and your coach are designing it together. Once it’s locked in, it shows up right here.</p></div>'; return; }
+  var blocks = PLAN.days[view], k = dateKey(view), done = D.done[k] || [];
+  var subj = blocks.filter(function(b){ return b.k==="subj"; }), n = subj.filter(function(b){ return done.indexOf(b.id)>=0; }).length;
+  var all = subj.length && n===subj.length;
+  var html = '<h1>🏡 My Week</h1>'+alphaBadge()+whyBox()+
+    '<div class="facts"><span class="fact">🌙 Lights out '+fmt(PLAN.bed)+'</span><span class="fact">☀️ Up '+fmt(PLAN.wake)+'</span>'+
+    (PLAN.place?'<span class="fact">🏡 '+esc(PLAN.place)+'</span>':'')+
+    (PLAN.not.length?'<span class="fact">🚫 Not with me: '+esc(PLAN.not.join(", ").toLowerCase())+'</span>':'')+'</div>'+
+    '<div class="days">'+DAYS.map(function(nm,i){ return '<button class="day'+(i===view?' on':'')+(i===wd?' today':'')+'" data-day="'+i+'">'+nm+(i===wd?' · today':'')+'</button>'; }).join("")+'</div>'+
+    '<div class="small">'+n+' of '+subj.length+' done</div><div class="bar"><i style="width:'+(subj.length?100*n/subj.length:0)+'%"></i></div><div class="tl">';
+  blocks.forEach(function(b){
+    if(b.k==="subj"){ var did = done.indexOf(b.id)>=0;
+      html += '<div class="blk subj'+(did?' did':'')+'" data-id="'+b.id+'"><span class="t">'+fmt(b.s)+'</span><span class="w">'+esc(b.w)+'</span><span class="box">'+(did?'✓':'')+'</span></div>';
+    } else if(b.k==="end"){
+      html += '<div class="blk end'+(all?' open':'')+'"><span class="t">'+(all?'🎉':'')+'</span><span class="w">'+(all?'All done! +'+ALPHAS_PER_DAY+' Alphas. Go build your Winter Village house 🏡❄️':'🏡 Check every block to earn '+ALPHAS_PER_DAY+' Alphas and open Winter Village')+'</span><span></span></div>';
+    } else {
+      html += '<div class="blk '+b.k+'"><span class="t">'+fmt(b.s)+'</span><span class="w">'+esc(b.w)+'</span><span></span></div>';
+    }
+  });
+  html += '</div><p class="small" style="margin-top:14px">Want to change something? Bring it to your next call with your coach.</p>';
+  app.innerHTML = html;
+}
+function cheer(t){ var c=document.getElementById("cheer"); c.textContent=t; c.classList.add("go"); setTimeout(function(){ c.classList.remove("go"); },1500); }
+document.addEventListener("click", function(ev){
+  var br = ev.target.closest("[data-brk]");
+  if(br){
+    if(D.brk[TODAY]===br.dataset.brk){ delete D.brk[TODAY]; unpay(TODAY); }
+    else { D.brk[TODAY]=br.dataset.brk; if(pay(TODAY)) cheer("+"+ALPHAS_PER_DAY+" Alphas! Done for today 🎉"); }
+    save(); draw(); return;
+  }
+  var d = ev.target.closest("[data-day]"); if(d){ view=+d.dataset.day; draw(); return; }
+  var b = ev.target.closest(".blk.subj"); if(!b) return;
+  if(view!==wd){ cheer("You can check these off on that day 🗓️"); return; }
+  var k = dateKey(view); D.done[k] = D.done[k] || []; var arr = D.done[k], i = arr.indexOf(b.dataset.id);
+  var total = PLAN.days[view].filter(function(x){ return x.k==="subj"; }).length;
+  if(i<0){ arr.push(b.dataset.id); if(arr.length===total && pay(k)) cheer("All done! +"+ALPHAS_PER_DAY+" Alphas 🎉"); else cheer(CHEERS[Math.floor(Math.random()*CHEERS.length)]); }
+  else { arr.splice(i,1); unpay(k); }
+  save(); draw();
+});
+draw();
+</script>
+</body>
+</html>
