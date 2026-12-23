@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:search" content="Starlight Unicorn School: a story-world reading game. Ride a map of magic places with your rider friends, read each scene out loud, tap the words you read just right, choose your path, and play a 30 second gem game to save the school.">
 <title>Starlight Unicorn School</title>
-<!-- version: stones-show-2026-12-23b -->
+<!-- version: more-eps-2026-12-23c -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
@@ -690,8 +690,23 @@ const SETUP = {
     cove:   { say:{ A:{who:"kate",    t:"The globe is dark. Let's hum a tune."},
                     B:{who:"glacier", t:"It begins to glow!"},
                     C:{who:"rider",   t:"A green charm! The spell is gone."} },
-              cliff:"The globe shone, and a map showed one more place. It was a peak, and it was red and hot!",
-              next:"Ember Peak. Miss Rose sends the friends up to the hot rocks." }
+              cliff:"The globe shone, and a map showed a green hill. Then a shy shape slid by in the vines!",
+              next:"Grape Grove. A shy snake sits by the crates." },
+    grove:  { say:{ A:{who:"kate",    t:"Plump grapes! Take a bite, {rider}."},
+                    B:{who:"glacier", t:"Stay calm. The snake is shy."},
+                    C:{who:"rider",   t:"A green charm! The spell is broken."} },
+              cliff:"The crane flew off toward the sea, and a loud splash rang out!",
+              next:"Splash Bay. A big trunk sits stuck in the slime." },
+    bay:    { say:{ A:{who:"june",    t:"Race you on the sand, {rider}!"},
+                    B:{who:"luke",    t:"Pull! The trunk is stuck!"},
+                    C:{who:"june",    t:"A gold charm! Nice work, team!"} },
+              cliff:"The gulls flew up all at once. Far off, a gold glow shone on a grand hill!",
+              next:"Gold Hill. A grand palace waits, and a throne sits inside." },
+    palace: { say:{ A:{who:"rose",    t:"Take care. The last charm is close."},
+                    B:{who:"luke",    t:"Hold the line. We can do this!"},
+                    C:{who:"kate",    t:"Look! The plume is so bright!"} },
+              cliff:"Dame Dusk ran off, but she dropped one black plume. It began to twist in the air!",
+              next:"The friends ride on, and a new place waits on the map!" }
   },
   eps: [
     { place:"Frost Lake", title:"The Ice Bridge", elem:"ice", key:"lake", game:"hop", cast:["rider"],
@@ -781,7 +796,37 @@ const SETUP = {
       beat2:[{ k:"glow", cap:"The globe starts to glow!" }, { k:"burst", cap:"The stone rings like a bell!" }],
       B:["{rider} hummed a slow tune, and {unicorn} hummed too. Kate and Moss hummed along, and the cave began to hum. The globe began to glow, soft and blue. Then a bright light spilled across the cave.",
          "{rider} gave the stone a tap. It rang like a bell, and the sound ran down the cave. Moss made a vine, and it held the globe up. The globe began to shine, soft and bright."],
-      C:"Inside the globe sat a green charm. {rider} took the charm, and the dark spell broke. {unicorn} made a globe of ice that shone like the sea. Kate gave a happy shout, and Moss spun in a circle. Now it was time to ride on to Ember Peak." }
+      C:"Inside the globe sat a green charm. {rider} took the charm, and the dark spell broke. {unicorn} made a globe of ice that shone like the sea. Kate gave a happy shout, and Moss spun in a circle. Now it was time to ride on to a green grove." },
+    { place:"Grape Grove", title:"The Shy Snake", elem:"nature", key:"grove", game:"leaves", cast:["rider","kate"],
+      gem:{ name:"Grove Charm", color:"#7ad66a" }, power:"Ice Crane",
+      how:"Tap the glowing leaves as they fall. Find the charm!",
+      A:"{rider} and {unicorn} came to Grape Grove, a hill of green vines. Kate and Moss sat by a big crate of plump grapes. A tall crane stood on one leg and did not move. Miss Rose said a green charm hid in the grove. Then a small snake slid out and blocked the path.",
+      beat1:{ k:"villain", cap:"A cold shadow zips by!" },
+      choice:["Trade a grape with the snake.", "Play a tune on the flute."],
+      beat2:[{ k:"glow", cap:"The snake begins to smile!" }, { k:"burst", cap:"The flute sings a sweet tune!" }],
+      B:["{rider} gave the snake a plump grape on a plate. The snake took a bite and gave a big grin. Then it spoke in a soft voice about the spell. A grape for a smile was a fine trade. The snake slid off to show them the way.",
+         "Kate got out a flute and began to play. The tune was sweet, and the snake sat still. Soon it began to sway, and its eyes got soft. The crane flapped its wings in time. Then the snake slid off to show them the way."],
+      C:"Under the last crate sat a charm as green as a grape. {rider} took it, and the spell on the grove broke. The snake gave a happy grin and a little swish. {unicorn} made a crane of ice that spread its wings. Now the friends rode on, and the sea was next." },
+    { place:"Splash Bay", title:"The Stuck Trunk", elem:"ice", key:"bay", game:"crystals", cast:["rider","june","luke"],
+      gem:{ name:"Bay Charm", color:"#6fc3ff" }, power:"Ice Spray",
+      how:"Tap each crystal when it lights up! Free the trunk!",
+      A:"Next, the friends rode to Splash Bay by the sea. June and Blaze made a sprint on the sand. A flock of gulls flew in a loop above them. Luke saw a trunk stuck in a pile of slime. A stamp on the lid showed a gold charm.",
+      beat1:{ k:"villain", cap:"A cold shadow slips by!" },
+      choice:["Swipe the slime off the trunk.", "Ask the whale to help."],
+      beat2:[{ k:"burst", cap:"Swipe! The slime flies off!" }, { k:"glow", cap:"A whale rises from the bay!" }],
+      B:["June gave the slime a quick swipe with her cape. It was thick and cold, and it stuck to her hand. Luke gave the trunk a big tug. Blaze blew a warm breath to dry the slime. Then the lid sprang open with a click.",
+         "{unicorn} gave a call, and a big whale came up. The whale blew a spout, and spray went high. Its tail made a splash that rocked the bay. Then it gave the trunk a nudge to the sand. Luke and June gave a cheer, and the lid sprang open."],
+      C:"Inside the trunk lay a blank map and a gold charm. {rider} took the charm, and the map began to fill in. A line ran across it and ended at a grand hill. {unicorn} made a spray of ice that glittered like stars. Luke gave a loud cheer, and the gulls flew off." },
+    { place:"Gold Hill", title:"The Plume Throne", elem:"star", key:"palace", game:"blast", cast:["rider","kate","june","luke"],
+      gem:{ name:"Plume Charm", color:"#f2c14e" }, power:"Ice Plume",
+      how:"Tap the shadow clouds. Every friend blasts one!",
+      A:"The friends rode up Gold Hill to a grand palace. A gold throne sat in the hall with a plume on top. A fence of black spikes stood around the throne. Miss Rose said the last charm sat under the plume. Dame Dusk gave a stomp, and the floor shook twice.",
+      beat1:{ k:"villain", cap:"Dame Dusk swoops in!" },
+      choice:["Twist the gold lock.", "Sneak past the spikes."],
+      beat2:[{ k:"door", cap:"The gold lock clicks open!" }, { k:"glow", cap:"Kate's vines light the way!" }],
+      B:["Luke gave the gold lock a twist, and it clicked. The black spikes sank into the floor, one by one. Dame Dusk let out a gasp and a grumble. Bolt drove a bolt of gold at the last spike. The way to the throne was clear and quite wide.",
+         "They crept past the spikes in a quiet line. Kate's vines held up the spikes so none could scrape them. {unicorn} stepped with grace, and her hooves made no sound. June pulled the brake and Blaze slid to a stop. Soon the friends stood close to the throne."],
+      C:"Under the plume sat a prize, a charm of gold. {rider} took the charm, and the plume began to glow. The spell had a price, and Dame Dusk could not pay it. {unicorn} made a plume of ice, and it shone like a star. Now the friends rode on, with a new charm to share." }
   ]
 };
 /* ======================== END OF SETUP (do not edit below) ======================== */
@@ -918,9 +963,10 @@ function setElem(e){
 function gemSVG(color){
   return '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16l6 8-14 17L2 12z" fill="'+color+'" stroke="#7a4fb0" stroke-width="2" stroke-linejoin="round"/><path d="M2 12h28M11 4l-3 8 8 17 8-17-3-8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>';
 }
+function charmCount(){ var n=0; state.bonusDone.forEach(function(b){ if(b) n++; }); return n; }
 function gemsCount(){ var n=0; state.gems.forEach(function(g){ if(g) n++; }); return n; }
 function crownSVG(newIdx){
-  var h = '<svg viewBox="0 0 300 120" role="img" aria-label="Gem crown: '+gemsCount()+' of '+GEMS+' gems">'+
+  var h = '<svg viewBox="0 0 300 138" role="img" aria-label="Gem crown: '+gemsCount()+' of '+GEMS+' gems, '+charmCount()+' of '+BONUS().length+' side charms">'+
     '<path d="M30 76 L46 18 L98 58 L150 8 L202 58 L254 18 L270 76Z" fill="#ffd24a" stroke="#d9a91f" stroke-width="4" stroke-linejoin="round"/>'+
     '<rect x="26" y="70" width="248" height="38" rx="12" fill="#ffd24a" stroke="#d9a91f" stroke-width="4"/>'+
     '<circle cx="46" cy="16" r="7" fill="#fff6c4"/><circle cx="150" cy="6" r="7" fill="#fff6c4"/><circle cx="254" cy="16" r="7" fill="#fff6c4"/>';
@@ -930,6 +976,11 @@ function crownSVG(newIdx){
     if(on){
       h += '<svg class="'+(i===newIdx?'pgem':'')+'" x="'+(x-12)+'" y="77" width="24" height="24" viewBox="0 0 32 32"><path d="M8 4h16l6 8-14 17L2 12z" fill="'+EPS()[i].gem.color+'" stroke="#7a4fb0" stroke-width="2" stroke-linejoin="round"/><path d="M2 12h28" stroke="#fff" stroke-opacity=".7" stroke-width="2"/></svg>';
     }
+  }
+  var nbn = BONUS().length;
+  for(var j=0;j<nbn;j++){                          /* a row of small charms under the crown: one per side episode */
+    var cx = 150 + (j - (nbn-1)/2)*30, cd = state.bonusDone[j];
+    h += '<path d="M'+cx+' 117 l3.6 7.4 8 1.1 -5.8 5.6 1.4 8 -7.2 -3.8 -7.2 3.8 1.4 -8 -5.8 -5.6 8 -1.1z" fill="'+(cd?'#ffd24a':'#3a2a68')+'" stroke="'+(cd?'#d9a91f':'#8a6fb0')+'" stroke-width="1.6" stroke-linejoin="round"/>';
   }
   return h + '</svg>';
 }
@@ -941,7 +992,8 @@ function teamById(id){ return SETUP.team.filter(function(t){ return t.id===id; }
 /* ---------- place art (animated SVG) ---------- */
 function mkdots(n, fn){ var s=""; for(var i=0;i<n;i++) s += fn(i); return s; }
 function placeArt(key){
-  var bg = "";
+  var bg = "", extra = "";
+  if(key==="grove"){ key = "woods"; extra = mkdots(7,function(i){ var x=34+i*54, y=132+(i*17)%20; return '<g><circle cx="'+x+'" cy="'+y+'" r="7" fill="#7b4fc4"/><circle cx="'+(x+9)+'" cy="'+(y+6)+'" r="7" fill="#8e63d6"/><circle cx="'+(x-7)+'" cy="'+(y+7)+'" r="7" fill="#6a42b0"/></g>'; }); }
   if(key==="lake"){
     bg = '<rect width="400" height="200" fill="url(#skyL)"/>'+
       '<polygon points="0,115 60,55 110,100 170,40 240,105 300,60 400,115 400,200 0,200" fill="#dcecfb"/>'+
@@ -983,6 +1035,11 @@ function placeArt(key){
       '<path class="slideflow" d="M100 52 C158 74 214 100 258 138 S346 170 396 168" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'+
       '<g stroke="#5aa8d8" stroke-width="3" stroke-linecap="round"><path d="M96 44v-18M112 50v-18"/></g><path d="M92 28 Q104 16 116 30" fill="none" stroke="#5aa8d8" stroke-width="3"/>'+
       mkdots(16,function(i){ return '<circle class="fl" cx="'+((i*53+9)%400)+'" cy="0" r="'+(2+i%3)+'" fill="#fff" style="animation-duration:'+(3+(i%4))+'s;animation-delay:-'+((i*0.9)%5)+'s"/>'; });
+  } else if(key==="bay"){
+    bg = '<rect width="400" height="200" fill="url(#skyL)"/><circle cx="60" cy="46" r="20" fill="#fff4d8"/><circle cx="60" cy="46" r="36" fill="url(#glowG)" opacity=".6"/>'+
+      '<rect y="92" width="400" height="60" fill="url(#seaG)"/><path class="wave" d="M0 102 Q50 94 100 102 T200 102 T300 102 T400 102" stroke="#cfeeff" stroke-width="3" fill="none"/>'+
+      '<ellipse cx="200" cy="190" rx="260" ry="56" fill="#f2dca6"/><rect x="166" y="134" width="68" height="38" rx="6" fill="#8a5a33"/><rect x="166" y="134" width="68" height="12" fill="#a87444"/><rect x="194" y="140" width="12" height="14" fill="#ffd24a"/>'+
+      mkdots(5,function(i){ return '<path class="cl" d="M'+(220+i*28)+' '+(30+(i*13)%30)+' q6 -8 12 0 q6 -8 12 0" stroke="#fff" stroke-width="3" fill="none" style="animation-delay:-'+i+'s"/>'; });
   } else if(key==="cove"){
     bg = '<rect width="400" height="200" fill="url(#skyV)"/>'+
       mkdots(10,function(i){ return '<circle class="tw" cx="'+((i*43+14)%400)+'" cy="'+(8+(i*17)%60)+'" r="1.8" fill="#fff" style="animation-delay:-'+(i*0.35)+'s"/>'; })+
@@ -1000,7 +1057,7 @@ function placeArt(key){
       '<polygon points="125,62 147,20 169,62" fill="#ffd24a"/><polygon points="231,62 253,20 275,62" fill="#ffd24a"/><polygon points="150,82 200,36 250,82" fill="#ffc43a"/>'+
       '<rect x="188" y="125" width="24" height="45" rx="12" fill="#7a5aa8"/><rect x="164" y="100" width="14" height="18" fill="#fff0a0"/><rect x="222" y="100" width="14" height="18" fill="#fff0a0"/>';
   }
-  return bg;
+  return bg + extra;
 }
 function overlayArt(){
   return '<g class="bridge"><rect x="30" y="126" width="340" height="24" rx="10" fill="#e8f7ff" stroke="#9fd0ee" stroke-width="3"/><path d="M80 128v20M130 128v20M180 128v20M230 128v20M280 128v20M330 128v20" stroke="#bfe6ff" stroke-width="3"/></g>'+
@@ -1128,7 +1185,7 @@ function showMap(epTo, manual, then){
   $("story").innerHTML = SETUP.story.join(" ");
   var pw = '<span style="background:none;border:0;box-shadow:none;color:#e4d4ff">'+SETUP.character+"'s ice powers:</span>";
   EPS().forEach(function(x, i){ if(i<GEMS) pw += '<span class="'+(state.gems[i]?'':'off')+'">'+(state.gems[i]?'❄ '+x.power:'? ? ?')+'</span>'; });
-  BONUS().forEach(function(x, i){ if(state.bonusDone[i]) pw += '<span class="bonus">✨ '+x.power+'</span>'; });
+  BONUS().forEach(function(x, i){ pw += state.bonusDone[i] ? '<span class="bonus">✨ '+x.power+'</span>' : '<span class="off">✨ ? ? ?</span>'; });
   $("powers").innerHTML = pw;
   $("pmini").innerHTML = meterHTML(powerLevel(0), -1);
   $("team").innerHTML = SETUP.team.map(function(t,i){ return portrait(t, i, true); }).join("") +
@@ -2001,6 +2058,10 @@ load();
 function enterWorld(){
   var e = EP();
   if(state.bonusRun >= 0){ runStep(); return; }       /* back in the middle of a side episode */
+  var nbw = nextBonus(), baw = SETUP.bonusAfter == null ? 1 : SETUP.bonusAfter;
+  if(state.step === 0 && state.ep > baw && nbw >= 0 && state.bonusDone.some(function(b){ return b; })){
+    state.bonusRun = nbw; save(); runStep(); return;   /* a save that already had the side episodes gets the new ones next */
+  }
   if(state.step === 0 && !state.gems.some(function(g){ return g; }) && state.ep === 0 && !state.round){
     showMap(0, true, runStep);                       /* home: the map first, then a tap to gallop */
   } else if(state.step === 0 && state.ep > 0){
