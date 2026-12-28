@@ -93,6 +93,29 @@ h1{font-size:clamp(28px,6.5vw,40px);font-weight:800;letter-spacing:-.02em;line-h
 .sent.ev{box-shadow:0 0 0 3px #ffb27a}
 .tag{font-style:normal;font-family:var(--m);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:1px 7px;margin-right:5px;vertical-align:2px}
 .label{font-family:var(--m);font-size:11.5px;font-weight:700;letter-spacing:.04em;border:2px solid var(--hot);color:var(--hot);border-radius:8px;padding:2px 8px}
+/* Margin-note bubbles: the note sits in the side margin beside its section. */
+.prow{display:grid;grid-template-columns:minmax(0,1fr)}
+.prow+.prow{margin-top:12px}
+.bub{position:relative;align-self:start;margin-top:12px;background:#FFF1C9;color:#3A2A00;border:2px solid #D9A520;border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 #D9A52055}
+.bub::before{content:"";position:absolute;left:26px;top:-11px;border:10px solid transparent;border-top:0;border-bottom:11px solid #D9A520}
+.bub::after{content:"";position:absolute;left:28px;top:-7px;border:8px solid transparent;border-top:0;border-bottom:9px solid #FFF1C9}
+.bub .bk{font-family:var(--m);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.bub .bn{font-size:16px;font-weight:800;line-height:1.3;margin-top:2px}
+.bub .bq{font-size:15px;font-weight:800;line-height:1.3;margin:2px 0 8px}
+.bub .choice{background:#FFFBEF;color:#2A2000;border-color:#E8CF86;font-size:15px;padding:10px 12px;margin-top:8px;min-height:44px}
+.bub .choice.on{border-color:var(--hot);background:#E9EFFD}
+.bub .choice.right{border-color:#1F7A52;background:#DFF0E7}
+.bub .choice.wrong{border-color:#8E6212;background:#FAEFD6}
+.bub .big{width:100%;margin-top:10px}
+.bub.pop{animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.55);opacity:0}100%{transform:none;opacity:1}}
+@media (min-width:1100px){
+  body.reading .wrap{max-width:1080px}
+  .prow{grid-template-columns:minmax(0,1fr) 260px;column-gap:24px}
+  .bub{margin-top:18px}
+  .bub::before{left:-12px;top:20px;border:10px solid transparent;border-left:0;border-right:12px solid #D9A520}
+  .bub::after{left:-7px;top:22px;border:8px solid transparent;border-left:0;border-right:9px solid #FFF1C9}
+}
 .look{display:inline-block;font-family:var(--m);font-size:12px;font-weight:700;background:var(--hot-s);color:var(--hot);border-radius:8px;padding:3px 9px;margin:6px 6px 0 0}
 .shoes{font-size:22px;letter-spacing:2px;margin-top:6px}
 .bar{position:relative;height:12px;background:var(--rule);border-radius:999px;overflow:visible;margin:14px 0 4px}
@@ -375,11 +398,20 @@ function start(id){
 const go=step=>{Object.assign(S.cur,{step,sel:null,done:false,order:null,lsel:null});save();render();window.scrollTo({top:0,behavior:"smooth"});};
 
 const markOk=(s,k)=>!!s[1];
-function secHtml(a,si,mode){
+const popped=new Set();
+function bubble(a,si,open){
+  /* open = the note-writing bubble (choices inside); otherwise her finished note, if she has one */
+  const sec=a.secs[si];let inner;
+  if(open)inner=`<div class="bk">Margin note &middot; section ${si+1}</div>${open}`;
+  else if(S.cur.labels[si]!=null)inner=`<div class="bk">&#9998; Section ${si+1}</div><div class="bn">${esc(sec.lab[0])}</div>`;
+  else return "";
+  const key=S.cur.id+":"+si+":"+(open?"o":"n"),pop=popped.has(key)?"":" pop";popped.add(key);
+  return `<aside class="bub${pop}" aria-label="Margin note for section ${si+1}">${inner}</aside>`;
+}
+function secHtml(a,si,mode,open){
   /* mode: "mark" tap to mark | "check" show answer key | "show" student's marks (key-corrected) | "proof" tap evidence */
   const sec=a.secs[si],mk=S.cur.marks[si]||{},pr=S.cur.proof[si];
-  const lab=S.cur.labels[si]!=null?`<span class="label">${esc(sec.lab[0])}</span>`:"";
-  let h=`<div class="pass ${mode==="mark"||mode==="proof"?"":"lock"}"><h3>${si+1}. ${esc(sec.h)} ${mode==="mark"?"":lab}</h3><p>`;
+  let h=`<div class="prow"><div class="pass ${mode==="mark"||mode==="proof"?"":"lock"}"><h3>${si+1}. ${esc(sec.h)}</h3><p>`;
   sec.s.forEach((s,i)=>{
     if(s[2]&&i>0)h+=`</p><p>`;
     let k=mode==="check"||mode==="show"||mode==="proof"?(mode==="check"?mk[i]:(s[1]||"")):mk[i];
@@ -394,7 +426,7 @@ function secHtml(a,si,mode){
     if(pr&&pr.shown&&sec.gq.proof.indexOf(i)>-1)cls+=" ev";
     h+=`<span class="${cls}" data-i="${i}"${st}>${tag}${esc(s[0])}</span> `;
   });
-  return h+`</p></div>`;
+  return h+`</p></div>${mode==="mark"?"":bubble(a,si,open)}</div>`;
 }
 function bar(){const n=S.cur.results.filter(Boolean).length,t=S.cur.results.length;
   return `<div class="bar"><i style="width:${n*10}%"></i><b title="8 of 10"></b></div><div class="barl"><span>${n} right so far (${t} of 10 answered)</span><span style="color:var(--good)">8 = XP line</span></div>`;}
@@ -417,13 +449,12 @@ function viewSection(){
       <div class="row"><button class="big" id="toLabel">Next: name this section</button></div>`;
   }else if(c.step==="label"){
     if(!c.order)c.order=shuffle(3);
-    h+=secHtml(a,si,"show")+`<p class="q">Write a margin note: what is this section about?</p>
-      <p class="hint">Look at your Big idea mark. The note goes next to the section heading.</p>`+
-      c.order.map(k=>{let cl="choice";if(c.done){if(k===0)cl+=" right";else if(c.lsel===k)cl+=" wrong";}else if(c.lsel===k)cl+=" on";
-        return `<button class="${cl}" data-l="${k}" ${c.done?"disabled":""}>${esc(sec.lab[k])}</button>`;}).join("");
+    const pick=c.done?null:`<div class="bq">What is this section about?</div>`+
+      c.order.map(k=>`<button class="choice${c.lsel===k?" on":""}" data-l="${k}">${esc(sec.lab[k])}</button>`).join("")+
+      `<button class="big" id="chkL" ${c.lsel===null?"disabled":""}>Check</button>`;
+    h+=`<p class="hint">Look at your Big idea mark, then pick the margin note in the bubble.</p>`+secHtml(a,si,"show",pick);
     if(c.done)h+=`<div class="flash ${c.lsel===0?"yes":"no"}">${c.lsel===0?"<b>Yes.</b> That's the Big idea in a few words.":"<b>Close, but no.</b> "+(()=>{const j=a.secs.findIndex((x,j)=>j!==si&&x.lab[0]===sec.lab[c.lsel]);return j>-1?"That note belongs to section "+(j+1)+". On the quiz, that mix-up is the trap.":"That's one detail, not what the whole section is about.";})()+" The note is <b>"+esc(sec.lab[0])+"</b>."}</div>
       <div class="row"><button class="big" id="toQ">Next: the guiding question</button></div>`;
-    else h+=`<div class="row"><button class="big" id="chkL" ${c.lsel===null?"disabled":""}>Check</button></div>`;
   }else if(c.step==="q"){
     h+=secHtml(a,si,"show")+qHtml(sec.gq,`<p class="hint">Answer from <b>this section</b>. A true fact from another section is still the wrong answer.</p>`);
   }else if(c.step==="proof"){
@@ -475,6 +506,7 @@ function viewHome(){
 }
 function render(){
   const c=S.cur;
+  document.body.classList.toggle("reading",!!c&&c.view!=="home"&&c.step!=="end");
   if(!c||c.view==="home"){M.innerHTML=viewHome();}
   else if(c.step==="quiz")M.innerHTML=viewQuiz();
   else if(c.step==="end")M.innerHTML=viewEnd();
