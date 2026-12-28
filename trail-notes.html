@@ -52,6 +52,8 @@ h1{font-size:clamp(28px,6.5vw,40px);font-weight:800;letter-spacing:-.02em;line-h
 .art .ds{font-size:14.5px;color:var(--ink2);line-height:1.4}
 .art .st{font-family:var(--m);font-size:11.5px;font-weight:700;color:var(--ink3);letter-spacing:.06em;margin-top:4px}
 .art .st.won{color:var(--good)}
+.keep{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:14px 0 4px;font-size:19px;text-align:left}
+.keep span{font-size:13px;font-weight:600;opacity:.85;margin-top:3px}
 .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-family:var(--m);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ink3)}
 .meta .ty{color:var(--hot)}
 .strat{background:var(--hot-s);border-left:4px solid var(--hot);border-radius:0 12px 12px 0;padding:10px 13px;margin:12px 0 14px;font-size:15px;color:var(--ink2)}
@@ -346,10 +348,18 @@ const ARTICLES = [
 const PENS={b:{name:"Big idea",color:"#c9a7ff",ink:"#26094d"},d:{name:"Key detail",color:"#7cc4ff",ink:"#06263f"}};
 const EV={name:"Evidence",color:"#ffb27a",ink:"#3f1a00"};
 const KEY="trail-notes.v1";
-const blank=()=>({best:{},cur:null});
+/* Each article keeps its own place in S.runs[id]. S.cur points at the open one.
+   Older saves had only {best,cur}: that cur is moved into runs, so nothing is lost.
+   cur is still written so an older copy of this page left open in a tab keeps working. */
+const blank=()=>({best:{},runs:{},last:null,cur:null});
 let S=blank();
-try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r));}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r)||{};
+  S.best=o.best||{};S.runs=o.runs||{};
+  if(o.cur&&o.cur.id)S.runs[o.cur.id]=o.cur;
+  S.last=(o.cur&&o.cur.id)||o.last||null;
+  Object.keys(S.runs).forEach(id=>{if(!ARTICLES.some(a=>a.id===id))delete S.runs[id];});
+  S.cur=S.last&&S.runs[S.last]||null;}}catch(e){S=blank();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:2,best:S.best,runs:S.runs,last:S.cur?S.cur.id:S.last,cur:S.cur}));}catch(e){}}
 const M=document.getElementById("main");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=n=>{const a=[...Array(n).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -357,8 +367,9 @@ function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUttera
 const art=()=>ARTICLES.find(a=>a.id===S.cur.id);
 /* S.cur = {id, sec, step, pen, marks:{sec:{i:k}}, labels:{sec:k}, score, results:[], sel, done, order, proof:{} , qi} */
 function start(id){
-  const old=S.cur&&S.cur.id===id?S.cur:null;
-  S.cur=old||{id,sec:0,step:"mark",pen:"",marks:{},labels:{},results:[],sel:null,done:false,order:null,proof:{},qi:0,lsel:null};
+  let r=S.runs[id];
+  if(!r||r.step==="end")r=S.runs[id]={id,sec:0,step:"mark",pen:"",marks:{},labels:{},results:[],sel:null,done:false,order:null,proof:{},qi:0,lsel:null};
+  r.view=null;S.cur=r;S.last=id;
   save();render();window.scrollTo({top:0,behavior:"smooth"});
 }
 const go=step=>{Object.assign(S.cur,{step,sel:null,done:false,order:null,lsel:null});save();render();window.scrollTo({top:0,behavior:"smooth"});};
@@ -455,7 +466,10 @@ function viewEnd(){
 }
 function viewHome(){
   return `<div class="card"><p class="kick">How it works</p><p style="color:var(--ink2);margin-top:6px;font-size:15.5px">Each article has 5 sections. In each one: <b>mark it</b>, <b>name it</b>, answer the <b>guiding question</b>, and <b>prove it</b>. Then 5 quiz questions that mix sections, just like Alpha Read. 10 questions, first try counts. <b>8 = the XP line.</b></p></div>
-    <div class="arts">${ARTICLES.map(a=>{const b=S.best[a.id],mid=S.cur&&S.cur.id===a.id&&S.cur.step!=="end";
+    ${(()=>{const r=S.last&&S.runs[S.last],a=r&&r.step!=="end"&&ARTICLES.find(x=>x.id===r.id);if(!a)return "";
+      const where=r.step==="quiz"?"Article quiz, question "+(r.qi+1):"Section "+(r.sec+1)+" of "+a.secs.length;
+      return `<button class="big keep" data-a="${a.id}">&#9654; Keep going: ${esc(a.title)}<span>${where}</span></button>`;})()}
+    <div class="arts">${ARTICLES.map(a=>{const b=S.best[a.id],r=S.runs[a.id],mid=r&&r.step!=="end";
       return `<button class="art" data-a="${a.id}"><span class="nm">&#128052; ${esc(a.title)}</span><span class="ds">${esc(a.blurb)}</span>
       <span class="st ${b>=8?"won":""}">${mid?"IN PROGRESS &middot; TAP TO KEEP GOING":b!=null?"BEST "+b+"/10"+(b>=8?" &middot; OVER THE XP LINE":""):"NEW &middot; READY TO RIDE"}</span></button>`;}).join("")}</div>`;
 }
@@ -479,8 +493,8 @@ function wire(){
   if(c.step==="proof"&&!(c.proof[si]&&c.proof[si].shown))M.querySelectorAll(".sent").forEach(sp=>sp.onclick=()=>{c.proof[si]={pick:+sp.dataset.i};save();render();});
   if(g("say"))g("say").onclick=()=>speak(a.secs[si].h+". "+a.secs[si].s.map(s=>s[0]).join(" "));
   if(g("home"))g("home").onclick=()=>{c.view="home";save();render();};
-  if(g("home2"))g("home2").onclick=()=>{S.cur=null;save();render();};
-  if(g("again"))g("again").onclick=()=>{const id=c.id;S.cur=null;start(id);};
+  if(g("home2"))g("home2").onclick=()=>{delete S.runs[c.id];S.cur=null;save();render();};
+  if(g("again"))g("again").onclick=()=>{const id=c.id;delete S.runs[id];S.cur=null;start(id);};
   if(g("doneMark"))g("doneMark").onclick=()=>go("check");
   if(g("toLabel"))g("toLabel").onclick=()=>go("label");
   M.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(c.done)return;c.lsel=+b.dataset.l;render();});
@@ -498,7 +512,8 @@ let armed=false;
 document.getElementById("reset").onclick=function(){
   if(!armed){armed=true;this.textContent="Tap again to start over";setTimeout(()=>{armed=false;this.textContent="Start over";},4000);return;}
   S=blank();save();armed=false;this.textContent="Start over";render();};
-if(S.cur)S.cur.view="home";
+/* Reopening the page goes straight back to where she left off. */
+if(S.cur)S.cur.view=S.cur.step==="end"?"home":null;
 render();
 </script>
 </body>
