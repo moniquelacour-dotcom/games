@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hoofbeat Big Read</title>
+<style>
+:root{--ink:#2a1b3d;--ink2:#5d4b70;--paper:#fffaf2;--line:#f0e2cf;--gold:#ffb703;--good:#1aa35a;--good-s:#e3f6ea;--accent:#7c4dff;--accent-s:#efe7ff;--pink:#e8318a}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;color:var(--ink);font-size:19px;line-height:1.6;
+ background:linear-gradient(180deg,#ffe9f3 0,#fff6e5 280px,#fffaf2 600px);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+.brand{font-size:30px;font-weight:800;background:linear-gradient(90deg,#7c4dff,#e8318a,#ff7a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:15px;font-weight:700;color:#8a5a2b;-webkit-text-fill-color:#8a5a2b}
+.shoes{display:flex;gap:3px;flex-wrap:wrap;background:#fff;border:3px solid #f3d9a6;border-radius:999px;padding:4px 12px;font-size:20px}
+.shoes span{opacity:.22;transition:opacity .3s,transform .3s}.shoes span.on{opacity:1;transform:scale(1.15)}
+.how{background:#fff;border:3px solid #f6d6e6;border-radius:20px;padding:12px 16px;margin-bottom:14px;display:flex;gap:14px;align-items:center}
+.how .pony{font-size:52px;line-height:1}.how p{margin:0}.how b{color:var(--pink)}
+.layout{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+body.qmode .layout{grid-template-columns:minmax(0,1fr) 340px}
+.article{background:var(--paper);border:3px solid var(--line);border-radius:20px;padding:16px 16px 10px}
+.article h1{font-size:26px;margin:0 0 2px}.article .kind{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);margin-bottom:8px}
+.sec{font-weight:800;font-size:20px;margin:18px 0 8px;color:var(--accent)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start;margin:0 0 14px}
+body.qmode .row{grid-template-columns:minmax(0,1fr) 220px}
+.ptext{background:#fff;border:2px solid #f1e6d6;border-radius:14px;padding:10px 12px;display:flex;gap:10px;transition:border-color .3s,box-shadow .3s}
+.ptext.now{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-s)}
+.ptext.proofpick{border-color:var(--gold);box-shadow:0 0 0 4px #fff1c2;cursor:pointer}
+.pnum{flex:none;background:var(--accent);color:#fff;font-weight:800;font-size:14px;border-radius:999px;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;margin-top:3px}
+.ptext p{margin:0}
+.sent{border-radius:6px;padding:1px 2px;transition:background .2s,box-shadow .2s}
+.sent.tap{cursor:pointer;background:#fff;box-shadow:0 0 0 2px #e4d4f7}
+.sent.tap:hover{background:#f3ecff}
+.sent.no{opacity:.45;box-shadow:none;background:transparent;cursor:default}
+.sent.yes{background:#c9f0d6;box-shadow:0 0 0 2px var(--good)}
+.sent.shake,.ch.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* the note beside each paragraph */
+.note{border-radius:14px;min-height:44px}
+/* margin-note bubble: sits beside its paragraph with a tail pointing at it */
+.panel,.done{position:relative;background:#fff1c9;color:#3a2a00;border:2px solid #d9a520;border-radius:18px;box-shadow:0 3px 0 #d9a52055}
+.panel{padding:12px 14px}
+.panel::before,.done::before{content:"";position:absolute;left:-12px;top:16px;border:10px solid transparent;border-left:0;border-right:12px solid #d9a520}
+.panel::after,.done::after{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-left:0;border-right:9px solid #fff1c9}
+.pop{animation:pop .32s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.55);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pens{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 8px}
+.pen{min-height:44px;border-radius:12px;border:3px solid transparent;font-weight:800;font-size:15px;line-height:1.2;padding:6px;color:#26094d}
+.pen.on{border-color:#2a1b3d;box-shadow:0 0 0 3px #fff}
+.mk{font-size:15px;margin-right:3px}
+.panel .qq{font-weight:800;font-size:17px;margin:0 0 8px}
+.ch{display:block;width:100%;text-align:left;margin:0 0 8px;padding:9px 11px;border-radius:12px;border:3px solid #ece4f5;background:#fbf9ff;font-size:16px;line-height:1.4}
+.ch:hover{border-color:#cbb6f2}
+.ch .let{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#fff;border:2px solid #d9cdea;font-weight:800;font-size:13px;margin-right:8px;color:var(--ink2);vertical-align:1px}
+.ch.out{opacity:.4;text-decoration:line-through;cursor:default}
+.ch.right{border-color:var(--good);background:var(--good-s)}
+.ch.picked{border-color:var(--accent);background:var(--accent-s)}
+.why{border-radius:12px;padding:8px 10px;margin:6px 0 4px;font-size:16px;background:#fff4d6}
+.why.good{background:var(--good-s)}
+.step{font-weight:800;font-size:15px;color:#a0620a;margin:4px 0}
+.done{padding:10px 12px;font-weight:700;font-size:16px;line-height:1.35}
+.done .tag{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#a0620a;margin-bottom:2px}
+.done.lit{box-shadow:0 0 0 4px var(--gold)}
+.done.proofpick{cursor:pointer;box-shadow:0 0 0 4px #fff1c2}
+.done.proofpick:hover{background:#fff1b8}
+/* end questions */
+.qside{position:sticky;top:12px;background:#fff;border:3px solid var(--pink);border-radius:20px;padding:14px;max-height:calc(100vh - 24px);overflow:auto;display:none}
+body.qmode .qside{display:block}
+.qside .qn{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--pink)}
+.qside .q{font-size:19px;font-weight:700;margin:4px 0 10px}
+.btn{display:inline-block;background:var(--accent);color:#fff;font-weight:800;border-radius:999px;padding:9px 20px;font-size:17px;margin-top:6px}
+.btn:disabled{opacity:.45;cursor:default}
+.panel .btn{width:100%;min-height:44px}
+.btn.alt{background:#fff;color:var(--accent);border:3px solid var(--accent)}
+.finish{text-align:center;padding:10px 4px}.finish .big{font-size:64px;line-height:1}
+.reset{font-size:14px;color:var(--ink2);text-decoration:underline;margin-top:10px}
+@media (max-width:980px){
+ body.qmode .layout{grid-template-columns:1fr}
+ body.qmode .qside{position:sticky;top:auto;bottom:0;max-height:55vh;order:-1;top:8px}
+}
+@media (max-width:1100px){.row,body.qmode .row{grid-template-columns:minmax(0,1fr) 200px;gap:18px}body.qmode .layout{grid-template-columns:minmax(0,1fr) 290px}.article{padding:14px 12px 8px}.panel{padding:10px}}
+@media (max-width:980px){body.qmode .layout{grid-template-columns:1fr}body.qmode .qside{max-height:46vh}}
+/* a phone has no room beside the text, so the bubble goes right under it */
+@media (max-width:599px){.row,body.qmode .row{grid-template-columns:1fr;gap:12px}
+ .panel::before,.done::before{left:26px;top:-12px;border:10px solid transparent;border-top:0;border-bottom:12px solid #d9a520}
+ .panel::after,.done::after{left:28px;top:-8px;border:8px solid transparent;border-top:0;border-bottom:9px solid #fff1c9}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div class="brand">Hoofbeat Big Read<small>One long read, one paragraph at a time</small></div>
+  <div class="shoes" id="shoes" title="Horseshoes"></div>
+ </div>
+ <div class="how" id="how"><div class="pony">🐴</div><p>Long reads are like long trail rides: you stop and check the map. For <b>each paragraph</b>: <b>mark it</b> as you read, pick its <b>margin note</b>, then tap the sentence that <b>proves it</b>. Your marks and notes stay beside the article, so you can scan them for the questions.</p></div>
+ <div class="layout">
+  <div class="article" id="article"></div>
+  <div class="qside" id="qside"></div>
+ </div>
+</div>
+<script>
+/* Big Reads data. Original text. One long passage, test length.
+   sections: {h: heading, paras: [...]}. Each para: s = sentences, mi = main-idea choices (RIGHT FIRST, game shuffles),
+   each choice [text, gentle why]; proof = 0-based sentence indexes that show the main idea (any one counts).
+   end: questions after the read. proof = paragraph numbers (1-based) that hold the answer (any one counts).
+   pick2: the first TWO choices are right. */
+const READ = {
+ id: "horse-signals-v1",
+ title: "What Horses Say Without Words",
+ kind: "Informational article",
+ sections: [
+  { h: null, paras: [
+   { s: ["If you spend a day at a barn, you will hear plenty of noise.",
+         "Horses nicker at feeding time, whinny across the field, and snort at things that surprise them.",
+         "But most of what a horse has to say never makes a sound at all.",
+         "Horses talk mostly with their bodies, and a careful rider learns to read them like a book."],
+     proof: [2, 3],
+     mi: [["Horses say most of what they feel with their bodies, not sound.", "Yes! Sentences 3 and 4 say it: most of what a horse says makes no sound."],
+          ["Horses nicker, whinny, and snort at different times of the day.", "True, but that's one detail. The paragraph turns with the word \"But.\""],
+          ["Riders should learn to listen very closely to the sounds horses make.", "Look again: the paragraph says most of what horses say makes NO sound."],
+          ["A barn is one of the loudest places a rider will ever visit.", "The barn is noisy, but the paragraph never says it's the loudest place."]] },
+  ]},
+  { h: "The Ears", paras: [
+   { s: ["A horse's ears are one of the easiest places to start.",
+         "Each ear can turn on its own, almost all the way around, so a horse can listen to two things at once.",
+         "Ears that point forward usually mean the horse is curious about something in front of it.",
+         "Ears that flop loosely to the sides often mean the horse is relaxed or even sleepy."],
+     proof: [2, 3],
+     mi: [["Where a horse points its ears shows what it notices and how it feels.", "Yes! Forward means curious, floppy means relaxed. That's the whole paragraph."],
+          ["A horse can turn each ear on its own to listen to two things at once.", "True detail, but it's only one sentence. What do most sentences tell you?"],
+          ["Horses use their ears more than any other body part to hear riders.", "The paragraph never compares ears to other body parts."],
+          ["Horses with floppy ears are usually sick and need to see an animal doctor.", "Look again: floppy ears mean relaxed or sleepy, not sick."]] },
+   { s: ["Pinned ears are a different story.",
+         "When a horse presses its ears flat against its neck, it is warning everyone nearby to back off.",
+         "You might see this at feeding time, when one horse wants another to stay away from its hay.",
+         "Smart riders notice pinned ears right away and give the horse some space."],
+     proof: [1, 3],
+     mi: [["Ears pressed flat are a warning that a horse wants to be left alone.", "Yes! The warning is the big idea; feeding time is one example."],
+          ["Horses sometimes argue with each other over hay at feeding time.", "That's the example, not the main point. What is the example showing?"],
+          ["A horse can turn its ears almost all the way around its head.", "That's from the paragraph before this one."],
+          ["Riders should never walk up close to any horse while it is eating hay.", "Too big. The paragraph says to give space when ears are pinned."]] },
+  ]},
+  { h: "The Tail", paras: [
+   { s: ["The tail is a horse's flyswatter, and on a summer day it seems to swing nonstop.",
+         "Not every swish is about bugs, though.",
+         "A tail that lashes hard and fast, even when no flies are around, often means the horse is annoyed or uncomfortable.",
+         "A tail held high can mean excitement, which is common in young horses that are feeling playful."],
+     proof: [1, 2, 3],
+     mi: [["A horse's tail can show its mood, not only chase away flies.", "Yes! \"Not every swish is about bugs\" is the turn, and the rest proves it."],
+          ["Horses swing their tails to keep the flies away on summer days.", "True, but the paragraph says \"Not every swish is about bugs.\""],
+          ["Young horses hold their tails higher than older horses do.", "One detail, and it doesn't quite say that. What is the whole paragraph about?"],
+          ["A horse that swishes its tail is always angry at its rider.", "\"Always\" is too strong. A swish can mean flies, or annoyed, or excited."]] },
+  ]},
+  { h: "The Face", paras: [
+   { s: ["Horses also show feelings on their faces, even though their faces can look calm and still.",
+         "Look closely at the nostrils.",
+         "Wide, flared nostrils can mean the horse is scared or has just been running hard.",
+         "A tight mouth with wrinkles above the eyes can be a sign of worry or pain."],
+     proof: [0, 2, 3],
+     mi: [["Small changes in a horse's face can show fear, worry, or pain.", "Yes! Nostrils, mouth, and eyes all give clues."],
+          ["A horse's face usually looks calm and does not show its feelings.", "Read sentence 1 again: faces CAN look calm, but they still show feelings."],
+          ["Horses flare their nostrils wide after they have been running hard.", "True detail, but it's half of one sentence."],
+          ["Wrinkles above a horse's eyes mean that the horse is getting old.", "Look again: the wrinkles mean worry or pain, not age."]] },
+   { s: ["One of the most interesting signals is licking and chewing.",
+         "After a horse has been tense, it may suddenly start working its mouth as if it were eating, even though there is no food.",
+         "Many trainers believe this means the horse is relaxing and thinking things over.",
+         "When a nervous horse starts to lick and chew, a patient rider can take it as a good sign."],
+     proof: [2, 3],
+     mi: [["Licking and chewing often shows a tense horse is starting to relax.", "Yes! Sentences 3 and 4 tell what the signal means."],
+          ["Horses sometimes chew even when there is no food in their mouths.", "True, but that's WHAT happens. The paragraph is about what it MEANS."],
+          ["Trainers give nervous horses food so that they will calm down faster.", "No one feeds the horse here. Look for what the chewing means."],
+          ["Patient riders make much better trainers than nervous riders.", "The paragraph never compares riders."]] },
+  ]},
+  { h: "The Legs and Body", paras: [
+   { s: ["A horse's legs send messages too.",
+         "A horse that stomps a front hoof may be impatient or bothered by a fly.",
+         "A horse that rests one back leg, with the hoof tipped up on its toe, is usually calm and dozing.",
+         "This resting pose surprises new riders, who sometimes think the horse is hurt."],
+     proof: [1, 2],
+     mi: [["How a horse stands and moves its legs gives clues about its mood.", "Yes! Stomping and resting each mean something."],
+          ["New riders sometimes think a resting horse has hurt its leg.", "True detail from the last sentence, but it's not the whole paragraph."],
+          ["Horses stomp their front hooves only when a fly has just bitten them.", "\"Only\" is wrong. Stomping can also mean impatient."],
+          ["Horses are able to sleep standing up, but only during the day.", "The paragraph never says \"only during the day.\""]] },
+   { s: ["Sometimes the whole body speaks at once.",
+         "A frightened horse may raise its head high, tighten every muscle, and stare at whatever scared it.",
+         "In the wild, horses are prey animals, so their first plan is to run from danger.",
+         "That is why a scared horse can spin or bolt in a split second, before its rider even knows what is wrong."],
+     proof: [1, 2, 3],
+     mi: [["A scared horse's body gets ready to run, because horses are prey.", "Yes! The body signals and the reason why, together."],
+          ["A frightened horse will stare hard at whatever thing scared it.", "True detail from sentence 2. What is the rest of the paragraph about?"],
+          ["Wild horses always have to watch out for other animals that hunt them.", "Close, but that's the reason, not the whole point. What does the scared horse do?"],
+          ["Riders should never ride horses that get frightened very easily.", "The paragraph never gives that advice."]] },
+  ]},
+  { h: "Putting It All Together", paras: [
+   { s: ["No single signal tells the whole story.",
+         "A swishing tail might mean a fly, and pricked ears might mean a hungry horse who heard the feed bucket.",
+         "Good horse people look at the ears, eyes, mouth, tail, and legs together before deciding what a horse is feeling.",
+         "It is a little like reading a paragraph instead of a single word."],
+     proof: [0, 2],
+     mi: [["To understand a horse, a person has to read all its signals together.", "Yes! One signal alone can fool you."],
+          ["A horse's ears perk up when it hears someone coming with a feed bucket.", "That's an example. What is the example teaching?"],
+          ["Reading a whole paragraph is harder than reading a single word.", "That's a comparison the author uses, not what the paragraph is about."],
+          ["The tail is the most important signal that a horse can send.", "The paragraph says NO single signal tells the whole story."]] },
+   { s: ["Learning this silent language takes time.",
+         "Many riders keep a notebook about their horse, writing down what it does before a storm, at feeding time, or when the farrier comes to trim its hooves.",
+         "After a few months, patterns start to show.",
+         "The rider begins to know what the horse will do before it does it."],
+     proof: [0, 2, 3],
+     mi: [["Watching a horse closely over time helps a rider learn its habits.", "Yes! Time plus watching equals knowing the horse."],
+          ["A farrier is the person who comes to trim a horse's hooves.", "True, but it's a tiny detail inside one sentence."],
+          ["Horses always act in strange ways right before a big storm comes in.", "The paragraph never says that. A storm is one thing riders write about."],
+          ["Riders need to write in their notebooks every single day.", "\"Every single day\" isn't in the paragraph."]] },
+   { s: ["Reading a horse is not only about safety, although it does keep riders from getting kicked or thrown.",
+         "It is also how trust is built.",
+         "A horse that is listened to, given space when it pins its ears and comfort when it is scared, learns that its person understands it.",
+         "Over time, that horse will try harder and stay calmer for the person it trusts."],
+     proof: [1, 2, 3],
+     mi: [["Reading a horse's signals builds trust between it and its person.", "Yes! \"It is also how trust is built\" is the key, and the rest shows how."],
+          ["Riders who read horses are less likely to get kicked or thrown off.", "True, but the author says it's \"not only about safety.\" What else?"],
+          ["Horses will only trust the people who bring them their food.", "Food isn't in this paragraph."],
+          ["A calm horse never pins its ears back at the person riding it.", "\"Never\" isn't in the paragraph."]] },
+   { s: ["So the next time you visit a barn, try something new.",
+         "Stand quietly for a few minutes and watch before you reach out to pet anyone.",
+         "Notice the ears, the tail, the mouth, and the feet.",
+         "You may find that the horses have been talking to you all along."],
+     proof: [1, 2],
+     mi: [["The author asks readers to watch horses quietly and read them.", "Yes! The paragraph is an invitation: stand, watch, notice."],
+          ["Horses at a barn will talk out loud if visitors wait long enough.", "\"Talking\" here means body language, not words out loud."],
+          ["Visitors should pet the horses as soon as they get to the barn.", "The opposite: watch BEFORE you reach out to pet."],
+          ["Horses are friendlier to visitors who stand very still and quiet.", "The paragraph never says the horses get friendlier."]] },
+  ]},
+ ],
+ // where the right answer sits (A-D) for each paragraph, then each end question: planned so it moves around
+ pos: "CADBDACBDABC", endPos: "BDACDB",
+ end: [
+  { q: "Which sentence best states the central idea of the article?", proof: [1, 9],
+    c: [["Horses show feelings with their bodies, and people can learn to read them.", "Yes! That covers the whole article, start to finish."],
+        ["A horse's ears can each turn on their own so that it hears two things at once.", "True detail from paragraph 2, but not the whole article."],
+        ["Horses are prey animals, so their first plan is to run away from any danger.", "True detail from paragraph 8, but not the whole article."],
+        ["Riders should keep a notebook to write down their own horse's daily habits.", "That's paragraph 10. The central idea covers every section."]] },
+  { q: "How does the author organize paragraphs 2 through 8?", proof: [2, 3, 4, 5, 6, 7, 8],
+    c: [["By describing one part of the body at a time and what its signals mean", "Yes! Look at your notes: ears, tail, face, legs and body."],
+        ["By telling what happens at a barn in the order it happens in one day", "No clock or day order here. Scan the headings."],
+        ["By comparing the ways that wild horses and barn horses act differently", "Wild horses come up once, in paragraph 8. Scan the headings."],
+        ["By explaining a problem that riders have and then giving a solution", "Scan your notes: each one is about a body part, not a problem."]] },
+  { q: "In paragraph 3, the word pinned means —", proof: [3],
+    c: [["pressed flat and held tight", "Yes! \"Presses its ears flat\" in the next sentence tells you."],
+        ["turned all the way around", "That's what ears CAN do in paragraph 2."],
+        ["pointed up and to the front", "That's \"curious\" ears from paragraph 2."],
+        ["hidden away under the mane", "Nothing is hidden. Read the sentence right after \"pinned.\""]] },
+  { q: "The details in paragraph 8 help the reader understand that a scared horse —", proof: [8],
+    c: [["may move fast before its rider can tell what is wrong", "Yes! \"In a split second, before its rider even knows.\""],
+        ["is most likely a young horse that is feeling playful", "Playful young horses are in paragraph 4, the tail."],
+        ["will lick and chew its mouth until it feels calm again", "Licking and chewing is paragraph 6, and it means relaxing."],
+        ["stares at its rider because it wants the rider's help", "It stares at what scared it, not at the rider."]] },
+  { q: "Why does the author compare reading a horse to \"reading a paragraph instead of a single word\" in paragraph 9?", proof: [9],
+    c: [["To show that the signals only make sense when you put them together", "Yes! One word, or one signal, can fool you."],
+        ["To show that horses are as smart as the people who read many books", "The author compares reading signals to reading words, not horses to people."],
+        ["To explain why riders need to keep a notebook about their horses", "Notebooks are paragraph 10. What is paragraph 9 about?"],
+        ["To show that one clear signal can tell you everything about a horse", "The opposite: \"No single signal tells the whole story.\""]] },
+  { q: "Which TWO details support the idea that reading a horse builds trust? Pick two.", proof: [11], pick2: true,
+    c: [["A horse learns that its person understands it.", "Yes! That's trust growing."],
+        ["The horse will try harder for the person it trusts.", "Yes! That's what trust looks like."],
+        ["It keeps riders from getting kicked or thrown.", "True, but that's about safety. The author says \"not only\" safety."],
+        ["Flared nostrils can mean the horse is scared.", "True detail from paragraph 5, not about trust."],
+        ["Patterns start to show after a few months.", "That's paragraph 10, learning habits, not trust."]] },
+ ]
+};
+if (typeof module !== "undefined") module.exports = READ;
+</script>
+<script>
+const KEY = "bigread:" + READ.id;
+const LET = "ABCDE";
+// flatten paragraphs with numbers
+const PARAS = []; READ.sections.forEach(sec => sec.paras.forEach(p => PARAS.push(p)));
+// seeded shuffle so each question keeps the same order on reload, and the right answer moves around
+function rng(seed){ let x = 0; for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
+function placed(n, seed, at){ const o = order(n, seed).filter(x => x !== 0); o.splice(at, 0, 0); return o; }
+function order(n, seed){ const r = rng(seed), a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let st = load();
+function load(){ try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){ return fresh(); } }
+function fresh(){ return { notes: {}, marks: {}, pen: "b", at: 0, end: {}, endAt: 0 }; }
+// her own marks: any mark is fine, nothing here is graded
+const PENS = { b: ["⭐", "Big idea", "#c9a7ff"], d: ["🔎", "Key detail", "#7cc4ff"], q: ["❓", "I wonder", "#ffd166"], w: ["❗", "Surprise", "#ffb0cf"] };
+const popped = new Set();
+function pop(k){ if (popped.has(k)) return ""; popped.add(k); return " pop"; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+// per-paragraph working state (not saved): phase "mi" or "proof", which choices are out
+let work = { out: [], phase: "mi", why: null, good: false, sOut: [] };
+
+function shoes(){
+ const total = PARAS.length + READ.end.length;
+ const got = Object.keys(st.notes).length + Object.keys(st.end).length;
+ document.getElementById("shoes").innerHTML = Array.from({length: total}, (_, i) => `<span class="${i < got ? "on" : ""}">🐎</span>`).join("");
+}
+
+function render(){
+ const a = document.getElementById("article");
+ let n = 0, h = `<h1>${READ.title}</h1><div class="kind">${READ.kind}</div>`;
+ READ.sections.forEach(sec => {
+  if (sec.h) h += `<div class="sec">${sec.h}</div>`;
+  sec.paras.forEach(p => { h += row(p, n); n++; });
+ });
+ a.innerHTML = h;
+ bindRows();
+ shoes();
+ document.body.classList.toggle("qmode", st.at >= PARAS.length);
+ if (st.at >= PARAS.length) renderEnd();
+}
+
+function row(p, i){
+ const note = st.notes[i];
+ const isNow = i === st.at;
+ const proofMode = isNow && work.phase === "proof";
+ const sents = p.s.map((s, k) => {
+  let cls = "sent";
+  if (note && p.proof.includes(k) && k === note.ev) cls += " yes";
+  const markMode = isNow && !work.open, live = markMode || (proofMode && !work.sOut.includes(k));
+  if (proofMode) cls += work.sOut.includes(k) ? " no" : " tap"; else if (markMode) cls += " tap";
+  const m = PENS[(st.marks[i] || {})[k]];
+  return `<span class="${cls}" data-p="${i}" data-s="${k}"${live ? ' tabindex="0" role="button"' : ""}${m ? ` style="background:${m[2]}" title="${m[1]}"` : ""}>${m ? `<span class="mk">${m[0]}</span>` : ""}${s}</span>`;
+ }).join(" ");
+ const endProof = st.at >= PARAS.length && endNeedsProof();
+ let right;
+ if (note) {
+  right = `<div class="done${pop("n" + i)}${endProof ? " proofpick" : ""}${litPara === i + 1 ? " lit" : ""}" data-note="${i + 1}"><span class="tag">¶${i + 1} is mostly about</span>${p.mi[0][0]}</div>`;
+ } else if (isNow) {
+  right = work.open ? panel(p, i) : markPanel(i);
+ } else {
+  right = "";
+ }
+ return `<div class="row" id="row${i}"><div class="ptext${isNow && !note ? " now" : ""}${endProof ? " proofpick" : ""}" data-pp="${i + 1}"><span class="pnum">${i + 1}</span><p>${sents}</p></div><div class="note">${right}</div></div>`;
+}
+
+function markPanel(i){
+ const n = Object.keys(st.marks[i] || {}).length;
+ return `<div class="panel${pop("m" + i)}"><div class="step">1. Mark it as you read</div><div class="pens">${Object.keys(PENS).map(k => `<button class="pen${st.pen === k ? " on" : ""}" data-pen="${k}" aria-pressed="${st.pen === k}" style="background:${PENS[k][2]}">${PENS[k][0]} ${PENS[k][1]}</button>`).join("")}</div><div style="font-size:15px;line-height:1.35">${n ? "Tap a marked sentence to undo it." : "Pick a marker, then tap a sentence in ¶" + (i + 1) + "."}</div><button class="btn" data-open="${i}" ${n ? "" : "disabled"}>Next: my margin note</button></div>`;
+}
+
+function panel(p, i){
+ const ord = placed(p.mi.length, READ.id + ":p" + i, "ABCDE".indexOf(READ.pos[i]));
+ let h = `<div class="panel${pop("c" + i)}"><div class="step">${work.phase === "proof" ? "3. Prove it" : "2. Margin note"}</div><div class="qq">What is paragraph ${i + 1} mostly about?</div>`;
+ ord.forEach((ci, pos) => {
+  const out = work.out.includes(ci), right = work.phase === "proof" && ci === 0;
+  if (work.phase === "proof" && !right) return;
+  h += `<button class="ch${out ? " out" : ""}${right ? " right" : ""}" data-mi="${ci}" ${out || right ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.mi[ci][0]}</button>`;
+ });
+ if (work.why) h += `<div class="why${work.good ? " good" : ""}">${work.why}</div>`;
+ if (work.phase === "proof") h += `<div class="step">👆 Now tap the sentence in ¶${i + 1} that shows it.</div>`;
+ return h + `</div>`;
+}
+
+function bindRows(){
+ document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { work = { out: [], phase: "mi", why: null, good: false, sOut: [], open: true }; render(); });
+ document.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => pickMI(+b.dataset.mi, b));
+ document.querySelectorAll("[data-pen]").forEach(b => b.onclick = () => { st.pen = b.dataset.pen; save(); render(); });
+ document.querySelectorAll(".sent.tap").forEach(s => {
+  s.onclick = () => work.open ? pickProof(+s.dataset.p, +s.dataset.s, s) : mark(+s.dataset.p, +s.dataset.s);
+  s.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); s.onclick(); } };
+ });
+ document.querySelectorAll(".proofpick").forEach(el => el.onclick = () => endProofPick(+(el.dataset.pp || el.dataset.note)));
+}
+
+function mark(i, k){
+ const m = st.marks[i] = st.marks[i] || {};
+ if (m[k] === st.pen) delete m[k]; else m[k] = st.pen;
+ save(); render();
+}
+
+function pickMI(ci, el){
+ const p = PARAS[st.at];
+ if (ci === 0) { work.phase = "proof"; work.why = p.mi[0][1]; work.good = true; render(); }
+ else { work.out.push(ci); work.why = p.mi[ci][1]; work.good = false; render(); }
+}
+
+function pickProof(i, k, el){
+ const p = PARAS[i];
+ if (p.proof.includes(k)) {
+  st.notes[i] = { ev: k }; st.at = i + 1; work = { out: [], phase: "mi", why: null, good: false, sOut: [] }; save(); render();
+  const next = document.getElementById("row" + st.at);
+  if (next) next.scrollIntoView({ behavior: "smooth", block: "center" });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
+ } else {
+  work.sOut.push(k); work.why = "That sentence is true, but does it show the main idea? Try another one."; work.good = false; render();
+ }
+}
+
+/* ---------- end questions: tap the paragraph or note that holds the proof FIRST, then answer ---------- */
+let litPara = null;
+let ew = { proofDone: false, out: [], why: null, good: false, picks: [], wrongP: [] };
+function endNeedsProof(){ return st.endAt < READ.end.length && !ew.proofDone; }
+function endProofPick(n){
+ if (!endNeedsProof()) return;
+ const q = READ.end[st.endAt];
+ if (q.proof.includes(n)) { ew.proofDone = true; litPara = n; ew.why = `Good, ¶${n} is a place to look. Now answer.`; ew.good = true; }
+ else { ew.wrongP.push(n); ew.why = `Check your note for ¶${n}. Is the answer there? Try another paragraph.`; ew.good = false; }
+ render();
+}
+function renderEnd(){
+ const box = document.getElementById("qside");
+ if (st.endAt >= READ.end.length) {
+  box.innerHTML = `<div class="finish"><div class="big">🏆</div><h2>Ribbon earned!</h2><p>You read a test-length article and checked the main idea of every paragraph. That's exactly what strong readers do on long passages.</p><button class="reset" id="again">Start this read over</button></div>`;
+  document.getElementById("again").onclick = () => { if (confirm("Start over and clear your notes?")) { st = fresh(); save(); popped.clear(); litPara = null; render(); window.scrollTo(0, 0); } };
+  return;
+ }
+ const q = READ.end[st.endAt];
+ const ord = placed(q.c.length, READ.id + ":e" + st.endAt, "ABCDE".indexOf(READ.endPos[st.endAt]));
+ let h = `<div class="qn">Scan your notes · question ${st.endAt + 1} of ${READ.end.length}</div><div class="q">${q.q}</div>`;
+ if (!ew.proofDone) h += `<div class="step">👈 First, tap the paragraph (or your note) where you'd look for the answer.</div>`;
+ ord.forEach((ci, pos) => {
+  const out = ew.out.includes(ci), picked = ew.picks.includes(ci);
+  h += `<button class="ch${out ? " out" : ""}${picked ? " right" : ""}" data-ec="${ci}" ${out || picked || !ew.proofDone ? "disabled" : ""} style="${!ew.proofDone ? "opacity:.55;cursor:default" : ""}"><span class="let">${LET[pos]}</span>${q.c[ci][0]}</button>`;
+ });
+ if (ew.why) h += `<div class="why${ew.good ? " good" : ""}">${ew.why}</div>`;
+ box.innerHTML = h;
+ box.querySelectorAll("[data-ec]").forEach(b => b.onclick = () => pickEnd(+b.dataset.ec, q));
+}
+function pickEnd(ci, q){
+ const need = q.pick2 ? 2 : 1;
+ if (ci < need) {
+  ew.picks.push(ci); ew.why = q.c[ci][1]; ew.good = true;
+  if (ew.picks.length >= need) {
+   st.end[st.endAt] = true; st.endAt++; save();
+   const msg = ew.why;
+   ew = { proofDone: false, out: [], why: "⭐ " + msg + " On to the next one.", good: true, picks: [], wrongP: [] }; litPara = null;
+  }
+ } else { ew.out.push(ci); ew.why = q.c[ci][1]; ew.good = false; }
+ render();
+}
+render();
+if (st.at < PARAS.length && st.at > 0) setTimeout(() => { const r = document.getElementById("row" + st.at); if (r) r.scrollIntoView({ block: "center" }); }, 50);
+</script>
+</body>
+</html>
