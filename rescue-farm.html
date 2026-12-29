@@ -176,7 +176,7 @@ var CALM={q:"First, help it feel calm. Which tool?", right:"blanket",
   good:"Yes! Lay the blanket over the trap, slowly. Under a blanket it is dark and quiet, and animals feel safer when they cannot see you.",
   bad:"Not yet. A scared animal needs to feel safe first. Which tool could make the trap dark and quiet?"};
 var ANIMALS=[
- {id:"possum", name:"Possum", place:"woods", need:2,
+ {id:"possum", name:"Possum", place:"woods", need:1,
   where:"by the woodpile at the edge of the woods",
   story:"Grandpa found a possum in the live trap by the woodpile. It is safe, but it is scared, and it wants to go home.",
   fact:"A possum mom carries her babies in a pouch, like a kangaroo. Possums are the only pouch animals in the United States.",
@@ -300,7 +300,7 @@ function nextToolLine(){
   var ti=toolInfo();
   if(ti.earned>=TOOLS.length) return 'Your pack is full!';
   if(EMB) return 'Earn more tools with your reading practice. Every 3 right = 1 tool.';
-  return 'Earn tools in <a href="read-the-signs.html#pick">Read the Signs</a> (game 2: every 3 right on the first try) or <a href="scoop-practice.html">Scoop Practice</a> (every 3 sentences scooped just like Coach). Each earns 1 tool.';
+  return 'Earn tools in <a href="read-the-signs.html#pick">Read the Signs</a>: in game 2, every 3 right on the first try earns 1 tool.';
 }
 
 /* ---------- make the home cozy ---------- */
@@ -581,7 +581,7 @@ var PLAY_MS=2*60*1000;
     var d=document.createElement("div");
     d.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(20,10,30,.55);display:flex;align-items:center;justify-content:center;padding:16px";
     d.innerHTML='<div class="card" style="max-width:520px;text-align:center;gap:12px"><h2 style="font-size:2rem">⏰ Play time is up!</h2><p style="font-size:1.2rem">'+esc(who)+' will wait right here. Your rescue is saved.</p><p style="font-size:1.2rem"><b>Back to reading</b> to earn your next tool and more play time.</p>'+
-      (EMB?'<div class="row" style="justify-content:center"><button type="button" class="btn" id="toread" style="font-size:1.2rem">📖 Back to reading</button></div>':'<p class="small">Earn tools in Read the Signs or Scoop Practice.</p>')+'</div>';
+      (EMB?'<div class="row" style="justify-content:center"><button type="button" class="btn" id="toread" style="font-size:1.2rem">📖 Back to reading</button></div>':'<p class="small">Earn tools in Read the Signs.</p>')+'</div>';
     document.body.appendChild(d);
     function back(){ try{ window.parent.postMessage("rescue-play-done", location.origin); }catch(e){} }
     var b=document.getElementById("toread"); if(b){ b.focus(); b.addEventListener("click",back); }
