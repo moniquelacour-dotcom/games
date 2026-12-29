@@ -121,6 +121,15 @@ h1{font-size:clamp(28px,6.5vw,40px);font-weight:800;letter-spacing:-.02em;line-h
   .prow{grid-template-columns:minmax(0,1fr) 260px;column-gap:24px}
   .bub{padding:12px 14px}
 }
+/* cross-out: an X beside each answer she wants to rule out; tap again to bring it back */
+.cw{display:flex;gap:6px;align-items:stretch}
+.cw .choice{flex:1;min-width:0}
+.xo{flex:none;width:44px;min-height:44px;border-radius:12px;border:2px solid #C9BFD6;background:#fff;color:#6A5A7E;font-weight:800;font-size:18px;line-height:1}
+.xo:hover{border-color:#B4372F;color:#B4372F}
+.xo[aria-pressed=true]{background:#F6E3E1;border-color:#B4372F;color:#8E241D}
+.choice.crossed{opacity:.5;text-decoration:line-through;text-decoration-thickness:2px;cursor:default}
+.cw{margin-top:10px}.cw .choice{margin-top:0}
+.bub .cw{margin-top:8px;gap:4px}.bub .cw .choice{margin-top:0;padding:9px}.bub .xo{width:34px}
 .look{display:inline-block;font-family:var(--m);font-size:12px;font-weight:700;background:var(--hot-s);color:var(--hot);border-radius:8px;padding:3px 9px;margin:6px 6px 0 0}
 .shoes{font-size:22px;letter-spacing:2px;margin-top:6px}
 .bar{position:relative;height:12px;background:var(--rule);border-radius:999px;overflow:visible;margin:14px 0 4px}
@@ -400,8 +409,12 @@ function start(id){
   r.view=null;S.cur=r;S.last=id;
   save();render();window.scrollTo({top:0,behavior:"smooth"});
 }
-const go=step=>{Object.assign(S.cur,{step,sel:null,done:false,order:null,lsel:null});save();render();window.scrollTo({top:0,behavior:"smooth"});};
+const go=step=>{peek=false;Object.assign(S.cur,{step,sel:null,done:false,order:null,lsel:null,x:[]});save();render();window.scrollTo({top:0,behavior:"smooth"});};
 
+/* the article she opened during the quiz stays open when an answer is tapped or crossed out */
+let peek=false;
+const crossed=k=>(S.cur.x||[]).includes(k);
+function answer(btn,k){return `<div class="cw">${btn}<button class="xo" data-x="${k}" aria-pressed="${crossed(k)}" aria-label="${crossed(k)?"Bring this answer back":"Cross out this answer"}" title="${crossed(k)?"Bring it back":"Cross it out"}">${crossed(k)?"&#8634;":"&#10005;"}</button></div>`;}
 const markOk=(s,k)=>!!s[1];
 const popped=new Set();
 function bubble(a,si,open){
@@ -455,7 +468,7 @@ function viewSection(){
   }else if(c.step==="label"){
     if(!c.order)c.order=shuffle(3);
     const pick=c.done?null:`<div class="bq">What is this section about?</div>`+
-      c.order.map(k=>`<button class="choice${c.lsel===k?" on":""}" data-l="${k}">${esc(sec.lab[k])}</button>`).join("")+
+      c.order.map(k=>answer(`<button class="choice${c.lsel===k?" on":""}${crossed(k)?" crossed":""}" data-l="${k}" ${crossed(k)?"disabled":""}>${esc(sec.lab[k])}</button>`,k)).join("")+
       `<button class="big" id="chkL" ${c.lsel===null?"disabled":""}>Check</button>`;
     h+=`<p class="hint">Look at your Big idea mark, then pick the margin note in the bubble.</p>`+secHtml(a,si,"show",pick);
     if(c.done)h+=`<div class="flash ${c.lsel===0?"yes":"no"}">${c.lsel===0?"<b>Yes.</b> That's the Big idea in a few words.":"<b>Close, but no.</b> "+(()=>{const j=a.secs.findIndex((x,j)=>j!==si&&x.lab[0]===sec.lab[c.lsel]);return j>-1?"That note belongs to section "+(j+1)+". On the quiz, that mix-up is the trap.":"That's one detail, not what the whole section is about.";})()+" The note is <b>"+esc(sec.lab[0])+"</b>."}</div>
@@ -476,7 +489,8 @@ function qHtml(q,hint){
   const c=S.cur;if(!c.order)c.order=shuffle(q.c.length);
   let h=`<p class="q">${esc(q.q)}</p>${hint||""}`+c.order.map(k=>{let cl="choice";
     if(c.done){if(k===0)cl+=" right";else if(c.sel===k)cl+=" wrong";}else if(c.sel===k)cl+=" on";
-    return `<button class="${cl}" data-k="${k}" ${c.done?"disabled":""}>${esc(q.c[k][0])}</button>`;}).join("");
+    if(crossed(k)&&!(c.done&&k===0))cl+=" crossed";
+    const btn=`<button class="${cl}" data-k="${k}" ${c.done||crossed(k)?"disabled":""}>${esc(q.c[k][0])}</button>`;return c.done?btn:answer(btn,k);}).join("");
   if(c.done)h+=`<div class="flash ${c.sel===0?"yes":"no"}"><b>${c.sel===0?"Yes! &#127881;":"Not this one."}</b> ${esc(q.c[c.sel][1])}${c.sel===0?"":"<br><b>Right answer:</b> "+esc(q.c[0][0])}</div>
     <div class="row"><button class="big" id="afterQ">Next</button></div>`;
   else h+=`<div class="row"><button class="big" id="chk" ${c.sel===null?"disabled":""}>Check</button></div>`;
@@ -486,7 +500,7 @@ function viewQuiz(){
   const a=art(),c=S.cur,q=a.qs[c.qi];
   let h=`<div class="card"><div class="meta"><span class="ty">${esc(a.title)}</span><span>Article quiz &middot; ${c.qi+1} of ${a.qs.length}</span></div>${bar()}
     <div class="strat"><p><b>These questions mix sections.</b> Use your margin notes to find the right spot. Most wrong answers are a true detail from the wrong section, or two halves swapped.</p></div>
-    <details class="peek"><summary>Open the article with your marks</summary>${a.secs.map((_,i)=>secHtml(a,i,"show")).join("")}</details>
+    <details class="peek"${peek?" open":""}><summary>Open the article with your marks</summary>${a.secs.map((_,i)=>secHtml(a,i,"show")).join("")}</details>
     ${qHtml(q)}`;
   if(c.done)h=h.replace(`<div class="row"><button class="big" id="afterQ">`,`<p class="hint">Look in: ${q.sec.map(i=>`<span class="look">${i+1}. ${esc(a.secs[i].lab[0])}</span>`).join("")}</p><div class="row"><button class="big" id="afterQ">`);
   return h+`</div>`;
@@ -534,6 +548,9 @@ function wire(){
   if(g("again"))g("again").onclick=()=>{const id=c.id;delete S.runs[id];S.cur=null;start(id);};
   if(g("doneMark"))g("doneMark").onclick=()=>go("check");
   if(g("toLabel"))g("toLabel").onclick=()=>go("label");
+  const pk=M.querySelector("details.peek");if(pk)pk.ontoggle=()=>{peek=pk.open;};
+  M.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{if(c.done)return;const k=+b.dataset.x;c.x=crossed(k)?c.x.filter(i=>i!==k):[...(c.x||[]),k];
+    if(c.sel===k)c.sel=null;if(c.lsel===k)c.lsel=null;save();render();});
   M.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{if(c.done)return;c.lsel=+b.dataset.l;render();});
   if(g("chkL"))g("chkL").onclick=()=>{c.done=true;c.labels[si]=c.lsel;save();render();};
   if(g("toQ"))g("toQ").onclick=()=>go("q");

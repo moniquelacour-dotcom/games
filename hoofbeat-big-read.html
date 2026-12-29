@@ -59,6 +59,15 @@ body.qmode .row{grid-template-columns:minmax(0,1fr) 220px}
 .ch.out{opacity:.4;text-decoration:line-through;cursor:default}
 .ch.right{border-color:var(--good);background:var(--good-s)}
 .ch.picked{border-color:var(--accent);background:var(--accent-s)}
+/* cross-out: an X beside each answer she wants to rule out; tap again to bring it back */
+.cw{display:flex;gap:6px;align-items:stretch}
+.cw .ch{flex:1;min-width:0}
+.xo{flex:none;width:44px;min-height:44px;border-radius:12px;border:2px solid #C9BFD6;background:#fff;color:#6A5A7E;font-weight:800;font-size:18px;line-height:1}
+.xo:hover{border-color:#B4372F;color:#B4372F}
+.xo[aria-pressed=true]{background:#F6E3E1;border-color:#B4372F;color:#8E241D}
+.ch.crossed{opacity:.5;text-decoration:line-through;text-decoration-thickness:2px;cursor:default}
+.cw{margin:0 0 8px}.cw .ch{margin:0}
+.panel .cw{gap:4px}.panel .xo{width:34px}
 .why{border-radius:12px;padding:8px 10px;margin:6px 0 4px;font-size:16px;background:#fff4d6}
 .why.good{background:var(--good-s)}
 .step{font-weight:800;font-size:15px;color:#a0620a;margin:4px 0}
@@ -84,6 +93,8 @@ body.qmode .qside{display:block}
 }
 @media (max-width:1100px){.row,body.qmode .row{grid-template-columns:minmax(0,1fr) 200px;gap:18px}body.qmode .layout{grid-template-columns:minmax(0,1fr) 290px}.article{padding:14px 12px 8px}.panel{padding:10px}}
 @media (max-width:980px){body.qmode .layout{grid-template-columns:1fr}body.qmode .qside{max-height:46vh}}
+@media (min-width:700px) and (max-width:1100px){body:not(.qmode) .row{grid-template-columns:minmax(0,1fr) 260px}}
+@media (max-width:1100px){.panel .let{display:none}}
 /* a phone has no room beside the text, so the bubble goes right under it */
 @media (max-width:599px){.row,body.qmode .row{grid-template-columns:1fr;gap:12px}
  .panel::before,.done::before{left:26px;top:-12px;border:10px solid transparent;border-top:0;border-bottom:12px solid #d9a520}
@@ -341,13 +352,19 @@ function markPanel(i){
  return `<div class="panel${pop("m" + i)}"><div class="step">1. Mark it as you read</div><div class="pens">${Object.keys(PENS).map(k => `<button class="pen${st.pen === k ? " on" : ""}" data-pen="${k}" aria-pressed="${st.pen === k}" style="background:${PENS[k][2]}">${PENS[k][0]} ${PENS[k][1]}</button>`).join("")}</div><div style="font-size:15px;line-height:1.35">${n ? "Tap a marked sentence to undo it." : "Pick a marker, then tap a sentence in ¶" + (i + 1) + "."}</div><button class="btn" data-open="${i}" ${n ? "" : "disabled"}>Next: my margin note</button></div>`;
 }
 
+// cross-outs: hers to use before she answers; the choice is locked until she brings it back
+function answer(btn, k, x){ const on = x.includes(k); return `<div class="cw">${btn}<button class="xo" data-x="${k}" aria-pressed="${on}" aria-label="${on ? "Bring this answer back" : "Cross out this answer"}" title="${on ? "Bring it back" : "Cross it out"}">${on ? "↺" : "✕"}</button></div>`; }
+function toggleX(o, k){ const x = o.x || []; o.x = x.includes(k) ? x.filter(i => i !== k) : [...x, k]; render(); }
+
 function panel(p, i){
  const ord = placed(p.mi.length, READ.id + ":p" + i, "ABCDE".indexOf(READ.pos[i]));
  let h = `<div class="panel${pop("c" + i)}"><div class="step">${work.phase === "proof" ? "3. Prove it" : "2. Margin note"}</div><div class="qq">What is paragraph ${i + 1} mostly about?</div>`;
  ord.forEach((ci, pos) => {
   const out = work.out.includes(ci), right = work.phase === "proof" && ci === 0;
   if (work.phase === "proof" && !right) return;
-  h += `<button class="ch${out ? " out" : ""}${right ? " right" : ""}" data-mi="${ci}" ${out || right ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.mi[ci][0]}</button>`;
+  const xs = work.x || [], cx = !right && !out && xs.includes(ci);
+  const btn = `<button class="ch${out ? " out" : ""}${right ? " right" : ""}${cx ? " crossed" : ""}" data-mi="${ci}" ${out || right || cx ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.mi[ci][0]}</button>`;
+  h += out || right ? btn : answer(btn, ci, xs);
  });
  if (work.why) h += `<div class="why${work.good ? " good" : ""}">${work.why}</div>`;
  if (work.phase === "proof") h += `<div class="step">👆 Now tap the sentence in ¶${i + 1} that shows it.</div>`;
@@ -356,6 +373,7 @@ function panel(p, i){
 
 function bindRows(){
  document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { work = { out: [], phase: "mi", why: null, good: false, sOut: [], open: true }; render(); });
+ document.querySelectorAll("#article [data-x]").forEach(b => b.onclick = () => toggleX(work, +b.dataset.x));
  document.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => pickMI(+b.dataset.mi, b));
  document.querySelectorAll("[data-pen]").forEach(b => b.onclick = () => { st.pen = b.dataset.pen; save(); render(); });
  document.querySelectorAll(".sent.tap").forEach(s => {
@@ -413,10 +431,13 @@ function renderEnd(){
  if (!ew.proofDone) h += `<div class="step">👈 First, tap the paragraph (or your note) where you'd look for the answer.</div>`;
  ord.forEach((ci, pos) => {
   const out = ew.out.includes(ci), picked = ew.picks.includes(ci);
-  h += `<button class="ch${out ? " out" : ""}${picked ? " right" : ""}" data-ec="${ci}" ${out || picked || !ew.proofDone ? "disabled" : ""} style="${!ew.proofDone ? "opacity:.55;cursor:default" : ""}"><span class="let">${LET[pos]}</span>${q.c[ci][0]}</button>`;
+  const xs = ew.x || [], cx = !out && !picked && xs.includes(ci);
+  const btn = `<button class="ch${out ? " out" : ""}${picked ? " right" : ""}${cx ? " crossed" : ""}" data-ec="${ci}" ${out || picked || cx || !ew.proofDone ? "disabled" : ""} style="${!ew.proofDone ? "opacity:.55;cursor:default" : ""}"><span class="let">${LET[pos]}</span>${q.c[ci][0]}</button>`;
+  h += ew.proofDone && !out && !picked ? answer(btn, ci, xs) : btn;
  });
  if (ew.why) h += `<div class="why${ew.good ? " good" : ""}">${ew.why}</div>`;
  box.innerHTML = h;
+ box.querySelectorAll("[data-x]").forEach(b => b.onclick = () => toggleX(ew, +b.dataset.x));
  box.querySelectorAll("[data-ec]").forEach(b => b.onclick = () => pickEnd(+b.dataset.ec, q));
 }
 function pickEnd(ci, q){
