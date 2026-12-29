@@ -95,6 +95,11 @@ h3{font-family:var(--ff-display);font-weight:400;font-size:21px;margin:0 0 10px;
 .opt.right{background:#E9F2DE;border-color:var(--clover-deep);font-weight:800}
 .opt.right .ltr{background:var(--clover-deep);color:#fff}
 .opt.faded{opacity:.4}
+/* 28 Dec: tap to choose, then Submit */
+.opt.chosen{border-color:var(--lamp);border-width:3px;box-shadow:0 0 0 3px rgba(224,178,76,.35);font-weight:800}
+.opt.chosen .ltr{background:var(--lamp);color:#2a2024}
+.submitbtn{display:block;width:100%;margin:10px 0 4px;min-height:50px;font:inherit;font-weight:800;font-size:19px;border:0;border-radius:14px;cursor:pointer;background:var(--lamp);color:#2a2024;box-shadow:0 4px 0 #a8802c}
+.submitbtn:disabled{background:var(--soil-lift);color:var(--ink-soft);box-shadow:none;cursor:default;opacity:.8}
 .opt.out{background:transparent;color:var(--ink-soft);border-style:dashed;border-color:rgba(243,237,223,.3);
   text-decoration:line-through;padding:7px 14px;font-size:15px}
 .opt.out .ltr{height:22px;flex-basis:22px;font-size:12px;background:transparent;border:1px dashed rgba(243,237,223,.4)}
@@ -247,6 +252,7 @@ h3{font-family:var(--ff-display);font-weight:400;font-size:21px;margin:0 0 10px;
     <button class="tab" data-view="suspects" type="button" onclick="go('suspects')">Suspects</button>
     <button class="tab" data-view="notes" type="button" onclick="go('notes')">Case notes</button>
     <button class="tab" data-view="gallery" type="button" onclick="go('gallery')">The Hollow Irregulars</button>
+    <button class="tab" type="button" onclick="openSaveLink()">&#128273; My save link</button>
     <button class="tab ghost" id="reset" type="button" onclick="armReset()">Start over</button>
   </nav>
 
@@ -1432,6 +1438,121 @@ let flash=null, storageOK=true;
 let openSlot=null, lockerMode='advance';
 let editing=null;
 
+/* ============================ SAVE LINK ============================
+   Everything lives in this browser only. The save link packs it into the
+   link itself (after #save=), so opening it on another computer brings it
+   back. Nothing is sent anywhere. Restoring never wipes a save that is
+   already here: the two are joined, and the one with more progress wins. */
+function packSave(){
+  const o={v:1,ch:null,keys:null,fn:null,br:{}};
+  try{o.ch=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  try{o.keys=JSON.parse(localStorage.getItem('clover-keys.v1')||'null');}catch(e){}
+  try{o.fn=JSON.parse(localStorage.getItem('field-notes.v1')||'null');}catch(e){}
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+    if(k&&k.indexOf('bigread:')===0&&k!=='bigread:cheer'){o.br[k]=localStorage.getItem(k);}}}catch(e){}
+  if(o.ch){ const c=Object.assign({},o.ch); delete c.ret; o.ch=c; }
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  return b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function unpackSave(code){
+  code=String(code||'').trim(); const m=code.match(/#save=([A-Za-z0-9_-]+)/); if(m)code=m[1];
+  let b=code.replace(/-/g,'+').replace(/_/g,'/'); while(b.length%4)b+='=';
+  const o=JSON.parse(decodeURIComponent(escape(atob(b))));
+  if(!o||o.v!==1)throw new Error('not a save');
+  return o;
+}
+function brProg(x){ if(!x)return -1; return Object.keys(x.notes||{}).length*10+(+x.endAt||0); }
+function mergeSave(o){
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}};
+  const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  /* the burrow */
+  const inc=o.ch, cur=get(KEY);
+  let welcome='';
+  if(inc&&Array.isArray(inc.dets)){
+    if(!cur||!Array.isArray(cur.dets)||!cur.dets.length){ put(KEY,Object.assign({},cur||{},inc)); }
+    else {
+      const out=Object.assign({},cur); out.dets=cur.dets.slice(); out.prog=Object.assign({},inc.prog||{},cur.prog||{});
+      Object.keys(inc.prog||{}).forEach(id=>{ if(inc.prog[id]&&inc.prog[id].done) out.prog[id]={done:true}; });
+      out.notes=Object.assign({},inc.notes||{},cur.notes||{});
+      inc.dets.forEach(d=>{
+        const nm=String(d.name||'').trim().toLowerCase();
+        let mine=out.dets.find(x=>String(x.name||'').trim().toLowerCase()===nm);
+        /* a game-named bunny coming in folds into the real one already here */
+        if(!mine&&SPARE.indexOf(d.name)>-1) mine=out.dets.find(x=>SPARE.indexOf(x.name)<0);
+        if(!mine){
+          /* a bunny the game named by itself (Inspector Clover...) hands everything it won to the real one */
+          const spare=out.dets.filter(x=>SPARE.indexOf(x.name)>-1);
+          mine=JSON.parse(JSON.stringify(d)); mine.won=(mine.won||[]).slice(); mine.keeps=(mine.keeps||[]).slice(); mine.gear=mine.gear||{};
+          spare.forEach(x=>{ (x.won||[]).forEach(w=>{ if(mine.won.indexOf(w)<0)mine.won.push(w); });
+            (x.keeps||[]).forEach(w=>{ if(mine.keeps.indexOf(w)<0)mine.keeps.push(w); });
+            Object.keys(x.gear||{}).forEach(sl=>{ if(!mine.gear[sl])mine.gear[sl]=x.gear[sl]; }); });
+          out.dets=out.dets.filter(x=>spare.indexOf(x)<0); out.dets.push(mine);
+        } else {
+          (d.won||[]).forEach(w=>{ mine.won=mine.won||[]; if(mine.won.indexOf(w)<0)mine.won.push(w); });
+          (d.keeps||[]).forEach(w=>{ mine.keeps=mine.keeps||[]; if(mine.keeps.indexOf(w)<0)mine.keeps.push(w); });
+          mine.gear=mine.gear||{}; Object.keys(d.gear||{}).forEach(sl=>{ if(!mine.gear[sl])mine.gear[sl]=d.gear[sl]; });
+        }
+      });
+      put(KEY,out);
+    }
+    const fin=(get(KEY)||{}).dets||[]; const real=fin.filter(d=>SPARE.indexOf(d.name)<0);
+    const n=(real.length?real:fin).map(d=>d.name).filter(Boolean); if(n.length)welcome=n.join(' and ');
+  }
+  /* clue keys: never fewer than either computer had */
+  if(o.keys){ const k=get('clover-keys.v1')||{};
+    const e=Math.max(+k.earned||0,+o.keys.earned||0), sp=Math.min(Math.max(+k.spent||0,+o.keys.spent||0),e);
+    put('clover-keys.v1',Object.assign({},o.keys,k,{earned:e,spent:sp})); }
+  /* Field Notes: join solved files, keep the place she is in on this computer */
+  if(o.fn){ const f=get('field-notes.v1');
+    if(!f)put('field-notes.v1',o.fn);
+    else put('field-notes.v1',Object.assign({},o.fn,f,{done:Object.assign({},o.fn.done||{},f.done||{}),
+      solved:Object.assign({},o.fn.solved||{},f.solved||{}),rights:Math.max(+f.rights||0,+o.fn.rights||0),cur:f.cur||o.fn.cur||null})); }
+  /* Big Read: each passage keeps whichever copy got further */
+  Object.keys(o.br||{}).forEach(k=>{
+    if(k==='bigread:current'){ if(!localStorage.getItem(k)){try{localStorage.setItem(k,o.br[k]);}catch(e){}} return; }
+    let a=null,b=null; try{a=JSON.parse(localStorage.getItem(k)||'null');}catch(e){} try{b=JSON.parse(o.br[k]);}catch(e){}
+    if(b&&brProg(b)>brProg(a)){try{localStorage.setItem(k,o.br[k]);}catch(e){}}
+  });
+  return welcome;
+}
+let saveWelcome=null;
+function restoreFromLink(){
+  const h=location.hash||''; if(h.indexOf('#save=')!==0)return;
+  try{ saveWelcome=mergeSave(unpackSave(h))||'detective'; }catch(e){ saveWelcome=false; }
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+}
+function toast(msg){ const t=document.createElement('div'); t.setAttribute('role','status');
+  t.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:80;background:#79A257;color:#fff;font-weight:800;font-size:18px;padding:12px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.35)';
+  t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),4200); }
+function saveLinkURL(){ return location.origin+location.pathname+'#save='+packSave(); }
+function openSaveLink(){
+  const url=saveLinkURL();
+  $('overlay').innerHTML='<div class="veil" onclick="if(event.target===this)shut()"><div class="panel">'
+   +'<div class="phead"><div><span class="mono">Your save link</span>'
+   +'<h2 class="stage-title">Take your detective anywhere &#128273;</h2></div></div>'
+   +'<p class="lede">Your bunny, gear, solved cases, clue keys, Field Notes and Big Read live in this computer only. '
+   +'This link carries all of it. Open it on any computer and you pick up right where you are. '
+   +'Copy it and send it to your reading coach, so it is never lost.</p>'
+   +'<textarea id="savebox" readonly rows="3" style="width:100%;font:12px monospace;border-radius:10px;padding:8px;word-break:break-all">'+escAttr(url)+'</textarea>'
+   +'<div class="footrow"><button class="btn" onclick="copySave()" id="copybtn">Copy my save link</button>'
+   +'<button class="btn ghost" onclick="shut()">Done</button></div>'
+   +'<h3 style="margin-top:18px;color:var(--ink)">Got a save link from another computer?</h3>'
+   +'<textarea id="pastebox" rows="2" placeholder="Paste it here" style="width:100%;font:12px monospace;border-radius:10px;padding:8px"></textarea>'
+   +'<div class="footrow"><button class="btn" onclick="usePasted()">Bring my detective back</button></div>'
+   +'<p class="hint" id="pastemsg"></p>'
+   +'</div></div>';
+}
+function copySave(){
+  const t=$('savebox'); t.select();
+  const ok=()=>{ const b=$('copybtn'); if(b)b.textContent='Copied! \u2713'; };
+  try{ navigator.clipboard.writeText(t.value).then(ok,()=>{ document.execCommand('copy'); ok(); }); }catch(e){ try{document.execCommand('copy');ok();}catch(e2){} }
+}
+function usePasted(){
+  const v=($('pastebox')||{}).value||'';
+  try{ const w=mergeSave(unpackSave(v)); load(); shut(); toast('Welcome back, '+(w||'detective')+'! \u{1F407}'); S.view='files';S.stage='files';S.caseId=null; save(); render(); }
+  catch(e){ const m=$('pastemsg'); if(m)m.textContent='That link did not work. Copy the whole link and try again.'; }
+}
+
 function load(){
   try{
     const raw=localStorage.getItem(KEY);
@@ -1488,12 +1609,12 @@ function go(view){
   if(view==='case'&&!S.caseId)view='files';
   if(view==='case'){ S.view='case'; if(S.stage==='files')S.stage=S.dets.length?'brief':'setup'; }
   else { S.view=view; if(view==='files'){S.stage='files';S.caseId=null;} }
-  flash=null; shut(); save(); render();
+  flash=null; chSel=null; shut(); save(); render();
 }
 function enterCase(id){
   if(!S.dets.length){ openSetup(); return; }   /* the case files already block this */
   S.caseId=id; S.stage='brief';
-  S.ci=0;S.solved=0;S.tried={};S.out={};S.finaleTried=[];S.finaleOut=[];flash=null;
+  S.ci=0;S.solved=0;S.tried={};S.out={};S.finaleTried=[];S.finaleOut=[];flash=null;chSel=null;
   applyCaseBreed(); S.view='case'; save(); render();
 }
 function replayCase(id){
@@ -1598,6 +1719,7 @@ function viewSetup(){
    +'<div class="addbox">'
    +'<div class="fieldlabel">Name</div>'
    +'<input type="text" id="nm" maxlength="22" placeholder="Detective name" value="'+escAttr(draft.name)+'" oninput="draft.name=this.value">'
+   +(askName?'<p class="hint" style="color:#E0B24C;font-weight:700;margin:6px 0 0">&#9999;&#65039; Type your bunny\'s name first.</p>':'')
    +'<div class="fieldlabel">Fur</div><div class="chips">'
    +FUR.map(f=>'<button class="chip" aria-pressed="'+(draft.fur===f.id)+'" onclick="setDraft(\'fur\',\''+f.id+'\')"><span class="swatch" style="background:'+f.c+'"></span>'+f.name+'</button>').join('')
    +'</div><div class="fieldlabel">Markings</div><div class="chips">'
@@ -1647,8 +1769,11 @@ function leaveSetup(){
   save();render();
 }
 const SPARE=['Inspector Clover','Detective Thistle','Sergeant Nibbles','Constable Pip','Agent Sorrel','Inspector Bramble'];
+let askName=false;
 function addDet(){
-  const nm=(draft.name||'').trim()||SPARE[S.dets.length%SPARE.length];
+  const nm=(draft.name||'').trim();
+  if(!nm){ askName=true; render(); refocus(); return; }
+  askName=false;
   S.dets.push({name:nm,fur:draft.fur,pat:draft.pat,eye:draft.eye,
     breed:S.caseId?caseBreed().id:draft.breed,gear:{},won:[],keeps:[],active:true});
   draft.name='';save();render();refocus();
@@ -1727,10 +1852,10 @@ function viewClue(isFinal){
     const isWrong=tried.indexOf(i)>-1;
     const isOut=!isWrong&&out.indexOf(i)>-1;
     const isRight=solvedNow&&o.ok;
-    const cls='opt'+(isWrong?' wrong':'')+(isOut?' out':'')+(isRight?' right':'')
+    const cls='opt'+(chSel===i&&!solvedNow?' chosen':'')+(isWrong?' wrong':'')+(isOut?' out':'')+(isRight?' right':'')
       +(solvedNow&&!o.ok?' faded':'')+(flash&&flash.i===i&&!flash.ok?' shake':'');
     h+='<div class="optrow"><button class="'+cls+'" '+(isWrong||isOut||solvedNow?'disabled':'')
-      +' onclick="pick('+i+','+(isFinal?'true':'false')+')">'
+      +' aria-pressed="'+(chSel===i)+'" onclick="chooseOpt('+i+')">'
       +'<span class="ltr">'+letters[i]+'</span><span class="txt">'+o.t+'</span></button>'
       +(solvedNow||isWrong?'':'<button class="rule'+(isOut?' back':'')+'" onclick="ruleOut('+i+','+(isFinal?'true':'false')+')" aria-label="'
         +(isOut?'Bring option '+letters[i]+' back':'Rule out option '+letters[i])+'"><b>'
@@ -1738,6 +1863,7 @@ function viewClue(isFinal){
       +'</div>';
   });
   h+='</div>';
+  if(!solvedNow)h+='<button class="submitbtn" '+(chSel===null?'disabled':'')+' onclick="submitOpt('+(isFinal?'true':'false')+')">&#9989; Submit</button>';
   const standing=c.opts.filter((o,i)=>tried.indexOf(i)<0&&out.indexOf(i)<0).length;
   if(!solvedNow&&out.length){
     let msg=out.length+' ruled out',cls='';
@@ -1759,6 +1885,9 @@ function viewClue(isFinal){
   h+=notesBox();
   return h+'</div>';
 }
+let chSel=null;
+function chooseOpt(i){ chSel=i; render(); const b=document.querySelectorAll('.opt')[i]; if(b)b.focus({preventScroll:true}); }
+function submitOpt(isFinal){ if(chSel===null)return; const i=chSel; chSel=null; pick(i,isFinal); }
 function pick(i,isFinal){
   const c=isFinal?CUR().finale:CUR().clues[S.ci];
   if(c.opts[i].ok){ flash={i:i,ok:true}; }
@@ -1774,7 +1903,7 @@ function ruleOut(i,isFinal){
   if(isFinal)arr=S.finaleOut;
   else{ const k=String(S.ci); if(!S.out[k])S.out[k]=[]; arr=S.out[k]; }
   const at=arr.indexOf(i);
-  if(at>-1)arr.splice(at,1); else arr.push(i);
+  if(at>-1)arr.splice(at,1); else { arr.push(i); if(chSel===i)chSel=null; }
   save();render();
 }
 function clearOut(isFinal){ if(isFinal)S.finaleOut=[];else S.out[String(S.ci)]=[]; save();render(); }
@@ -1967,8 +2096,11 @@ function viewNotes(){
 }
 
 /* ============================ BOOT ============================ */
+restoreFromLink();
 load();
 render();
+if(saveWelcome)toast('Welcome back, '+saveWelcome+'! \u{1F407}');
+else if(saveWelcome===false)toast('That save link did not work. Ask your coach for a fresh one.');
 if(!storageOK){const w=$('storewarn');if(w)w.hidden=false;}
 </script>
 

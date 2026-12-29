@@ -22,7 +22,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .layout{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
 body.qmode .layout{grid-template-columns:minmax(0,1fr) 360px}
 body.qmode .row{grid-template-columns:minmax(0,1fr) 240px}
-@media (max-width:1279px){body.qmode .row{grid-template-columns:1fr;gap:6px}body.qmode .note{order:-1}}
+@media (max-width:1279px){body.qmode .row{grid-template-columns:minmax(0,1fr) 210px}}
 .article{background:var(--paper);border:3px solid var(--line);border-radius:20px;padding:16px 16px 10px}
 .article h1{font-size:26px;margin:0 0 2px}.article .kind{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);margin-bottom:8px}
 .sec{font-weight:800;font-size:20px;margin:18px 0 8px;color:var(--accent)}
@@ -53,6 +53,14 @@ body.qmode .row{grid-template-columns:minmax(0,1fr) 240px}
 .ch.out{opacity:.4;text-decoration:line-through;cursor:default}
 .ch.right{border-color:var(--good);background:var(--good-s)}
 .ch.picked{border-color:var(--accent);background:var(--accent-s)}
+/* 28 Dec: tap to choose, then Submit */
+.submit{display:block;width:100%;margin-top:10px;padding:12px;min-height:48px;border-radius:14px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 4px 0 #5a2fd0}
+.submit:disabled{background:#e6def2;color:#8f84a6;box-shadow:none;cursor:default}
+.submit:not(:disabled):hover{filter:brightness(1.08)}
+#qside .submit{position:sticky;bottom:0;z-index:2}
+.sent.sel{background:#e9ddff;box-shadow:0 0 0 3px var(--accent)}
+.ptext.sel,.done.sel{box-shadow:0 0 0 5px var(--accent)!important}
+.sent.tap:focus-visible,.ptext.proofpick:focus-visible,.done.proofpick:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .why{border-radius:12px;padding:8px 10px;margin:6px 0 4px;font-size:16px;background:#fff4d6}
 .why.good{background:var(--good-s)}
 .step{font-weight:800;font-size:15px;color:#a0620a;margin:4px 0}
@@ -88,6 +96,17 @@ body.qmode .qside{display:block}
 .casebreak .card{background:#fffaf2;border:4px solid #ffd166;border-radius:24px;padding:22px 26px;text-align:center;max-width:420px}
 .casebreak .big{font-size:56px}.casebreak a{display:inline-block;margin-top:10px;background:#ffb703;color:#2a1b3d;font-weight:800;border-radius:999px;padding:10px 22px;text-decoration:none}
 .ask.jump{cursor:pointer;opacity:.8}
+/* 28 Dec: margin-note bubbles. Each label is a speech bubble in the side margin, tail pointing at its paragraph. */
+.note{position:relative;padding-left:4px}
+.panel,.done{position:relative;border-radius:20px;box-shadow:0 6px 16px rgba(60,20,90,.12)}
+.panel::before,.done::before{content:"";position:absolute;left:-11px;top:18px;width:16px;height:16px;background:inherit;border-left:3px solid;border-bottom:3px solid;transform:rotate(45deg);border-bottom-left-radius:4px}
+.panel::before{border-color:var(--accent)}
+.done::before{border-color:#ffd166}
+.done.lit::before{border-color:#ffd166}
+.pop{animation:bubpop .45s cubic-bezier(.2,1.4,.4,1) both;transform-origin:0 24px}
+@keyframes bubpop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+@media (max-width:760px){body.qmode .row{grid-template-columns:1fr;gap:6px}.panel::before,.done::before{left:26px;top:-11px;transform:rotate(135deg)}}
 .menu h1{font-size:28px;margin:4px 0 4px}.menu .lead{margin:0 0 14px;color:var(--ink2)}
 .case{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;border:3px solid #f3d9a6;border-radius:20px;padding:16px 18px;margin-bottom:12px;transition:transform .15s,border-color .15s}
 .case:hover{transform:translateY(-2px);border-color:#7c4dff}.case .ic{font-size:44px;line-height:1}.case b{display:block;font-size:21px}.case small{display:block;font-size:16px;color:var(--ink2)}.case .st{margin-left:auto;font-size:15px;font-weight:800;white-space:nowrap;background:var(--accent-s);color:var(--accent);border-radius:999px;padding:4px 12px}.case .st.done{background:var(--good-s);color:var(--good)}
@@ -561,6 +580,25 @@ function render(){
  if (st.at >= PARAS.length) renderEnd();
 }
 
+let popAt = null, panelAt = null;
+let sel = null; /* what she has chosen but not submitted yet */
+const isSel = (k, a, b) => !!sel && sel.k === k && sel.a === a && (b === undefined || sel.b === b);
+const submitBtn = on => `<button class="submit" data-submit="1" ${on ? "" : "disabled"}>✅ Submit</button>`;
+function choose(next){ sel = next; render(); focusSel(); }
+function focusSel(){
+ if (!sel) return;
+ const q = sel.k === "mi" ? `[data-mi="${sel.a}"]` : sel.k === "s" ? `.sent[data-p="${sel.a}"][data-s="${sel.b}"]` : sel.k === "pp" ? `.ptext[data-pp="${sel.a}"]` : sel.k === "ec" ? `[data-ec="${sel.a}"]` : null;
+ const el = q && document.querySelector(q); if (el) el.focus({ preventScroll: true });
+}
+function doSubmit(){
+ const c = sel; if (!c) return; sel = null;
+ if (c.k === "mi") pickMI(c.a);
+ else if (c.k === "own") ownLabel();
+ else if (c.k === "s") pickProof(c.a, c.b);
+ else if (c.k === "pp") endProofPick(c.a);
+ else if (c.k === "ec") pickEnd(c.a, READ.end[st.endAt]);
+}
+const keyTap = fn => e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } };
 function row(p, i){
  const note = st.notes[i];
  const isNow = i === st.at;
@@ -568,45 +606,51 @@ function row(p, i){
  const sents = p.s.map((s, k) => {
   let cls = "sent";
   if (note && p.proof.includes(k) && k === note.ev) cls += " yes";
-  if (proofMode) cls += work.sOut.includes(k) ? " no" : " tap";
-  return `<span class="${cls}" data-p="${i}" data-s="${k}">${s}</span>`;
+  const tap = proofMode && !work.sOut.includes(k);
+  if (proofMode) cls += tap ? " tap" + (isSel("s", i, k) ? " sel" : "") : " no";
+  return `<span class="${cls}" data-p="${i}" data-s="${k}"${tap ? ` tabindex="0" role="button" aria-pressed="${isSel("s", i, k)}"` : ""}>${s}</span>`;
  }).join(" ");
  const endProof = st.at >= PARAS.length && endNeedsProof();
  let right;
  if (note) {
-  right = `<div class="done${endProof ? " proofpick" : ""}${litPara === i + 1 ? " lit" : ""}" data-note="${i + 1}"><span class="tag">Paragraph ${i + 1}</span>${esc(note.lab || p.lab[0][0])}</div>`;
+  right = `<div class="done${popAt === i ? " pop" : ""}${endProof ? " proofpick" + (isSel("pp", i + 1) ? " sel" : "") : ""}${litPara === i + 1 ? " lit" : ""}" data-note="${i + 1}"${endProof ? ' tabindex="0" role="button"' : ""}><span class="tag">Paragraph ${i + 1}</span>${esc(note.lab || p.lab[0][0])}</div>`;
  } else if (isNow) {
-  right = work.open ? panel(p, i) : `<button class="ask go" data-open="${i}">✏️ Label Paragraph ${i + 1}</button>`;
+  right = panel(p, i);
  } else {
-  right = i === st.at + 1 && !st.notes[st.at] ? `<button class="ask jump" data-jump="${st.at}">⬆️ Finish Paragraph ${st.at + 1} first</button>` : `<button class="ask" disabled>Paragraph ${i + 1}: read it first</button>`;
+  right = i === st.at + 1 && !st.notes[st.at] ? `<button class="ask jump" data-jump="${st.at}">⬆️ Finish Paragraph ${st.at + 1} first</button>` : "";
  }
- return `<div class="row" id="row${i}"><div class="ptext${isNow && !note ? " now" : ""}${endProof ? " proofpick" : ""}" data-pp="${i + 1}"><span class="pnum">${i + 1}</span><p>${sents}</p></div><div class="note">${right}</div></div>`;
+ return `<div class="row" id="row${i}"><div class="ptext${isNow && !note ? " now" : ""}${endProof ? " proofpick" + (isSel("pp", i + 1) ? " sel" : "") : ""}" data-pp="${i + 1}"${endProof ? ' tabindex="0" role="button"' : ""}><span class="pnum">${i + 1}</span><p>${sents}</p></div><div class="note">${right}</div></div>`;
 }
 
 function panel(p, i){
- let h = `<div class="panel"><div class="qq">${p.write ? "Write a short label for paragraph " + (i + 1) + ", like a heading in an outline." : "Label paragraph " + (i + 1) + ", like a heading in an outline. Pick one, or write your own."}</div>`;
+ const fresh = panelAt !== i; panelAt = i;
+ let h = `<div class="panel${fresh ? " pop" : ""}"><div class="qq">${p.write ? "Write a short label for paragraph " + (i + 1) + ", like a heading in an outline." : "Label paragraph " + (i + 1) + ", like a heading in an outline. Pick one, or write your own."}</div>`;
  if (work.phase === "proof") {
   h += `<button class="ch right" disabled>${esc(work.lab)}</button>`;
  } else {
   if (!p.write) {
    const ord = placed(p.lab.length, READ.id + ":p" + i, "ABCDE".indexOf(READ.pos[i]));
-   ord.forEach((ci, pos) => { const out = work.out.includes(ci); h += `<button class="ch${out ? " out" : ""}" data-mi="${ci}" ${out ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.lab[ci][0]}</button>`; });
+   ord.forEach((ci, pos) => { const out = work.out.includes(ci); h += `<button class="ch${out ? " out" : ""}${isSel("mi", ci) ? " picked" : ""}" data-mi="${ci}" aria-pressed="${isSel("mi", ci)}" ${out ? "disabled" : ""}><span class="let">${LET[pos]}</span>${p.lab[ci][0]}</button>`; });
   }
-  h += `<div class="own"><textarea id="own" rows="2" autocomplete="off" spellcheck="false" placeholder="✏️ My label: write it your way" aria-label="Write your own label"></textarea><button class="go2" data-own="1">Use it</button></div>`;
+  h += `<div class="own"><textarea id="own" rows="2" autocomplete="off" spellcheck="false" placeholder="✏️ My label: write it your way" aria-label="Write your own label">${esc(work.ownText || "")}</textarea></div>` + submitBtn(!!sel && (sel.k === "mi" || sel.k === "own"));
  }
  if (work.why) h += `<div class="why${work.good ? " good" : ""}">${work.why}</div>`;
- if (work.phase === "proof") h += `<div class="step">👆 Now tap the sentence in Paragraph ${i + 1} that shows it.</div>`;
+ if (work.phase === "proof") h += `<div class="step">👆 Now tap the sentence in Paragraph ${i + 1} that shows it.</div>` + submitBtn(!!sel && sel.k === "s");
  return h + `</div>`;
 }
 
 function bindRows(){
  document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { work = { out: [], phase: "mi", why: null, good: false, sOut: [], open: true }; render(); });
- document.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => pickMI(+b.dataset.mi, b));
- document.querySelectorAll("[data-own]").forEach(b => b.onclick = ownLabel);
- const oi = document.getElementById("own"); if (oi) { const grow = () => { oi.style.height = "auto"; oi.style.height = oi.scrollHeight + "px"; }; oi.oninput = grow; grow(); oi.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ownLabel(); } }; }
- document.querySelectorAll(".sent.tap").forEach(s => s.onclick = () => pickProof(+s.dataset.p, +s.dataset.s, s));
+ document.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => choose({ k: "mi", a: +b.dataset.mi }));
+ document.querySelectorAll("[data-submit]").forEach(b => b.onclick = doSubmit);
+  const oi = document.getElementById("own"); if (oi) { const grow = () => { oi.style.height = "auto"; oi.style.height = oi.scrollHeight + "px"; }; oi.oninput = () => { grow(); work.ownText = oi.value; const has = !!oi.value.trim();
+   if (has) { sel = { k: "own" }; document.querySelectorAll("[data-mi].picked").forEach(b => { b.classList.remove("picked"); b.setAttribute("aria-pressed", "false"); }); }
+   else if (sel && sel.k === "own") sel = null;
+   document.querySelectorAll(".panel [data-submit]").forEach(b => b.disabled = !sel); };
+  grow(); oi.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (oi.value.trim()) { sel = { k: "own" }; doSubmit(); } } }; }
+ document.querySelectorAll(".sent.tap").forEach(s => { const f = () => choose({ k: "s", a: +s.dataset.p, b: +s.dataset.s }); s.onclick = f; s.onkeydown = keyTap(f); });
  document.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { const r = document.getElementById("row" + b.dataset.jump); if (r) r.scrollIntoView({ behavior: "smooth", block: "center" }); });
- document.querySelectorAll(".proofpick").forEach(el => el.onclick = () => endProofPick(+(el.dataset.pp || el.dataset.note)));
+ document.querySelectorAll(".proofpick").forEach(el => { const f = () => { if (endNeedsProof()) choose({ k: "pp", a: +(el.dataset.pp || el.dataset.note) }); }; el.onclick = f; el.onkeydown = keyTap(f); });
 }
 
 function pickMI(ci, el){
@@ -617,17 +661,17 @@ function pickMI(ci, el){
 function ownLabel(){
  const p = PARAS[st.at], inp = document.getElementById("own"); if (!inp) return;
  const t = inp.value.trim().replace(/\s+/g, " "); if (!t) return;
- if (labelOk(p, t)) { work.phase = "proof"; work.lab = t; work.why = "Good label! It names what Paragraph " + (st.at + 1) + " is about."; work.good = true; render(); return; }
+ if (labelOk(p, t)) { work.ownText = ""; work.phase = "proof"; work.lab = t; work.why = "Good label! It names what Paragraph " + (st.at + 1) + " is about."; work.good = true; render(); return; }
  work.tries = (work.tries || 0) + 1; work.good = false;
  work.why = work.tries < 2 ? "Does that name what the WHOLE paragraph is about? Use a word the paragraph keeps talking about." : "Hint: this paragraph keeps talking about <b>" + p.keys[0] + "</b>. Try a label with that idea.";
- render(); const again = document.getElementById("own"); if (again) { again.value = t; again.focus(); }
+ work.ownText = t; sel = { k: "own" }; render(); const again = document.getElementById("own"); if (again) again.focus();
 }
 
 function pickProof(i, k, el){
  const p = PARAS[i];
  if (p.proof.includes(k)) {
   const fast = clock.left > 0;
-  st.notes[i] = { ev: k, lab: work.lab }; st.at = i + 1; work = { out: [], phase: "mi", why: null, good: false, sOut: [] }; save(); render();
+  st.notes[i] = { ev: k, lab: work.lab }; st.at = i + 1; work = { out: [], phase: "mi", why: null, good: false, sOut: [] }; save(); popAt = i; render(); popAt = null;
   cheer(fast);
   const made = Object.keys(st.notes).length;
   if (made % 3 === 0 && made < PARAS.length) caseBreak(2600);
@@ -663,14 +707,16 @@ function renderEnd(){
  const q = READ.end[st.endAt];
  const ord = placed(q.c.length, READ.id + ":e" + st.endAt, "ABCDE".indexOf(READ.endPos[st.endAt]));
  let h = `<div class="qn">Scan your notes · question ${st.endAt + 1} of ${READ.end.length}</div><div class="q">${q.q}</div>`;
- if (!ew.proofDone) h += `<div class="step">👈 First, tap the paragraph (or your note) where you'd look for the answer.</div>`;
+ if (!ew.proofDone) h += `<div class="step">👈 First, tap the paragraph (or your note) where you'd look for the answer. Then Submit.</div>`;
  ord.forEach((ci, pos) => {
   const out = ew.out.includes(ci), picked = ew.picks.includes(ci);
-  h += `<button class="ch${out ? " out" : ""}${picked ? " right" : ""}" data-ec="${ci}" ${out || picked || !ew.proofDone ? "disabled" : ""} style="${!ew.proofDone ? "opacity:.55;cursor:default" : ""}"><span class="let">${LET[pos]}</span>${q.c[ci][0]}</button>`;
+  h += `<button class="ch${out ? " out" : ""}${picked ? " right" : ""}${isSel("ec", ci) ? " picked" : ""}" data-ec="${ci}" aria-pressed="${isSel("ec", ci)}" ${out || picked || !ew.proofDone ? "disabled" : ""} style="${!ew.proofDone ? "opacity:.55;cursor:default" : ""}"><span class="let">${LET[pos]}</span>${q.c[ci][0]}</button>`;
  });
+ h += submitBtn(!!sel && (sel.k === "pp" || sel.k === "ec"));
  if (ew.why) h += `<div class="why${ew.good ? " good" : ""}">${ew.why}</div>`;
  box.innerHTML = h;
- box.querySelectorAll("[data-ec]").forEach(b => b.onclick = () => pickEnd(+b.dataset.ec, q));
+ box.querySelectorAll("[data-ec]").forEach(b => b.onclick = () => choose({ k: "ec", a: +b.dataset.ec }));
+ box.querySelectorAll("[data-submit]").forEach(b => b.onclick = doSubmit);
 }
 function pickEnd(ci, q){
  const need = q.pick2 ? 2 : 1;
