@@ -629,7 +629,29 @@ function drawShelf(){
   var box=document.getElementById("todo"); box.hidden=!todo.length;
   document.getElementById("todo-chips").innerHTML=todo.map(function(x){return '<button type="button" data-todo="'+x.i+'">'+esc(x.e.w)+'</button>';}).join("");
 }
-function switchArea(id){ save(); area=id; saveAreas(); words=load(); clearForm(); drawAreas(); if(view==="practice") startPractice(); render(); }
+/* The games on this site add words too. If this page is already open, read what they saved,
+   so new words show up here and an old page never writes over them. */
+function formBusy(){ return editingIdx>=0 || ["w-word","w-guess","w-meaning","w-es","w-where"].some(function(id){return document.getElementById(id).value.trim();}); }
+function sync(){
+  try{
+    var oldAreas=JSON.stringify(areas), oldArea=area, oldWords=JSON.stringify(words), ed=editingIdx>=0&&words[editingIdx]?words[editingIdx].w:null;
+    var raw=localStorage.getItem(AREAS_KEY); if(raw){ var d=JSON.parse(raw); if(Array.isArray(d)&&d.length) areas=d; }
+    var cur=localStorage.getItem(AREAS_KEY+".current");
+    if(!formBusy() && cur && areas.some(function(x){return x.id===cur;})) area=cur;
+    var fresh=load(), moved=area!==oldArea;
+    if(moved || JSON.stringify(fresh)!==oldWords){
+      words=fresh; if(ed!=null) editingIdx=words.findIndex(function(x){return x.w===ed;});
+      if(view==="practice" && moved) startPractice();
+      render();
+    }
+    if((moved || JSON.stringify(areas)!==oldAreas) && document.getElementById("area-form").hidden) drawAreas();
+  }catch(e){}
+}
+window.addEventListener("storage",function(ev){ if(!ev.key || ev.key.indexOf("academicvocab.")===0) sync(); });
+window.addEventListener("focus",sync);
+window.addEventListener("pageshow",sync);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden) sync(); });
+function switchArea(id){ area=id; saveAreas(); words=load(); clearForm(); drawAreas(); if(view==="practice") startPractice(); render(); }
 document.getElementById("todo-chips").addEventListener("click",function(ev){ var t=ev.target.closest("button"); if(t && t.dataset.todo!=null) editWord(+t.dataset.todo); });
 document.getElementById("areas").addEventListener("click",function(ev){
   var t=ev.target.closest("button"); if(!t) return;
