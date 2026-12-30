@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin Press</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap">
+<style>
+:root{--bg:#fff8ef;--ink:#2b2540;--mute:#625a78;--pu:#7c4dff;--puT:#f1ebff;--bl:#1976d2;--blT:#e5f1fd;--or:#c75300;--orT:#fff0e0;--gr:#23834a;--grT:#e6f6ec;--pk:#d81b60;--pkT:#fde7f0;--ye:#f9c74f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Figtree,system-ui,sans-serif}
+main{max-width:1060px;margin:0 auto;padding:18px 16px 90px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1;margin:0;font-weight:900;letter-spacing:-.02em}
+h1 span{color:var(--pk)}
+h2{font-size:25px;line-height:1.25;margin:0 0 8px;font-weight:900}
+p{margin:0 0 10px}
+.mute{color:var(--mute)} .small{font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.card{background:#fff;border-radius:20px;padding:18px 20px;margin-top:14px;box-shadow:0 2px 0 rgba(43,37,64,.06)}
+.c-pk{background:var(--pkT);border-left:8px solid var(--pk)} .c-bl{background:var(--blT);border-left:8px solid var(--bl)}
+.c-gr{background:var(--grT);border-left:8px solid var(--gr)} .c-pu{background:var(--puT);border-left:8px solid var(--pu)} .c-or{background:var(--orT);border-left:8px solid var(--or)}
+.lab{font-weight:900;font-size:15px;margin-bottom:6px;color:var(--mute)}
+.c-pk .lab{color:var(--pk)} .c-bl .lab{color:#1259a3} .c-gr .lab{color:#1b6a3b} .c-pu .lab{color:#5a2fd6} .c-or .lab{color:#a84600}
+/* the print: 10 layers, 8 finish it */
+.printer{display:flex;align-items:center;gap:12px;flex:none}
+.bed{position:relative;width:84px;height:84px;border-radius:20px;background:#fff;border:3px dashed #e3cfe0;overflow:hidden;display:grid;place-items:center;font-size:52px;line-height:1}
+.bed .ghost{filter:grayscale(1);opacity:.16}
+.bed .ink{position:absolute;inset:0;display:grid;place-items:center;transition:clip-path .7s ease}
+.bed.big{width:170px;height:170px;font-size:104px;border-radius:32px}
+.bed.done{border:3px solid var(--ye);box-shadow:0 0 22px 4px rgba(249,199,79,.6)}
+.layers{display:grid;grid-template-columns:repeat(5,16px);gap:4px}
+.layers i{height:12px;border-radius:4px;background:#fff;border:2px solid #ecc4d6}
+.layers i.on{background:var(--pk);border-color:var(--pk)}
+.pwrap .cap{font-size:14px;font-weight:800;color:var(--mute);margin-top:4px}
+/* section + margin */
+.prow{display:grid;grid-template-columns:minmax(0,1fr)}
+.text{font-size:20px;line-height:1.75}
+.gq{font-size:21px;font-weight:900;line-height:1.3;margin:0 0 10px}
+.num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--pu);color:#fff;font-weight:900;font-size:17px;margin-right:8px}
+.w{font:inherit;font-weight:800;color:#a84600;background:#ffe9d1;border:0;border-bottom:3px dotted var(--or);border-radius:6px 6px 0 0;padding:0 4px;cursor:pointer}
+.w.in{background:var(--ye);color:var(--ink);border-bottom-color:transparent;border-radius:6px}
+span.w{cursor:inherit}
+.s.tap{cursor:pointer;border-radius:8px;padding:3px 2px;text-decoration:underline dotted 2px #b6a3ef;text-underline-offset:6px}
+.s.tap:hover{background:var(--puT)}
+.s.no{opacity:.5;text-decoration:none;cursor:default}
+.s.proof{background:#cdeed9;border-radius:8px;padding:3px 4px}
+.side{display:grid;gap:14px;align-content:start;margin-top:16px}
+.bub{position:relative;background:#FFF1C9;color:#3A2A00;border:2px solid #D9A520;border-radius:18px;padding:13px 14px;box-shadow:0 3px 0 #D9A52055;line-height:1.35}
+.bub::before{content:"";position:absolute;left:26px;top:-11px;border:10px solid transparent;border-top:0;border-bottom:11px solid #D9A520}
+.bub::after{content:"";position:absolute;left:28px;top:-7px;border:8px solid transparent;border-top:0;border-bottom:9px solid #FFF1C9}
+.bub .bq{display:block;font-size:18px;font-weight:900;margin-bottom:4px}
+.bub .bh{display:block;font-size:16px;margin-top:6px}
+.tool{display:block;width:100%;text-align:left;background:#FFFBEF;color:#2A2000;border:2px solid #E8CF86;border-radius:12px;font:700 17px/1.3 Figtree,sans-serif;padding:10px 12px;margin-top:8px;min-height:48px;cursor:pointer}
+.tool:hover:not(:disabled){border-color:var(--pu)}
+.tool:disabled{opacity:.5;text-decoration:line-through;cursor:default}
+.pop{animation:bpop .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bpop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+/* questions */
+.ansrow{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;margin-top:9px}
+.ans{text-align:left;background:#fff;border:2px solid #cfe0f3;color:var(--ink);font:700 18px/1.4 Figtree,sans-serif;padding:12px 14px;border-radius:12px;cursor:pointer;min-height:52px}
+.ans:hover:not(:disabled){border-color:var(--bl)}
+.x{border:2px solid #cfe0f3;background:#fff;border-radius:12px;font:900 20px Figtree,sans-serif;color:#b3261e;cursor:pointer;min-height:52px}
+.ansrow.out .ans{text-decoration:line-through;opacity:.5} .ansrow.out .x{background:#fdeaea;border-color:#e05a5a}
+.ansrow.wrong .ans{border-color:#e05a5a;background:#fdeaea;text-decoration:line-through} .ansrow.right .ans{border-color:var(--gr);background:var(--grT)}
+.ans:disabled,.x:disabled{cursor:default}
+.fb{background:#fff;border-radius:14px;padding:12px 14px;margin-top:12px;border-left:6px solid var(--ye)}
+.fb.miss{border-left-color:#e05a5a} .fb.hit{border-left-color:var(--gr)}
+.btn{display:inline-block;background:var(--pk);color:#fff;border:0;font:800 18px Figtree,sans-serif;padding:12px 22px;border-radius:12px;cursor:pointer;min-height:50px}
+.btn.line{background:#fff;color:var(--ink);border:2px solid #d9cfe8}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:10px}
+.opt{border:3px solid #f0dbe6;background:#fff;border-radius:16px;padding:10px 8px;font:800 17px Figtree,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.opt[aria-pressed=true]{border-color:var(--pk);background:var(--pkT)}
+.opt .em{font-size:36px;line-height:1.1} .sw{width:36px;height:36px;border-radius:50%;border:2px solid rgba(0,0,0,.1)}
+.map{display:grid;gap:8px}
+@media (min-width:720px){.map{grid-template-columns:1fr 1fr;align-items:start}}
+.note{display:block;width:100%;text-align:left;background:#FFF1C9;color:#3A2A00;border:2px solid #D9A520;border-radius:14px;padding:9px 12px;font:800 16px/1.3 Figtree,sans-serif;cursor:pointer;min-height:46px}
+.note[aria-expanded=true]{background:var(--ye)}
+.steps{list-style:none;padding:0;margin:0} .steps li{margin:7px 0;font-weight:700}
+.swaps span{display:inline-block;background:#fff;border-radius:10px;padding:5px 11px;margin:4px 6px 4px 0;font-weight:800}
+.swaps b{background:var(--ye);border-radius:6px;padding:0 6px}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+@media (min-width:720px){
+  .prow{grid-template-columns:minmax(0,1fr) 290px;column-gap:26px}
+  .side{margin-top:4px}
+  .bub::before{left:-12px;top:20px;border:10px solid transparent;border-left:0;border-right:12px solid #D9A520}
+  .bub::after{left:-7px;top:22px;border:8px solid transparent;border-left:0;border-right:9px solid #FFF1C9}
+}
+@media (max-width:719px){.prow.ask .side{order:-1;margin:0 0 14px}.prow.ask .bub::before,.prow.ask .bub::after{display:none}#app.endq{display:flex;flex-direction:column}#app.endq .mapc{order:9}}
+@media (max-width:480px){.layers{grid-template-columns:repeat(5,11px)}.bed{width:68px;height:68px;font-size:42px}.bed.big{width:150px;height:150px;font-size:92px}.card{padding:16px 14px}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.bed .ink{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="margin-press-data.js"></script>
+<script>
+/* Margin Press: mark up an article, print a toy.
+   Each section: read it with the swap words in the line, name what the author is DOING, tap the proof,
+   then one question. Then 4 questions on the whole article. First-try right answers print a layer.
+   8 of 10 layers finish the print (same bar as Alpha Read). Under 8: she goes back over the open layers.
+   Open with #new on the link to start over on this device. */
+var KEY="margin-press.v1", A=ARTICLE, TOTAL=A.secs.length+A.end.length, NEED=8;
+var ANIMALS=[["Axolotl","🦎"],["Octopus","🐙"],["Fox","🦊"],["Turtle","🐢"],["Dragon","🐉"],["Bunny","🐰"]];
+var COLORS=[["Lilac","#d9c8ff"],["Mint","#bdf0d6"],["Peach","#ffd4b8"],["Sky","#bfe3ff"],["Pink","#ffc6de"],["Lemon","#fff1a8"]];
+var HELPS=["📝 My margin note","🔎 The proof sentence","✕ Crossing out","🔁 A swap word"];
+var app=document.getElementById("app"), S;
+function fresh(){ return {art:A.id,view:"start",a:null,c:null,i:0,ph:"read",lab:[],prf:[],sw:{},layers:{},seen:{},helped:[],fix:[]}; }
+function load(){ try{ S=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ S=null; } if(!S||S.art!==A.id) S=fresh(); }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function wipe(){ if(location.hash!=="#new") return false; try{ localStorage.removeItem(KEY); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} return true; }
+window.addEventListener("hashchange",function(){ if(wipe()){ load(); draw(); } });
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function q(s){ return app.querySelector(s); } function all(s){ return [].slice.call(app.querySelectorAll(s)); }
+function on(s,f){ all(s).forEach(function(b){ b.addEventListener("click",function(){ f(b); }); }); }
+function count(){ return Object.keys(S.layers).length; }
+/* right answer goes to a planned spot; wrong ones fill the rest in order */
+function place(n,at){ var o=[]; for(var i=1;i<n;i++) o.push(i); o.splice(at,0,0); return o; }
+function item(k){ return k<A.secs.length?A.secs[k].q:A.end[k-A.secs.length]; }
+
+function toy(big){
+  var an=ANIMALS[S.a||0][1], col=COLORS[S.c||0][1], n=count(), done=n>=NEED, pct=done?0:100-n*10;
+  return '<div class="bed'+(big?' big':'')+(done?' done':'')+'" role="img" aria-label="'+n+' layers printed"><span class="ghost">'+an+'</span><span class="ink" style="background:'+col+';clip-path:inset('+pct+'% 0 0 0)">'+an+'</span></div>';
+}
+function head(){
+  var n=count(), h='';
+  for(var i=0;i<TOTAL;i++) h+='<i class="'+(i<n?'on':'')+'"></i>';
+  return '<div class="top"><h1>Margin <span>Press</span></h1><div class="printer pwrap"><div><div class="layers" aria-hidden="true">'+h+'</div><div class="cap">'+(n>=NEED?'Print finished!':'8 layers finish it')+'</div></div>'+toy()+'</div></div>';
+}
+function show(h,keep){ app.innerHTML=h; app.className=(S.view==="end"||S.view==="fix")?"endq":""; if(!keep) window.scrollTo(0,0); }
+
+/* one section's text. mode: read (swap words tap), proof (sentences tap), still */
+function text(k,mode){
+  var sec=A.secs[k];
+  return sec.s.map(function(s,si){
+    var body=s.split(/(\[[^\]]+\])/).map(function(p){
+      if(p.charAt(0)!=="[") return esc(p);
+      var w=p.slice(1,-1), swp=A.swaps[w.toLowerCase()], isIn=S.sw[k+w], t=isIn?swp:w, tag=mode==="read"?"button":"span";
+      return '<'+tag+' class="w'+(isIn?' in':'')+'"'+(mode==="read"?' data-w="'+esc(w)+'" aria-pressed="'+!!isIn+'"':'')+'>'+esc(t)+'</'+tag+'>';
+    }).join('');
+    var pr=S.prf[k]===si&&mode!=="proof";
+    return '<span class="s'+(mode==="proof"?' tap':'')+(pr?' proof':'')+'" data-s="'+si+'"'+(mode==="proof"?' role="button" tabindex="0"':'')+'>'+body+'</span>';
+  }).join(' ');
+}
+function noteText(k){ return MOVES[A.secs[k].move][0]; }
+
+function start(){
+  show(head()+'<div class="card c-pk"><h2>Mark up the article. Print the toy.</h2><ul class="steps"><li>🔁 Tap the orange words. A swap word drops into the line.</li><li>📝 Say what the author is <b>doing</b>.</li><li>🔎 Tap the sentence that proves it.</li><li>✕ Cross out, then answer.</li></ul><p style="margin:8px 0 0">Right on your first try prints a layer. <b>8 of 10 layers</b> finish the print.</p></div>'
+  +'<div class="card c-pu"><div class="lab">Pick what to print</div><div class="opts">'+ANIMALS.map(function(o,i){return '<button class="opt" data-a="'+i+'" aria-pressed="'+(S.a===i)+'"><span class="em">'+o[1]+'</span>'+o[0]+'</button>';}).join('')+'</div>'
+  +'<div class="lab" style="margin-top:16px">Pick a color</div><div class="opts">'+COLORS.map(function(o,i){return '<button class="opt" data-c="'+i+'" aria-pressed="'+(S.c===i)+'"><span class="sw" style="background:'+o[1]+'"></span>'+o[0]+'</button>';}).join('')+'</div>'
+  +'<div class="row"><button class="btn" id="go"'+(S.a===null||S.c===null?' hidden':'')+'>Start printing →</button></div></div>',S.a!==null||S.c!==null);
+  on("[data-a]",function(b){ S.a=+b.dataset.a; save(); start(); });
+  on("[data-c]",function(b){ S.c=+b.dataset.c; save(); start(); if(S.a!==null) q("#go").focus(); });
+  on("#go",function(){ S.view="sec"; save(); draw(); });
+}
+
+function section(keep){
+  var k=S.i, sec=A.secs[k], ph=S.ph, side='';
+  if(ph==="read") side='<div class="bub"><span class="bq">🔁 Swap and read</span>Tap the orange '+(sec.words.length>1?'words':'word')+'. Read the line with the swap in it.<div class="row" style="margin-top:12px"><button class="btn" id="next">I read it →</button></div></div>';
+  if(ph==="label") side='<div class="bub pop" id="bub"><span class="bq">What is the author doing here?</span>'+place(4,sec.at).map(function(o){ var m=o===0?sec.move:sec.not[o-1]; return '<button class="tool" data-m="'+m+'">'+esc(MOVES[m][0])+'</button>'; }).join('')+'<span class="bh" id="hint" role="status"></span></div>';
+  if(ph==="proof") side='<div class="bub pop" id="bub"><span class="bq">📝 '+esc(noteText(k))+'</span>Yes. Now tap the sentence that '+esc(sec.ask)+'.<span class="bh" id="hint" role="status"></span></div>';
+  if(ph==="q") side='<div class="bub"><span class="bq">📝 '+esc(noteText(k))+'</span>Your proof is in green.</div>';
+  show(head()+'<div class="card"><p class="small mute" style="margin:0 0 4px">'+esc(A.title)+'</p><p class="gq"><span class="num">'+(k+1)+'</span>'+esc(sec.gq)+'</p><div class="prow'+(ph==="proof"?' ask':'')+'"><div class="text" id="txt">'+text(k,ph==="read"?"read":ph==="proof"?"proof":"still")+'</div><div class="side">'+side+'</div></div></div><div id="qbox"></div>',keep);
+  on("[data-w]",function(b){ var w=b.dataset.w; S.sw[k+w]=!S.sw[k+w]; save(); b.classList.toggle("in",S.sw[k+w]); b.setAttribute("aria-pressed",S.sw[k+w]); b.textContent=S.sw[k+w]?A.swaps[w.toLowerCase()]:w; });
+  on("#next",function(){ S.ph="label"; save(); section(true); near("#bub"); });
+  on("[data-m]",function(b){
+    if(b.dataset.m===sec.move){ S.lab[k]=sec.move; S.ph="proof"; save(); section(true); near("#txt"); near("#bub"); return; }
+    b.disabled=true; q("#hint").innerHTML='<b>'+esc(MOVES[b.dataset.m][0])+'</b> means '+esc(MOVES[b.dataset.m][1])+'. '+esc(sec.hint)+' <b>Try again.</b>';
+  });
+  if(ph==="proof") all(".s.tap").forEach(function(e){
+    function go(){ if(e.classList.contains("no")) return; var si=+e.dataset.s;
+      if(sec.proof.indexOf(si)>=0){ S.prf[k]=si; S.ph="q"; save(); section(true); near("#qbox"); return; }
+      e.classList.remove("tap"); e.classList.add("no"); e.setAttribute("aria-disabled","true"); q("#hint").textContent=sec.phint; near("#bub"); }
+    e.addEventListener("click",go); e.addEventListener("keydown",function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); go(); } });
+  });
+  if(ph==="q") question(k,q("#qbox"),function(){ S.i++; S.ph="read"; if(S.i>=A.secs.length){ S.view="end"; S.i=A.secs.length; } save(); draw(); });
+}
+function near(s){ var e=q(s); if(e) e.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }
+
+/* a question: cross out two, then pick. Wrong pick: why, then try again until right, then what helped */
+function question(k,box,next,shift){
+  var it=item(k), ord=place(it.c.length,((it.at+(shift||0))%it.c.length)), missed=!!S.seen[k], over=false;
+  box.innerHTML='<div class="card c-bl"><div class="lab">'+(k<A.secs.length?'Question on part '+(k+1):'Question on the whole article')+'</div><h2>'+esc(it.q)+'</h2><p class="small" id="how">Cross out <b>two</b> that don\u2019t fit. Then pick.</p>'
+   +ord.map(function(o){return '<div class="ansrow" data-r="'+o+'"><button class="ans">'+esc(it.c[o][0])+'</button><button class="x" aria-pressed="false" aria-label="Cross out: '+esc(it.c[o][0])+'">✕</button></div>';}).join('')+'<div id="fb" role="status"></div></div>';
+  var rows=[].slice.call(box.querySelectorAll(".ansrow")), fb=box.querySelector("#fb");
+  rows.forEach(function(r){
+    var a=r.querySelector(".ans"), x=r.querySelector(".x"), o=+r.dataset.r;
+    x.addEventListener("click",function(){ if(over) return; r.classList.toggle("out"); x.setAttribute("aria-pressed",r.classList.contains("out")); });
+    a.addEventListener("click",function(){
+      if(over) return;
+      if(r.classList.contains("out")){ fb.innerHTML='<div class="fb">You crossed that one out. Tap its ✕ to bring it back.</div>'; return; }
+      if(rows.filter(function(y){return y.matches(".out,.wrong");}).length<2){ fb.innerHTML='<div class="fb">Cross out <b>two</b> first. Tap the ✕ next to each one.</div>'; return; }
+      if(o!==0){
+        S.seen[k]=1; missed=true; save(); r.classList.add("wrong"); a.disabled=x.disabled=true;
+        fb.innerHTML='<div class="fb miss"><b>'+esc(it.c[o][1])+'</b> '+esc(it.c[o][2])+'<br>'+esc(it.look)+' <b>Try again.</b></div>'; near("#fb"); return;
+      }
+      over=true; r.classList.add("right"); rows.forEach(function(y){ y.querySelector(".ans").disabled=y.querySelector(".x").disabled=true; });
+      if(!missed){
+        S.layers[k]=1; S.seen[k]=1; save();
+        fb.innerHTML='<div class="fb hit"><b>🖨️ Layer printed!</b> '+esc(it.c[0][1])+'</div><div class="row"><button class="btn" id="nx">Keep going →</button></div>';
+        var tp=app.querySelector(".top"); if(tp){ var t=document.createElement("div"); t.innerHTML=head(); tp.replaceWith(t.firstChild); }
+        var nb=box.querySelector("#nx"); nb.addEventListener("click",next); nb.focus({preventScroll:true}); near("#nx"); return;
+      }
+      fb.innerHTML='<div class="fb hit"><b>You got it.</b> '+esc(it.c[0][1])+'</div><div class="bub pop" style="margin-top:16px"><span class="bq">What helped you solve it?</span>'+HELPS.map(function(h,i){return '<button class="tool" data-h="'+i+'">'+h+'</button>';}).join('')+'</div>';
+      box.querySelectorAll("[data-h]").forEach(function(b){ b.addEventListener("click",function(){ S.helped.push({q:k,h:+b.dataset.h}); save(); next(); }); });
+      near("[data-h='3']");
+    });
+  });
+}
+
+/* her margin notes work as a map: tap one to reread that part */
+function mapCard(){ return '<div class="card c-or mapc"><div class="lab">Your margin notes. Tap one to reread that part.</div><div class="map">'+A.secs.map(function(s,k){return '<div><button class="note" data-n="'+k+'" aria-expanded="false">'+(k+1)+' · '+esc(noteText(k))+'</button><div class="text card" hidden style="margin:8px 0 4px">'+text(k,"still")+'</div></div>';}).join('')+'</div></div>'; }
+function wireMap(){ on("[data-n]",function(b){ var t=b.nextElementSibling; t.hidden=!t.hidden; b.setAttribute("aria-expanded",!t.hidden); }); }
+function endQ(){
+  show(head()+mapCard()+'<div id="qbox"></div>'); wireMap();
+  question(S.i,q("#qbox"),function(){ S.i++; if(S.i>=TOTAL) S.view="done"; save(); draw(); });
+}
+function fixQ(){
+  var k=S.fix[0];
+  show(head()+mapCard()+'<div id="qbox"></div>'); wireMap();
+  delete S.seen[k];
+  question(k,q("#qbox"),function(){ S.fix.shift(); if(!S.layers[k]) S.fix.push(k); if(count()>=NEED||!S.fix.length) S.view="done"; save(); draw(); },1+S.helped.length%2);
+}
+function done(){
+  var ok=count()>=NEED, h=head()+'<div class="card '+(ok?'c-gr':'c-pk')+'"><div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">'+toy(true)+'<div style="flex:1;min-width:220px"><h2>'+(ok?'Your '+ANIMALS[S.a||0][0].toLowerCase()+' is printed!':'Almost printed. A few layers to go.')+'</h2><p>'+(ok?'You read the author\u2019s moves and proved every one.':'Go back over the open layers. Use your margin notes.')+'</p>'+(ok?'':'<button class="btn" id="fix">Print the open layers →</button>')+'</div></div></div>';
+  if(ok) h+='<div class="card c-pu"><div class="lab">Take these to Alpha Read</div><ul class="steps"><li>📝 After each part, ask: <b>What is the author doing?</b></li><li>🔎 Find the sentence that <b>proves</b> it.</li><li>↩️ Is this the author\u2019s idea, or the <b>old idea</b> the author is arguing with?</li><li>✕ Cross out <b>every</b>, <b>only</b> and <b>always</b> if the text doesn\u2019t say it.</li></ul></div>'
+    +'<div class="card c-or swaps"><div class="lab">Your 8 swap words</div>'+Object.keys(A.swaps).map(function(w){return '<span>'+esc(w)+' → <b>'+esc(A.swaps[w])+'</b></span>';}).join('')+'</div>'+mapCard()+'<div class="row"><button class="btn line" id="again">Print another one</button></div>';
+  show(h); wireMap();
+  on("#fix",function(){ S.fix=[]; for(var i=0;i<TOTAL;i++) if(!S.layers[i]) S.fix.push(i); S.view="fix"; save(); draw(); });
+  on("#again",function(){ S=fresh(); save(); draw(); });
+}
+function draw(){ ({start:start,sec:section,end:endQ,fix:fixQ,done:done}[S.view]||start)(); }
+wipe(); load(); draw();
+</script>
+</body>
+</html>
