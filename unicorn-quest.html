@@ -131,7 +131,8 @@ const Q=new URLSearchParams(location.search);
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0], clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
 
 /* ---------- save (this device only) ---------- */
-const KEY="unicorn-quest.v1", clean=(s,d)=>String(s||"").replace(/[^A-Za-z \-']/g,"").trim().slice(0,16)||d;
+/* ?save=word keeps a separate save, so two riders can share one computer. No ?save = the usual save. */
+const SLOT=(Q.get("save")||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,16), KEY="unicorn-quest.v1"+(SLOT?"."+SLOT:""), clean=(s,d)=>String(s||"").replace(/[^A-Za-z \-']/g,"").trim().slice(0,16)||d;
 const TOT={days:0,words:0,started:0,done:0,voice:0,nomic:0,call:0}, DAY={sec:0,words:0,voice:0,nomic:0,call:0,started:0,done:0,rode:0};
 /* taleN = Rider's Tales finished. mid = a started, unfinished tale. log = the Rider's Log, counted from this version on. */
 let S={done:[],dust:0,words:0,taleN:0,mid:null,intro:false,log:null,snd:true,rider:"",uni:"",look:{skin:1,hair:0,coat:0,mane:0,cape:0,trail:0,wings:0}};
